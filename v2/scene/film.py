@@ -47,6 +47,12 @@ class Shot:
             if k==1: sc.cycles.seed=f*7+1;sc.render.filepath=p[:-4]+'_part.exr';bpy.ops.render.render(write_still=True);os.replace(p[:-4]+'_part.exr',p)
             else: strips(sc,f,p,W,H,k)
             print('frame',f,round(time.time()-t0,1),flush=True)
+            for iq,q in enumerate(os.environ.get('PROBE','').split(';')):                                  # trials only: how long the same frame takes with other settings, e.g. "samples=1;samples=1,use_denoising=False"
+                if not q: continue
+                old={}
+                for kv in q.split(','): n_,v_=kv.split('=');h_=sc.cycles if hasattr(sc.cycles,n_) else sc.render;old[n_]=(h_,getattr(h_,n_));setattr(h_,n_,eval(v_))
+                sc.render.filepath=p[:-4]+f'_probe{iq}.exr';t0=time.time();bpy.ops.render.render(write_still=True);print('frame probe',q,round(time.time()-t0,1),flush=True)
+                for n_,(h_,v_) in old.items(): setattr(h_,n_,v_)
 def strips(sc,f,p,W,H,k,o=48):
     """a frame too large for the memory, rendered in k upright strips that overlap by 2*o pixels and melt into one another there"""
     import OpenEXR;R_=sc.render;R_.use_border=True;R_.use_crop_to_border=True;R_.border_min_y,R_.border_max_y=0.,1.;S_=None;wt=np.zeros(W,'f4')

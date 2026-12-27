@@ -47,6 +47,7 @@ def sweep(K,P,w,h,m):
         for j in range(4): Q+=[R[i][j],R[i][(j+1)%4],R[i+1][(j+1)%4],R[i+1][j]]
     Q+=list(R[0][::-1])+list(R[-1]);q=np.array(Q,float)[::-1];w_=q.copy();w_[:,:2]=W2(q[:,0],q[:,1]*K.sg);w_[:,2]+=K.org;K.add(m,w_,q[:,1:])
 FRONT=[False];WEST=[-168.]
+HEDGE=[True]                                                 # low shrubs between the trunks; from the air, a few of them standing on bare paving look forgotten there
 GATE=dict(m='brick',old=False)                                                                 # old: merlons of a wall that has been mended for centuries, a proper ring of cut stones round the arch
 def gate(K,s0=-31.,s1=-18.):
     K.sg=1;K.org=float(gs(-18))-.2;H=8.8;W=19.;aw=2.7;ah=3.3;B_=GATE['m'];old=GATE['old'];q_=np.random.default_rng(404)
@@ -183,7 +184,7 @@ def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
             g=NT.__new__(NT);g.t=m.node_tree;b=next(n for n in g.t.nodes if n.type=='BSDF_PRINCIPLED');src=b.inputs['Base Color'].links[0].from_socket;ob=g('TexCoord').outputs['Object'];z=g('SeparateXYZ',Vector=ob).outputs[2];g.put(b.inputs['Base Color'],g.mix(g.math('MULTIPLY',g.ramp(g.math('ADD',z,g.math('ADD',g.math('MULTIPLY',g.noise(g.scale(ob,(1,1,.25)),7.,5,.7),.34),g.math('MULTIPLY',g('ObjectInfo').outputs['Random'],.55))),1.62,1.44),g.ramp(g.noise(ob,5.,7,.7),.30,.48,.25,1.)),src,g.mix(g.noise(ob,9.,5,.6),(.30,.27,.22),(.62,.60,.55))))
     for i in range(gk):
         k=T[:,4]==i;P=np.c_[W2(T[k,0],T[k,1]),profile_z(T[k,0],T[k,1])-.05];instances(p[f'{pre}{i}'],P,T[k,2],T[k,3],f'tr{i}',.055,np.random.default_rng(5));instances(p[f'{pre}{i}_lv'],P,T[k,2],T[k,3],f'lv{i}',.055,np.random.default_rng(5))
-    hs=[o for o in ph_model('searsia_lucida') if any(q in o.name for q in('_c_','_d_'))];n=520;s=r.uniform(4,tree_to,n);k=np.sin(s*.21+2)>-.35;s=s[k];sd=r.choice([-1,1],len(s));m=sd*(5.45+r.uniform(-.28,.28,len(s)))
+    hs=[o for o in ph_model('searsia_lucida') if any(q in o.name for q in('_c_','_d_'))];n=520;s=r.uniform(4,tree_to,n);k=(np.sin(s*.21+2)>-.35)&HEDGE[0];s=s[k];sd=r.choice([-1,1],len(s));m=sd*(5.45+r.uniform(-.28,.28,len(s)))
     for j,o in enumerate(hs[:2]): q=np.arange(len(s))%2==j;instances(o,np.c_[W2(s[q],m[q]),profile_z(s[q],m[q])],r.random(q.sum())*6.28,r.uniform(.45,.72,q.sum()),f'hedge{j}',.06,r)
     litter(-10,tree_to+20,LITTER[0])
     if gk!=3:                                                                                # weeds and seedlings rooted in the joints of the wall

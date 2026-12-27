@@ -29,10 +29,12 @@ def m_person(tex,kind,hue,sat,val,seed,bai=False,grey=0.):
     if kind=='opacity': m=g('MixShader');g.put(m.inputs[0],t.outputs[1]);g.put(m.inputs[1],g('BsdfTransparent'));g.put(m.inputs[2],b);return g.done(m)
     return g.done(b)
 _T={}
+WINTER=[False]                                                                                  # sleeves and tights for those who came dressed for July (tools/winter.py)
 def texname(n,mat):
     """material name -> texture stem, e.g. f009_body"""
     k=re.search(r'(body|head|opacity)',mat.lower());k=k.group(1) if k else 'body';c=re.match(r'([a-z]+\d+)',mat.lower())
-    st=[os.path.basename(f)[:-10] for f in glob.glob(PD+'tex/*_color.png')];q=[s for s in st if c and s.startswith(c.group(1)) and s.endswith(k)] or [s for s in st if s.endswith(k)];return q[0],k
+    st=[os.path.basename(f)[:-10] for f in glob.glob(PD+'tex/*_color.png')];q=[s for s in st if c and s.startswith(c.group(1)) and s.endswith(k)] or [s for s in st if s.endswith(k)];q0=q[0]
+    return (q0+'w' if WINTER[0] and q0+'w' in st else q0),k
 class Person:
     def __init__(s,name,clip,seed,path=None,at=(0,0),yaw=0.,speed=None,h=None,phase=None,bai=None,grey=0.,stoop=0.):
         r=np.random.default_rng(seed);d=data(name);s.v=d['v_'+clip];s.pel=d['p_'+clip];s.rate=1.;s.stoop=stoop

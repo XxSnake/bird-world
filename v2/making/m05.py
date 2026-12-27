@@ -3,7 +3,7 @@ import sys;sys.path.insert(0,'/home/user/bird-world/v2/making')
 from stage import *
 import people as pp
 from people import Person,dress
-F,spec,O=sys.argv[1:4];F=[int(q) for q in F.split(',')] if ',' in F or '-' not in F else list(range(int(F.split('-')[0]),int(F.split('-')[1])+1));W_,H_,N_=[int(q) for q in spec.split('x')];FPS=24
+F,spec,O=sys.argv[1:4];F=[int(q) for q in F.split(',') if q] if ',' in F or '-' not in F else list(range(int(F.split('-')[0]),int(F.split('-')[1])+1));W_,H_,N_=[int(q) for q in spec.split('x')];FPS=24
 s=studio(floor=(.020,.0205,.022),size=70.,z=0.,spp=N_,wh=(W_,H_));J=np.load(M+'joints.npz')
 class Aug:
     """a body whose joints travel with it as loose points at the end of the vertex list"""

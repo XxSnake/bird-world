@@ -3,7 +3,7 @@ import sys;sys.path.insert(0,'/home/user/bird-world/v2/making')
 from stage import *
 import bai,street
 scan=bai.scan
-which,F,spec,O=sys.argv[1:5];F=[int(q) for q in F.split(',')] if ',' in F or '-' not in F else list(range(int(F.split('-')[0]),int(F.split('-')[1])+1));W_,H_,N_=[int(q) for q in spec.split('x')];FPS=24
+which,F,spec,O=sys.argv[1:5];F=[int(q) for q in F.split(',') if q] if ',' in F or '-' not in F else list(range(int(F.split('-')[0]),int(F.split('-')[1])+1));W_,H_,N_=[int(q) for q in spec.split('x')];FPS=24
 EX,EN=bai.EX.copy(),bai.EN.copy()
 w3=lambda s,n,z:np.array([*(s*EX+n*EN),z])
 s=studio(floor=(.016,.0165,.018),size=420. if which=='b' else 220.,z=-.02,spp=N_,wh=(W_,H_))

@@ -4,7 +4,7 @@ from stage import *
 import bai,close
 from close import *
 from street import W2,EX,EN
-F,spec,O=sys.argv[1:4];F=[int(q) for q in F.split(',')] if ',' in F or '-' not in F else list(range(int(F.split('-')[0]),int(F.split('-')[1])+1));W_,H_,N_=[int(q) for q in spec.split('x')];FPS=24
+F,spec,O=sys.argv[1:4];F=[int(q) for q in F.split(',') if q] if ',' in F or '-' not in F else list(range(int(F.split('-')[0]),int(F.split('-')[1])+1));W_,H_,N_=[int(q) for q in spec.split('x')];FPS=24
 s=studio(floor=(.016,.0165,.018),size=520.,z=0.,spp=N_,wh=(W_,H_))
 TR=['gn0','gn1','gn2','gn3','gn4'];need=TR if max(F)>95 else TR[:1]
 with bpy.data.libraries.load(R+'lib/ginkgo5.blend',link=False) as (a,b): b.objects=[n for n in a.objects if n.split('_')[0] in need]
@@ -45,6 +45,14 @@ def pose(t):
     for v,u,lag in GV: v.default_value=float(np.interp(t,[2.5,5.2],[-.5,20.]))-lag;u.default_value=float(np.interp(t,[4.6,8.9],[-.5,66.]))-lag
     a=ease(t,1.5,8.6);D=math.exp(np.interp(a,[0,1],[math.log(.155),math.log(41.)]));e=np.array([-.25,-1.,.12])*(1-a)+np.array([-.62,-1.,.34])*a;e/=np.linalg.norm(e);k=out(t,2.6,8.6);foc=hc+(np.array([20.,3.,4.2])-hc)*ease(t,3.4,9.2)*(1 if len(need)>1 else .0)+(np.array([0.,0.,5.4])-hc)*ease(t,2.4,5.2)*(1-ease(t,3.4,9.2));p=foc+e*D;p[2]=max(p[2],1.2);return p,foc,float(np.interp(t,[0,3,8],[55,42,32]))
 c=camera((0,0,5),(0,1,5),35);c.data.clip_start=.01;os.makedirs(O,exist_ok=True);print('trees',N_TREES,'leaves in the street',sum(nl[q[0].name.split('.')[0]] for q in SP))
+# how many leaves have opened: the same rule as in the shader, leaf by leaf (its noise taken at its mean)
+LQ={}
+for k_ in need:
+    me=OB[k_+'_lv'].data;v_=np.empty(len(me.vertices)*3,'f4');me.vertices.foreach_get('co',v_);v_=v_.reshape(-1,13,3).mean(1);LQ[k_]=np.sort(.75*v_[:,2]+1.5*np.hypot(v_[:,0],v_[:,1])+.8)
+def opened(t):
+    v=float(np.interp(t,[2.5,5.2],[-.5,20.]))-1.4;u=float(np.interp(t,[4.6,8.9],[-.5,66.]))-1.4;n=int(np.searchsorted(LQ['gn0'],v)) if t>2.5 else 0
+    for q in SP[1:]: n+=int(np.searchsorted(LQ[q[0].name.split('.')[0]],u-.42*abs(q[2]))) if t>4.6 else 0
+    return n+len(hero.B)
 import json
 def note(f,l,q,ln_,**k):
     """what the captions and dimension lines need to find their place"""
@@ -53,4 +61,4 @@ import time
 for f in F:
     p=f'{O}/{f:04d}.exr'
     if os.path.exists(p): continue
-    a=time.time();l,q,n=pose(f/FPS);note(f,l,q,n);aim(c,l,q);c.data.lens=n;c.data.dof.use_dof=f<110;c.data.dof.focus_distance=float(np.linalg.norm(np.array(l)-hc));c.data.dof.aperture_fstop=5.6;shot(p);print('frame',f,round(time.time()-a,1),flush=True)
+    a=time.time();l,q,n=pose(f/FPS);note(f,l,q,n,leaves=opened(f/FPS));aim(c,l,q);c.data.lens=n;c.data.dof.use_dof=f<110;c.data.dof.focus_distance=float(np.linalg.norm(np.array(l)-hc));c.data.dof.aperture_fstop=5.6;shot(p);print('frame',f,round(time.time()-a,1),flush=True)

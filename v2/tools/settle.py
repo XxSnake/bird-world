@@ -1,5 +1,5 @@
 """settle.py file.exr... - the mist goes into the finished frame for good and the positions go away: a tenth of the size. The mist itself can no longer be changed after this"""
-import sys,os,time;sys.path.insert(0,'/home/user/bird-world/v2/tools');open('/proc/self/oom_score_adj','w').write('1000')
+import sys,os,time;sys.path.insert(0,'/home/user/bird-world/v2/tools');open('/proc/self/oom_score_adj','w').write('700')
 import numpy as np,json,OpenEXR,mist
 from camera import load,pick,despeck
 MK='/home/user/bird-world/v2/making/'

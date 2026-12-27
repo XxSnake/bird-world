@@ -1,10 +1,14 @@
 #!/bin/bash
-# studio.sh - the studio renders of the making-of, one small job at a time beside whatever else runs; a job that is killed for lack of memory starts again where it stopped. Stop: touch making/stop
+# studio.sh - the studio renders of the making-of, a dozen frames at a time, only while no large scene (flya, fly, rise) is being rendered: both together do not fit in the memory. Stop: touch making/stop
 cd /home/user/bird-world/v2/scene; echo 1000 > /proc/self/oom_score_adj; L=../making/studio.log
-while pgrep -f making/m01.py >/dev/null; do sleep 5; done
-job(){ d=$1;n=$2;shift 2; for k in $(seq 1 40); do [ -e ../making/stop ] && exit; [ $(ls ../making/r/$d 2>/dev/null | grep -c exr) -ge $n ] && break; nice -n 14 "$@" 2>&1 | grep -E "^frame|^dims|Error|line [0-9]+" >> $L; sleep 20; done; echo "$(date +%T) $d $(ls ../making/r/$d | grep -c exr)/$n" >> $L; }
-rm -rf ../making/r/m03a ../making/r/m03b
-job m03b 110 python3 ../making/m03.py b 0-109 1280x720x24 ../making/r/m03b
-job m03a 178 python3 ../making/m03.py a 0-177 1280x720x24 ../making/r/m03a
-job m05 240 python3 ../making/m05.py 0-239 1280x720x24 ../making/r/m05
+big(){ pgrep -f "film.py (flya|fly|rise) " >/dev/null; }
+job(){ d=$1;n=$2;s=$3;shift 3; for k in $(seq 1 400); do
+  [ -e ../making/stop ] && exit; while big; do sleep 20; done
+  F=$(python3 -I -c "
+import os
+m=[f for f in range($n) if not os.path.exists('../making/r/$d/%04d.exr'%f)][:24];print(','.join(map(str,m))+',' if m else '')")
+  [ -z "$F" ] && break; nice -n 14 python3 ../making/$s $* $F 1280x720x24 ../making/r/$d 2>&1 | grep -E "^frame|Error|line [0-9]+" | grep -v WARN >> $L; sleep 3; done; echo "$(date +%T) $d done" >> $L; }
+job m03b 110 m03.py b
+job m03a 178 m03.py a
+job m05 240 m05.py
 echo STUDIODONE >> $L

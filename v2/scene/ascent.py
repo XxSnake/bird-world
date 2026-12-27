@@ -278,11 +278,11 @@ def halve():
         cs=im.colorspace_settings.name;im.filepath=q;im.reload();im.colorspace_settings.name=cs;n+=1
     print('skins halved',n)
 # the mist: a sea of it over the plain outside the gate, a breath of it in the street within, which fills while the bird is not looking
-SEA=dict(sigma=.036,thick=16.,soft=7.,billow=7.,plumes=0,sea=.09,rise=[225,330],near=1500.,sunk=.28,skyk=.6,even=.65,belt=[540.,62.,.0065,760.],wind=[3.4,1.3],foot=.8,base=.00008,clk=0)
+SEA=dict(sigma=.036,thick=16.,soft=7.,billow=7.,plumes=0,sea=.065,rise=[225,330],near=1500.,sunk=.28,skyk=.6,even=.65,belt=[540.,62.,.0065,760.],wind=[3.4,1.3],foot=.8,base=.00008,clk=0,gate=float(gs(-18))-.2)
 def gate_shot(part=0):
     """part 1: down the street into the arch; part 2: out of it and up. The seam lies in the dark of the vault, where neither half can see what the other leaves out"""
     import film as f
-    E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK');bai.Kit.endvar=True;DR0[0]=-312 if part==1 else 168
+    E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK');bai.Kit.endvar=True;DR0[0]=-312 if part==1 else 168;HEDGE[0]=False;__import__('people').WINTER[0]=True
     sky(os.environ.get('SK','qwantani_late_afternoon_puresky'),E_('LA',226),E_('SS',1.));__import__('basin').CV[:]=[(.44,.52,.42),(1.65,1.52,1.38),3.2];f.basin();o=bpy.data.objects['in'];v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);k=corridor(v[:,0],v[:,1],-14,410,33.)|corridor(v[:,0],v[:,1],-82,-10,27.);v[k,2]-=1.6;k=HW(v[:,0],v[:,1],3.);v[k,2]-=1.2;k=corridor(v[:,0],v[:,1],-74,-24,31.);v[k,2]-=4.;o.data.vertices.foreach_set('co',v.ravel());o.data.update();bpy.context.scene.cycles.diffuse_bounces=4;bpy.context.scene.cycles.max_bounces=9
     bs_=__import__('basin');bs_.FLEET[0]=fleet.variants;BX=(-13.,E_('W1',150.),E_('WN',92.));BO=(-172.,-35.,E_('WO',104.));sk=lambda x,y:OUT(x,y)|HW(x,y,5.)|corridor(x,y,BX[0]-4,BX[1]+4,BX[2]+2)|corridor(x,y,BO[0]-4,BO[1]+4,BO[2]+2)|near_(x,y);near_=lambda x,y:np.any([np.hypot(x-a_,y-b_)<c_ for a_,b_,c_ in((-108.,-171.,9.),(-190.,-20.,30.),(-216.,14.,14.))],0) if E_('CLR',1) else x*0>1;import basin as bs;bs.WALL=E_('BW',.50)
     buildings(-500,0,2600,skip=sk);trees(-600,0,2300,skip=lambda x,y:corridor(x,y,-40,345,19.)|corridor(x,y,-285,-30,13.)|sk(x,y));forest((-6400,-4200,-180,2600),1/75.,skip=lambda x,y:np.abs((np.arctan2(y-W2(128,0)[1],x-W2(128,0)[0])-(AX+np.pi)+np.pi)%(2*np.pi)-np.pi)>.80)
@@ -341,6 +341,21 @@ def gate_shot(part=0):
         for x in q.acc:
             if x[0]=='parasol': bpy.data.objects.remove(x[1])
         q.acc=[x for x in q.acc if x[0]!='parasol'];keep.append(q)
+    if part==1:                                                                              # before the gate and under it: backs against the light, somebody has a picture taken, two talk at the foot of the wall
+        import people;t6=6.46;far_=[]
+        for q in keep:
+            z_=q.path(q.speed*t6)[0] if q.path else q.at;s_,m_=float(np.dot(z_[:2],EX)),float(np.dot(z_[:2],EN));(far_ if -14<s_<13 and abs(m_)<3.4 else []).append(q)
+        for q in far_: keep.remove(q);[bpy.data.objects.remove(x[1]) for x in q.acc];bpy.data.objects.remove(q.o)
+        def new(n,c,sd,s,m,v=0.,d=-1,yaw=0.,**k):
+            if v: B=W2(s,m);A=B-EX*d*v*t6;q=people.Person(n,c,sd,path=line(A,A+EX*d*10,.06,sd),speed=v,phase=sd*.37,**k)
+            else: q=people.Person(n,c,sd,at=W2(s,m),yaw=yaw,**k)
+            people.dress(q,sd+40)
+            for x in q.acc:
+                if x[0]=='parasol': bpy.data.objects.remove(x[1])
+            q.acc=[x for x in q.acc if x[0]!='parasol'];keep.append(q)
+        new('Female_Adult_09','f_walk_stroll_01',811,-20.5,.95,.88,bai='young',h=1.60);new('Male_Adult_06','m_walk_neutral_01',812,-20.2,1.62,.90,h=1.74);new('Female_Adult_14','f_walk_stroll_01',815,-9.5,-1.75,.60,bai='old',grey=.6,stoop=.18,h=1.50)
+        new('Male_Adult_08','m_walk_neutral_01',821,-13.5,3.55,1.10,1,h=1.70);new('Male_Adult_04','m_take_picture',823,-5.2,6.0,yaw=AX+math.pi-.25,h=1.75);new('Female_Adult_05','f_idle_look_around_01',824,-10.6,6.9,yaw=AX+.12,h=1.63)
+        new('Female_Adult_15','f_gestic_talk_relaxed_01',827,-15.7,-7.4,yaw=AX+1.2,h=1.60);new('Male_Adult_12','m_idle_look_around_01',828,-15.1,-6.6,yaw=AX-1.9,grey=.7,stoop=.10,h=1.63);print('at the gate',len(far_),'gone, 8 come')
     print('people kept',len(keep),'of',len(P));P=keep
     gust=lambda t:(1.1*t+9.*(max(t-10.4,0)**2/(2.2+max(t-10.4,0))),1.1+7.*ease(t,10.4,12.))
     def shed(p):
