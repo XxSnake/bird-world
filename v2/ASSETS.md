@@ -1,6 +1,6 @@
-# 仓库以外的素材
+# 素材清单
 
-这些文件没有放进仓库。`assets.json` 逐个列出路径、大小；下载来的还有 sha256 校验值。
+其中一小部分已经随仓库保存：建筑与道路数据、高程、招牌贴图、用到的录音、配乐、字体。其余没有放进仓库。`assets.json` 逐个列出路径、大小；下载来的还有 sha256 校验值。
 **重建步骤没有从零完整走过一遍**，个别环节可能要手动补。
 
 ## 能重新下载（5.42 GB）
@@ -16,7 +16,7 @@
 | 82 MB | 8 | Scott Buckley，CC BY 4.0，scottbuckley.com.au | 手动下载 |
 | 27 MB | 6 | Overture Maps，ODbL | tools/overture.py |
 | 17 MB | 3 | Google Fonts，OFL | 手动下载 |
-| 11 MB | 9 | OpenStreetMap，ODbL | 没有单独的脚本，按范围导出 |
+| 11 MB | 9 | OpenStreetMap 原始导出，ODbL | 现在的脚本不用它；含绘图者用户名，不随仓库分发 |
 
 ## 能用脚本重新生成（14.34 GB）
 
