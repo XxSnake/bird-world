@@ -32,6 +32,7 @@ class Shot:
         output('',W,H,N)
         if os.environ.get('BORDER'): sc.render.use_border=True;sc.render.use_crop_to_border=False;sc.render.border_min_x,sc.render.border_min_y,sc.render.border_max_x,sc.render.border_max_y=map(float,os.environ['BORDER'].split(','))      # trials only: part of the frame
         v=sc.view_layers[0];v.use_pass_position=bool(s.fog);v.use_pass_z=False
+        if isinstance(s.fog,dict) and 'town' in s.fog: v.use_pass_mist=True;q_=sc.world.mist_settings;q_.use_mist=True;q_.start,q_.depth,q_.falloff=0.,2500.,'INVERSE_QUADRATIC'      # the mean of all samples, where the positions keep one: tells how much of a pixel is leaf and how much is what lies behind
         if s.fog:                                                                            # what tools/fog.py needs to march through the same air
             from lib import SUN,SKY;from air import horizon;C={}
             for f in range(a,b+1): sc.frame_set(f);C[str(f)]=dict(loc=list(o.location),rot=[list(r_) for r_ in o.rotation_quaternion.to_matrix()])
@@ -126,6 +127,8 @@ def lake_shot():
     def path(i,t): a,b,c,ra,rb=off[i];q=S+d*(v*t+a+ra*(t-3)+1.6*noise1(t,20+i,.3))+n*(b+rb*(t-3)+1.4*noise1(t,30+i,.3));return (q[0],q[1],LAKE+max(.7,c+.6*noise1(t,40+i,.4)))
     def upd(t): sea.update(cam(t),t);flap(G,v0,t,path)
     apply(vis=E_('LV',28000),H=E_('LH',460),gain=E_('LG',.8),glow=E_('LW',.5));return Shot(cam,look,32,lambda t:.035*noise1(t,7,.4),upd,dur=7,shut=.34)
+def mere_shot():
+    import mere;return mere.mere_shot()
 def town_shot():
     sky(az=140);basin();lake();buildings(1200,200,4600);roads(1200,200,2700);solar();trees(1200,200,3400);apply(vis=30000)
     cam=lambda t:(1950-26*t,-420+9*t,gz(1950,-420)+92-3.*t+1.2*noise1(t,3,.4));look=lambda t:(-2500,700+90*noise1(t,5,.3),420);return Shot(cam,look,38,lambda t:.035*noise1(t,7,.4),dur=7)
@@ -178,6 +181,6 @@ def rise_shot():
     import ascent;return ascent.gate_shot(2)
 def leaf_shot():
     import wake;return wake.wake_shot()
-SHOTS={'flya':flya_shot,'fly':fly_shot,'rise':rise_shot,'gate':gate_shot,'tower':tower_shot,'reed':reed_shot,'weed':weed_shot,'feet':feet_shot,'shade':shade_shot,'coda':coda_shot,'roof':roof_shot,'crest':crest_shot,'leaf':leaf_shot,'cloth':cloth_shot,'street':street_shot,'lake':lake_shot,'town':town_shot,'pagoda':pagoda_shot}
+SHOTS={'mere':mere_shot,'flya':flya_shot,'fly':fly_shot,'rise':rise_shot,'gate':gate_shot,'tower':tower_shot,'reed':reed_shot,'weed':weed_shot,'feet':feet_shot,'shade':shade_shot,'coda':coda_shot,'roof':roof_shot,'crest':crest_shot,'leaf':leaf_shot,'cloth':cloth_shot,'street':street_shot,'lake':lake_shot,'town':town_shot,'pagoda':pagoda_shot}
 if __name__=='__main__':
     n,fr,out=sys.argv[1:4];fr=[int(q) for q in fr.split(',') if q] if ',' in fr else list(range(int(fr.split('-')[0]),int(fr.split('-')[-1])+1));W,H,N=[int(q) for q in (sys.argv[4] if len(sys.argv)>4 else '960x540x32').split('x')];t=time.time();reset();S=SHOTS[n]();print('built',round(time.time()-t,1),flush=True);S.run(fr,out,W,H,N)

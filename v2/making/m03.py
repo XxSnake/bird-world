@@ -39,8 +39,14 @@ else:
     k=np.array([0,1.4,2.8,4.6]);lo=PI(k,[w3(24,-13,2.2),w3(31,-14,4.2),w3(39,-9,7.5),w3(43,-3.,9.)]);to=PI(k,[w3(0,0,5.),w3(0,0,8.),w3(0,0,9.6),w3(0,0,9.8)]);ln=PI(k,[26,27,29,31])
     def pose(t): S.at(t);G.at(t);front(np.interp(t,[2.55,3.95],[-24,27]));return lo(t),to(t),float(ln(t))
 c=camera((0,0,5),(0,1,5),35);os.makedirs(O,exist_ok=True)
+import json
+def note(f,l,q,ln_,**k):
+    """what the captions and dimension lines need to find their place"""
+    p=O+'/cam.json';J=json.load(open(p)) if os.path.exists(p) else {};J[str(f)]=dict(loc=[float(x) for x in l],to=[float(x) for x in q],lens=float(ln_),**k);json.dump(J,open(p,'w'))
+DIM=dict(top=float(P[:,2].max()),n=len(P),eave=float(np.percentile(P[:,2],1)),e0=float((P[:,:2]@EX).min()),e1=float((P[:,:2]@EX).max()),n0=float((P[:,:2]@EN).min()),n1=float((P[:,:2]@EN).max()));print('dims',DIM)
+TL=S.t0
 import time
 for f in F:
     p=f'{O}/{f:04d}.exr'
     if os.path.exists(p): continue
-    a=time.time();l,q,n=pose(f/FPS);aim(c,l,q);c.data.lens=n;shot(p);print('frame',f,round(time.time()-a,1),flush=True)
+    a=time.time();l,q,n=pose(f/FPS);note(f,l,q,n,tiles=int((TL<=f/FPS).sum()) if TL is not None else 0,**DIM);aim(c,l,q);c.data.lens=n;shot(p);print('frame',f,round(time.time()-a,1),flush=True)

@@ -56,8 +56,12 @@ def pose(t):
     for v in FR1: v.default_value=float(f1)
     for v in FR2: v.default_value=float(f2)
     a=ease(t,-1.,10.4);I=lambda *q:float(np.interp(a,np.linspace(0,1,len(q)),q));e=np.array([X+I(.9,-.9,-2.0),I(-2.5,-3.1,-3.6),I(.80,1.15,1.40)]);l=np.array([X+I(-3.0,-4.3,-4.9),.5,I(1.0,.93,.92)]);return e,l,I(35,35,36)
+import json
+def note(f,l,q,ln_,**k):
+    """what the captions and dimension lines need to find their place"""
+    p=O+'/cam.json';J=json.load(open(p)) if os.path.exists(p) else {};J[str(f)]=dict(loc=[float(x) for x in l],to=[float(x) for x in q],lens=float(ln_),**k);json.dump(J,open(p,'w'))
 import time
 for f in F:
     p=f'{O}/{f:04d}.exr'
     if os.path.exists(p): continue
-    a=time.time();l,q,n=pose(f/FPS);aim(c,l,q);c.data.lens=n;c.data.dof.use_dof=True;c.data.dof.focus_distance=float(np.linalg.norm(np.array(l)-q))*.9;c.data.dof.aperture_fstop=2.8;shot(p);print('frame',f,round(time.time()-a,1),flush=True)
+    a=time.time();l,q,n=pose(f/FPS);note(f,l,q,n);aim(c,l,q);c.data.lens=n;c.data.dof.use_dof=True;c.data.dof.focus_distance=float(np.linalg.norm(np.array(l)-q))*.9;c.data.dof.aperture_fstop=2.8;shot(p);print('frame',f,round(time.time()-a,1),flush=True)

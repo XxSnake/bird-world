@@ -10,14 +10,17 @@ def dens(T,H,B,x,y,z,t,p,fine,M):
     """p: x0,y0,size, sigma, billow, soft, wind x,y, base haze, its height"""
     b=s2(B,(x-p[0])/p[2],(y-p[1])/p[2]);h=z-b;w=s2(H,(x-p[0])/p[2],(y-p[1])/p[2]);d=p[8]*math.exp(-max(h,0.)/p[9])
     if z>p[12] and p[13]>0.:                                                                # the jade belt: a band of cloud lying along the front of the mountain, half way up
-        q=s2(H,(x*.31-p[0])/p[2],(y*.31-p[1])/p[2])/14.;c=p[14]+38.*s3(T,x/5200.+.13,y/5200.+.4,.3)+22.*s3(T,x/1500.,y/1500.,.1+.001*t);g=p[15]*(.55+.42*s3(T,(x-3.*t)/2600.+.6,(y-1.2*t)/2600.+.2,z/3000.)+.26*s3(T,(x-3.*t)/760.,(y-1.2*t)/760.+.5,z/900.+.002*t)+.13*s3(T,(x-3.*t)/250.+.3,(y-1.2*t)/250.,z/300.+.005*t))
+        q=s2(H,(x*.31-p[0])/p[2],(y*.31-p[1])/p[2])/14.;c=p[14]+38.*s3(T,x/5200.+.13,y/5200.+.4,.3)+22.*s3(T,x/1500.,y/1500.,.1+.001*t);g=p[15]*(.55+.42*s3(T,(x-9.*t)/2600.+.6,(y-3.6*t)/2600.+.2,z/3000.+.0015*t)+.26*s3(T,(x-9.*t)/760.,(y-3.6*t)/760.+.5,z/900.+.008*t)+.15*s3(T,(x-9.*t)/250.+.3,(y-3.6*t)/250.,z/300.+.020*t)+.08*s3(T,(x-9.*t)/88.+.3,(y-3.6*t)/88.+.7,z/105.+.045*t))
         v=(g-abs(z-c)*(.8 if z>c else 1.3))/55.
         if v>0.: v=min(v,1.);d+=p[13]*v*v*(3-2*v)*min(1.,max(0.,(p[16]-h)/60.))
         return d
     if h>w*2.2+p[4]*2.: return d
     wx=x-p[6]*t;wy=y-p[7]*t;up=h-w;e=.62*s3(T,wx/760.,wy/760.,z/1500.+.0016*t)+.36*min(1.,max(.16,(3000.-fine)/2000.))*s3(T,(wx*.8+wy*.6)/240.+.31,(wy*.8-wx*.6)/240.+.17,z/520.+.006*t)
-    if fine<1400.: e+=.22*min(1.,(1400.-fine)/600.)*s3(T,(wx*.6-wy*.8)/74.+.7,(wy*.6+wx*.8)/74.+.2,z/110.+.018*t)
-    if fine<430.: e+=min(1.,(430.-fine)/160.)*(.15*s3(T,(wx*.7+wy*.7)/29.+.4,(wy*.7-wx*.7)/29.+.8,z/34.+.045*t)+.08*s3(T,wx/12.6+.2,wy/12.6+.6,z/14.+.08*t))
+    sx=wx+.50*z+7.*s3(T,wy/95.+.3,wx/150.,.2+.004*t);sy=wy+.85*z+9.*s3(T,wx/95.+.6,wy/150.,.7+.004*t)                  # the small billows lean with height and wander: upright and in line with the wind they stood like the edge of a curtain
+    if fine<1400.: e+=.22*min(1.,(1400.-fine)/600.)*s3(T,(sx*.6-sy*.8)/74.+.7,(sy*.6+sx*.8)/74.+.2,z/110.+.018*t)
+    if fine<1100.:                                                                           # threads drawn out along the wind, torn at their ends
+        ax=wx*.934+wy*.357+6.*s3(T,wy/60.,z/60.,.4+.01*t);ay=wy*.934-wx*.357+.6*z+5.*s3(T,wx/70.+.2,z/50.,.8+.012*t);q=abs(s3(T,ax/175.+.13,ay/52.+.47,z/44.+.016*t));e+=.62*min(1.,(1100.-fine)/500.)*(.62-min(q,1.5))*.8
+    if fine<430.: e+=min(1.,(430.-fine)/160.)*(.15*s3(T,(sx*.7+sy*.7)/29.+.4,(sy*.7-sx*.7)/29.+.8,z/34.+.045*t)+.08*s3(T,sx/12.6+.2,sy/12.6+.6,z/14.+.08*t))
     k=(w+p[4]*e-h)/(p[5]*(1.+min(max(fine-600.,0.)/1500.,2.4)) if fine<1e8 else p[5])    # far away the top of the sea is a soft haze, not a row of little heads
     if k<=0: return d
     k=min(k,1.);return d+p[3]*s2(M,(x-p[0])/p[2],(y-p[1])/p[2])*k*k*(3-2*k)*max(.15,1.+.55*e)
@@ -78,12 +81,14 @@ def light(meta):
     import json;f=R+'tools/skylight.json';J=json.load(open(f)) if os.path.exists(f) else {};k=f"{meta['sky']}|{meta['k']}|{meta['sun']['el']:.2f}"
     if k not in J: E,A=sunlight(meta['sky'],meta['k'],meta['sun']['el']);J[k]=[[float(x) for x in E],[float(x) for x in A]];json.dump(J,open(f,'w'),indent=1)
     return np.array(J[k][0]),np.array(J[k][1])
-LOOK=dict(sigma=.0036,billow=13.,soft=17.,thick=11.,base=.00022,baseh=130.,sunk=.8,skyk=.9,steps=84,far=9000.,plumes=9,foot=1.,climb=95.,sea=None,rise=(0.,0.),even=1.,near=None,clk=0,full=False,belt=None,wind=(3.4,1.3))
-def setup(meta,thick,foot,plumes,climb=95.,sea=None,rise=1.,even=1.):
-    k=(thick,foot,plumes,climb,meta['sky'],sea,rise,even)
+LOOK=dict(sigma=.0036,billow=13.,soft=17.,thick=11.,base=.00022,baseh=130.,sunk=.8,skyk=.9,steps=84,far=9000.,plumes=9,foot=1.,climb=95.,sea=None,rise=(0.,0.),even=1.,near=None,clk=0,full=False,belt=None,wind=(3.4,1.3),org=(-7600.,-6200.,9000.))
+def setup(meta,thick,foot,plumes,climb=95.,sea=None,rise=1.,even=1.,org=(-7600.,-6200.,9000.)):
+    k=(thick,foot,plumes,climb,meta['sky'],sea,rise,even,tuple(org))
     if k in _C: return _C[k]
-    n=1024;size=9000.;x0,y0=-7600.,-6200.;x=x0+(np.arange(n))/n*size;y=y0+np.arange(n)/n*size;X,Y=np.meshgrid(x,y,indexing='ij');dem=np.load(R+'geo/dem20.npy').astype('f4')-GZ;B=cv2.remap(dem,((X-X0)/20-.5).astype('f4'),((Y1-Y)/20-.5).astype('f4'),cv2.INTER_LINEAR);B=cv2.GaussianBlur(B,(0,0),4)
-    s=X*EX[0]+Y*EX[1];m=X*EN[0]+Y*EN[1];w=field2(n,31,2.6,10);H=thick*(1+even*(.75*w+.45*field2(n,32,2.2,60)));H+=thick*(1.6*np.exp(-((s+2700)/900.)**2)*foot+.9*np.clip((-s-500)/1500,0,1));ss=lambda x,a,b:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1));In=ss(s,-40.,-14.) if sea else 0*s;M=(1+(sea+(.62-sea)*rise-1)*In) if sea else 0*s+1;H*=(1-(.62-.10*rise)*In) if sea else 1-.55*np.exp(-((s-30)/170.)**2-(m/150.)**2);H-=np.clip((B-climb)/2.4,0,90);H=np.clip(H,-60,150).astype('f4')
+    n=1024;x0,y0,size=org;x=x0+(np.arange(n))/n*size;y=y0+np.arange(n)/n*size;X,Y=np.meshgrid(x,y,indexing='ij');dem=np.load(R+'geo/dem20.npy').astype('f4')-GZ;B=cv2.remap(dem,((X-X0)/20-.5).astype('f4'),((Y1-Y)/20-.5).astype('f4'),cv2.INTER_LINEAR);B=cv2.GaussianBlur(B,(0,0),4)
+    s=X*EX[0]+Y*EX[1];m=X*EN[0]+Y*EN[1];w=field2(n,31,2.6,10);H=thick*(1+even*(.75*w+.45*field2(n,32,2.2,60)));H+=thick*(1.6*np.exp(-((s+2700)/900.)**2)*foot+.9*np.clip((-s-500)/1500,0,1));ss=lambda x,a,b:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1));In=ss(s,-40.,-14.) if sea else 0*s;M=(1+(sea+(.62-sea)*rise-1)*In) if sea else 0*s+1;H*=(1-(.62-.10*rise)*In) if sea else 1-.55*np.exp(-((s-30)/170.)**2-(m/150.)**2);
+    if sea: H=np.where(H>0,H*(1-ss(B,85.,180.)),H)-9.*ss(B,120.,200.)                         # the sea lies in the basin: it thins out where the foot of the mountain rises, no scraps left on the spurs
+    H-=np.clip((B-climb)/2.4,0,90);H=np.clip(H,-60,150).astype('f4')
     a,e=math.radians(meta['sun']['az']),math.radians(meta['sun']['el']);sv=np.array([math.sin(a)*math.cos(e),math.cos(a)*math.cos(e),math.sin(e)]);E,A=light(meta);r=np.random.default_rng(8);P=[]
     while len(P)<plumes:                                                                     # who is cooking already
         s_,m_=-60-r.gamma(1.7,190),r.uniform(-1,1)*(60+r.gamma(1.5,150))
@@ -102,14 +107,34 @@ def follow(O,far,lin,r=3,eps=.004):
     for i in range(4): o=O[...,i].astype('f4');mo=b(o);a=(b(g*o)-mg*mo)/(vg+eps);R_.append(np.clip(b(a)*g+b(mo-a*mg),cv2.erode(o,np.ones((2*r+1,)*2,'u1')),cv2.dilate(o,np.ones((2*r+1,)*2,'u1'))))
     from fog import smooth
     return smooth(O)*(1-m)+np.stack(R_,-1)*m
-def town(lin,P,meta,fr,raw=False,fps=24.,cache=None,**kw):
+@njit(parallel=True,fastmath=True)
+def wood(P,far,T,T2):
+    """the forest on the mountain, crown by crown, as light and dark: fixed to the ground, fading with nearness, where real trees stand"""
+    h,w=far.shape;o=np.ones((h,w),np.float32)
+    for y in prange(h):
+        for x in range(w):
+            f=far[y,x]
+            if f<900. or f>2e4 or P[y,x,2]<120.: continue
+            X,Y,Z=P[y,x,0],P[y,x,1],P[y,x,2];a=min(1.,(f-900.)/700.)*min(1.,(Z-120.)/80.);b=min(1.,(4200./f)**2);u=X*.83+Y*.56;v=Y*.83-X*.56
+            o[y,x]=math.exp(a*(.05*b*s3(T2,X/311.,Y/311.,Z/260.)+.04*b*s3(T2,u/173.+.3,v/173.+.6,Z/190.+.2)+.045*s3(T,u/1310.+.1,v/1310.+.8,Z/900.)))
+    return o
+def share(O,far,mz,lin,big=2500.):
+    """leaf or what lies behind it: the mean depth over all samples of a pixel (mist pass, square root of depth) gives the share of the nearest and of the farthest surface around it, and the mist in front of each is mixed by that share"""
+    from fog import smooth
+    O0=O;O=smooth(O);z=np.sqrt(np.clip(far/big,0,1)).astype('f4');lo,hi=z.copy(),z.copy();A,B_=O.copy(),O.copy();h,w=z.shape
+    for dy in(-1,0,1):
+        for dx in(-1,0,1):
+            if dx==dy==0: continue
+            M_=np.float32([[1,0,dx],[0,1,dy]]);sh=lambda q:cv2.warpAffine(q,M_,(w,h),flags=cv2.INTER_NEAREST,borderMode=cv2.BORDER_REPLICATE);zz=sh(z);oo=sh(O.astype('f4'));k=zz<lo;lo=np.where(k,zz,lo);A[k]=oo[k];k=zz>hi;hi=np.where(k,zz,hi);B_[k]=oo[k]
+    a=np.clip((hi-mz)/np.maximum(hi-lo,1e-5),0,1)[...,None];e=np.clip((hi-lo)/np.maximum(lo,.02)/.03-.3,0,1)[...,None];w_=np.clip((far-900.)/900.,0,1);w_=cv2.GaussianBlur(cv2.erode(w_.astype('f4'),np.ones((3,3),'u1')),(0,0),1.)[...,None];return (O*(1-e)+(A*a+B_*(1-a))*e)*(1-w_)+follow(O0,far,lin)*w_     # out on the mountain one sample falls on a crown, the next on the slope far behind it: there the picture leads
+def town(lin,P,meta,fr,raw=False,fps=24.,cache=None,mz=None,**kw):
     if cache and os.path.exists(cache):                                                      # marched once, kept beside the frame
-        O=np.load(cache).astype('f8');P_=np.array(meta['cam'][str(fr)]['loc'],float);far=np.where(np.abs(P).sum(-1)<1e-6,1e6,np.linalg.norm(P-P_,axis=-1));O=follow(O,far,lin);return lin*O[...,3:4]+O[...,:3]
-    q={**LOOK,**kw};f0=fr;fr=fr+q['clk'];h,w=lin.shape[:2];c=meta['cam'][str(f0)];cam=np.array(c['loc'],float);Rm=np.array(c['rot'],float);rs=float(np.clip((fr-q['rise'][0])/max(1e-6,q['rise'][1]-q['rise'][0]),0,1)) if q['sea'] else 1.;T,H,B,hp,s,E,A,plu,M=setup(meta,q['thick'],q['foot'],q['plumes'],q['climb'],q['sea'],round(rs*rs*(3-2*rs),3),q['even']);t=fr/fps;yy,xx=np.mgrid[0:h,0:w].astype('f8');k=meta['lens']/36.;D=np.stack([(xx+.5-w/2)/w/k,-(yy+.5-h/2)/w/k,-np.ones_like(xx)],-1);D/=np.linalg.norm(D,axis=-1,keepdims=True);D=D@Rm.T
-    sky=(np.abs(P).sum(-1)<1e-6);far=np.where(sky,1e6,np.linalg.norm(P-cam,axis=-1));p=np.array([*hp,q['sigma'],q['billow'],q['soft'],*q['wind'],q['base'],q['baseh'],0.,.8 if not q['near'] else .45,q['belt'][0]-210. if q['belt'] else 1e9,q['belt'][2] if q['belt'] else 0.,q['belt'][0] if q['belt'] else 0.,q['belt'][1] if q['belt'] else 0.,q['belt'][3] if q['belt'] else 0.]);g=np.array([-7600.,-6200.,0.,42.,9.,300.]);S=shadow(T,H,B,t,p,g,(214,214,16),*s,M);S2=np.zeros((1,1,1),'f4');g2=g
+        O=np.load(cache).astype('f8');P_=np.array(meta['cam'][str(fr)]['loc'],float);far=np.where(np.abs(P).sum(-1)<1e-6,1e6,np.linalg.norm(P-P_,axis=-1));lin=lin*wood(P,far,field3(),field3(128,9,1.5))[...,None] if kw.get('sea') else lin;O=follow(O,far,lin) if mz is None else share(O,far,mz,lin);return lin*O[...,3:4]+O[...,:3]
+    q={**LOOK,**kw};f0=fr;fr=fr+q['clk'];h,w=lin.shape[:2];c=meta['cam'][str(f0)];cam=np.array(c['loc'],float);Rm=np.array(c['rot'],float);rs=float(np.clip((fr-q['rise'][0])/max(1e-6,q['rise'][1]-q['rise'][0]),0,1)) if q['sea'] else 1.;T,H,B,hp,s,E,A,plu,M=setup(meta,q['thick'],q['foot'],q['plumes'],q['climb'],q['sea'],round(rs*rs*(3-2*rs),3),q['even'],q['org']);t=fr/fps;yy,xx=np.mgrid[0:h,0:w].astype('f8');k=meta['lens']/36.;D=np.stack([(xx+.5-w/2)/w/k,-(yy+.5-h/2)/w/k,-np.ones_like(xx)],-1);D/=np.linalg.norm(D,axis=-1,keepdims=True);D=D@Rm.T
+    sky=(np.abs(P).sum(-1)<1e-6);far=np.where(sky,1e6,np.linalg.norm(P-cam,axis=-1));p=np.array([*hp,q['sigma'],q['billow'],q['soft'],*q['wind'],q['base'],q['baseh'],0.,.8 if not q['near'] else .45,q['belt'][0]-210. if q['belt'] else 1e9,q['belt'][2] if q['belt'] else 0.,q['belt'][0] if q['belt'] else 0.,q['belt'][1] if q['belt'] else 0.,q['belt'][3] if q['belt'] else 0.]);g=np.array([q['org'][0],q['org'][1],0.,q['org'][2]/214.28,9.,300.]);S=shadow(T,H,B,t,p,g,(214,214,16),*s,M);S2=np.zeros((1,1,1),'f4');g2=g
     if q['near']: a_=q['near'];g2=np.array([cam[0]-a_*.72,cam[1]-a_*.5,0.,a_/200.,2.6,90.]);S2=shadow(T,H,B,t,p,g2,(200,200,18),*s,M,20,3.5,150.)
     r=np.random.default_rng(1);b=r.random((64,64))
     for _ in range(24): b=b-cv2.GaussianBlur(np.tile(b,(3,3)),(0,0),1.5)[64:128,64:128];b=np.argsort(np.argsort(b.ravel())).reshape(64,64)/4096.
     j=(b+fr*.6180339)%1.;hz=np.array(meta['hz'])*meta['k'];A0=(.45*A+.30*hz.mean(0))*q['skyk'];A1=(.80*A+.25*hz.mean(0))*q['skyk'];W=np.ones((h,w),bool) if q['full'] else sieve(far);O=march(D,far,cam,T,H,B,S,g,t,p,s,E*q['sunk'],A0,A1,airlight(D,meta),meta.get('vis',30000.),plu,j,q['steps'],q['far'],M,S2,g2,W);O=O if q['full'] else fillin(O,W);cache and (np.save(cache+'.tmp.npy',O.astype('f2')),os.replace(cache+'.tmp.npy',cache))
     if raw: return O
-    O=follow(O,far,lin);return lin*O[...,3:4]+O[...,:3]
+    lin=lin*wood(P,far,field3(),field3(128,9,1.5))[...,None] if kw.get('sea') else lin;O=follow(O,far,lin) if mz is None else share(O,far,mz,lin);return lin*O[...,3:4]+O[...,:3]

@@ -35,16 +35,20 @@ def avenue_shot():
     H=Hero([(A(2.45,-1.22,.74),A(1.98,-.10,.10),.0070,.92),(A(2.5,-1.30,.22),A(2.10,-.44,-.17),.0060,.88),(A(2.3,-.46,.82),A(2.05,.10,.30),.0055,.85),
             (A(3.6,-1.95,.95),A(3.2,-.62,.62),.009,.75),(A(4.4,-2.4,-.1),A(3.9,-1.25,-.36),.010,.7),
             (A(1.00,-.70,-.32),A(.82,-.40,-.25),.0050,.8)],seed=11)            # one more very close to the eye: a large soft shape at the edge
-    def gust(t): u=min(max((t-2.7)/1.3,0),1);return .4*t+6.5*(1.3*(u**3-.5*u**4)+max(t-4.0,0)),.4+6.5*u*u*(3-2*u)
+    # the long version (DL seconds more on the branch): the first gust dies away, a second and stronger one comes before the bird goes
+    DL=E_('DL',6.4);from scipy.interpolate import PchipInterpolator;VG=PchipInterpolator((4.,4.5,6.2,7.3,8.3,9.6,11.2,14.),(6.9,6.3,1.1,.8,8.6,7.2,5.5,5.));IG=VG.antiderivative()
+    def gust(t):
+        if DL and t>4.: return .4*4+6.5*.65+float(IG(min(t,14.))-IG(4.)),float(VG(min(t,14.)))
+        u=min(max((t-2.7)/1.3,0),1);return .4*t+6.5*(1.3*(u**3-.5*u**4)+max(t-4.0,0)),.4+6.5*u*u*(3-2*u)
     def shed(p):
         s_=p[:,0]*EX[0]+p[:,1]*EX[1];n_=p[:,0]*EN[0]+p[:,1]*EN[1];h_=p[:,2]-gs(s_);puff=np.clip(.5+.9*np.sin(s_*.31+1.7*np.sin(s_*.11))*np.sin(s_*.17+n_*.5+h_*.35),.05,1);return np.clip(.12+np.exp(-((np.abs(n_)-4.8)/1.9)**2),0,1)*puff*np.where(h_>8.,np.exp(-(h_-8.)/1.2),1.)*(h_>-.2)
     q=np.array([W2(a_,b_) for a_ in(70.,S0+3) for b_ in(-7.,8.)]);z0=float(gs(np.array([70.,S0])).min());fall=Fall((*q.min(0),z0-.2),(*q.max(0),z0+12.),int(E_('NF',330)),wind=EX,gust=gust,dens=shed,size=.034);close.thin([f'gn{i}_lv' for i in range(5)],E_('KP',.42));flu=Flutter([f'gn{i}_lv' for i in range(5)]);apply(vis=E_('LV',5500),H=E_('LH',200),gain=E_('LG',1.35),glow=E_('LW',1.1))
     # a perch, two hops along the twig, a look back into the wind; then up
-    hop=lambda t,a,h=.035:h*max(0.,1-((t-a-.09)/.09)**2);go=lambda t:max(t-4.35,0.)
+    hop=lambda t,a,h=.035:h*max(0.,1-((t-a-.09)/.09)**2);go=lambda t:max(t-4.35-DL,0.);lk=lambda t:DL and ease(t,4.62,4.80)*(1-ease(t,7.02,7.18))
     def cam(t):
-        x=-.05+.11*ease(t,1.35,1.53)+.09*ease(t,2.42,2.58);u=go(t);b=.006*math.sin(t*2*math.pi*1.7)*math.exp(-3*((t-1.6)%1.));return C+rt*(x+.010*n1(t,1,.7))+up*(hop(t,1.35)+hop(t,2.42)+.010*n1(t,2,.6)+b-.05*ease(t,4.12,4.35)*(1-min(1.,u*5)))+fw*(8.5*u*u)+np.array([0,0,1.])*(6.*u*u)+rt*(1.3*u*u)
+        x=-.05+.11*ease(t,1.35,1.53)+.09*ease(t,2.42,2.58)-(.10*ease(t,8.72,8.90) if DL else 0.);u=go(t);b=.006*math.sin(t*2*math.pi*1.7)*math.exp(-3*((t-1.6)%1.));return C+rt*(x+.010*n1(t,1,.7))+up*(hop(t,1.35)+hop(t,2.42)+(hop(t,8.72) if DL else 0.)+.010*n1(t,2,.6)+b-.05*ease(t,4.12+DL,4.35+DL)*(1-min(1.,u*5)))+fw*(8.5*u*u)+np.array([0,0,1.])*(6.*u*u)+rt*(1.3*u*u)
     def look(t):
-        j=.45*(ease(t,1.36,1.50)-ease(t,2.42,2.56))-.35*ease(t,2.75,2.95);u=go(t);k=ease(t,4.28,5.0);d=(fw*(1-k)+(sn+np.array([0,0,.05]))*k)*10+rt*(j+.22*n1(t,5,.55))+up*(.16*n1(t,6,.6)+.25*ease(t,2.42,2.56)+4.*k*(1-k));return cam(t)+d
-    foc=lambda t:SC*(2.06+.03*n1(t,8,.6)-.03*ease(t,1.35,1.53))+8*ease(t,4.4,4.9)
+        j=.45*(ease(t,1.36,1.50)-ease(t,2.42,2.56))-.35*ease(t,2.75,2.95)+(.95*lk(t)+.40*ease(t,5.72,5.86)*(1-ease(t,7.02,7.18))+.42*ease(t,7.5,7.66)-.5*ease(t,8.70,8.86)+.25*ease(t,9.62,9.76) if DL else 0.);u=go(t);k=ease(t,4.28+DL,5.0+DL);d=(fw*(1-k)+(sn+np.array([0,0,.05]))*k)*10+rt*(j+.22*n1(t,5,.55))+up*(.16*n1(t,6,.6)+.25*ease(t,2.42,2.56)+4.*k*(1-k)-(.62*lk(t)-.30*ease(t,7.5,7.66)+.20*ease(t,8.70,8.86)-.32*ease(t,9.62,9.76) if DL else 0.));return cam(t)+d
+    foc=lambda t:1/((1-lf(t))/(SC*(2.06+.03*n1(t,8,.6)-.03*ease(t,1.35,1.53)-.05*ease(t,8.72,8.90)*(DL>0)))+lf(t)/E_('FS',6.5))+8*ease(t,4.4+DL,4.9+DL);lf=lambda t:(ease(t,4.86,5.30)*(1-ease(t,7.24,7.60))-.10*ease(t,5.30,5.42)*(1-ease(t,5.5,5.74)) if DL else 0.)
     def upd(t): g=gust(t)[1]/6.9;H.update(t,.9+1.5*g+.5*n1(t,9,.3));[p.update(t,PZ) for p in P];fall.update(t);flu.update(t,.8+1.2*g)
-    return f.Shot(cam,look,E_('LN',50),lambda t:.035+.05*(ease(t,1.36,1.5)-ease(t,2.42,2.56))-.04*ease(t,2.75,2.95)+.012*n1(t,7,.5)-.20*ease(t,4.3,5.),upd,dof=(foc,E_('FN',1.7)),dur=5.3,shut=.42,ring=(.024,.0145))
+    return f.Shot(cam,look,E_('LN',50),lambda t:.035+.05*(ease(t,1.36,1.5)-ease(t,2.42,2.56))-.04*ease(t,2.75,2.95)+(.05*lk(t)-.04*ease(t,8.70,8.86) if DL else 0.)+.012*n1(t,7,.5)-.20*ease(t,4.3+DL,5.+DL),upd,dof=(foc,E_('FN',1.7)),dur=5.3,shut=.42,ring=(.024,.0145))

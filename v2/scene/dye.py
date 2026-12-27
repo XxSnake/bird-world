@@ -41,7 +41,7 @@ def dye_shot():
     hang(S0-3.5,2.95,[(-2.05,-.78,1.74,.42,1,0.,1.1,804)],.05)
     hang(S0-5.6,3.05,[(-4.9,-3.7,2.2,.6,8,0.,.7,621),(2.6,3.8,2.3,.6,12,.3,.8,622),(3.9,5.,1.7,.6,10,0.,.7,623)],.04)
     hang(S0-11.2,3.0,[(.6,1.8,2.1,1.7,14,0.,1.8,531),(1.9,3.1,2.3,1.2,1,0.,1.9,532),(-1.9,-.9,1.7,1.3,0,0.,1.6,533)],-.03)
-    bake(rows);C=Hung(rows);edges(C);DR=Drips(C,gz_+.125,n=160);FR=Fray(C,step=.0032);V,F=[],[];nv=0
+    bake(rows,int(E_('CF',262)));C=Hung(rows);edges(C);DR=Drips(C,gz_+.125,n=160);FR=Fray(C,step=.0032);V,F=[],[];nv=0
     EX3=np.r_[EX,0.]
     def rod(P,r_):
         nonlocal nv;v,q=tube(P,r_,12);V.append(v);F.append(q+nv);nv+=len(v)
@@ -70,11 +70,21 @@ def dye_shot():
     K.lamps=[];K.flush();apply(vis=30000,H=420.,gain=.8,glow=.3);bpy.context.scene.cycles.diffuse_bounces=6;bpy.context.scene.cycles.max_bounces=12;n1=f.noise1
     # a held breath, a sidestep along the perch, another look
     ps=lambda t:2.30-.55*ease(t,-.6,4.);pn=lambda t:-.30+.28*ease(t,-.4,.8)+.44*ease(t,1.5,3.3)+.05*n1(t,4,.35)
-    cam=lambda t:P3(S0+ps(t),N0+pn(t)+.018*n1(t,2,.8),1.62+.10*ease(t,1.1,3.6)+.016*n1(t,3,.9));look=lambda t:P3(S0-1.9,N0+.62*pn(t)-.07+.05*n1(t,5,.45),1.70+.10*ease(t,1.2,3.4)+.028*n1(t,6,.5))
-    foc=lambda t:ps(t)+1.9+.02*n1(t,8,.6)
+    # the long version: a glance at the gap between the cloths, through it, past the next rows and over the wall into the ginkgos.
+    # seconds, metres on (away from the yard gate is negative), to the north, up
+    from scipy.interpolate import PchipInterpolator
+    DK=np.array([(5.05,0,0,0),(5.45,.02,-.02,-.02),(5.62,.04,-.04,-.05),(5.80,-.05,-.12,.03),(6.3,-1.25,-.80,.14),(6.85,-3.1,-1.27,.10),(7.35,-4.9,-.92,.04),(7.9,-6.95,-.66,.08),(8.6,-9.7,-.56,.16),(9.2,-12.2,-.55,.62),(9.8,-14.8,-.35,2.05),(10.4,-17.4,.25,3.7),(11.2,-20.6,1.1,5.2)],float);DP=PchipInterpolator(DK[:,0],DK[:,1:])
+    HK=np.array([(5.05,0,0),(5.18,-17.,1.),(5.62,-18.5,.5),(6.1,-13,-1.),(6.7,-3.,1.),(7.1,8.,1.5),(7.45,7.,1.),(7.62,-5.,2.),(8.3,-6.5,2.5),(8.46,1.5,9.),(9.0,1.,17.),(9.7,4.,17.),(10.3,7.,11.),(11.2,5.,8.)],float);HP=PchipInterpolator(HK[:,0],HK[:,1:])
+    KF=PchipInterpolator((5.05,5.22,5.42,6.2,6.6,7.2,7.5,8.3,8.7,9.6,10.4),(3.65,3.65,5.6,4.3,3.6,4.6,6.4,4.4,7.5,6.0,5.0))
+    ex=lambda t:DP(min(max(t,5.05),11.2));wg=lambda t:ease(t,5.8,6.2)
+    def cam(t): a,b,c=ex(t);w=wg(t);return P3(S0+ps(t)+a,N0+pn(t)+.018*n1(t,2,.8)+b+w*.05*n1(t,21,1.1),1.62+.10*ease(t,1.1,3.6)+.016*n1(t,3,.9)+c+w*(.045*abs(math.sin(math.pi*t/.31))+.05*n1(t,22,1.)))
+    def look(t):
+        if t<=5.05: return P3(S0-1.9,N0+.62*pn(t)-.07+.05*n1(t,5,.45),1.70+.10*ease(t,1.2,3.4)+.028*n1(t,6,.5))
+        c=np.array(P3(S0+ps(t),N0+pn(t)+.018*n1(t,2,.8),1.62+.10*ease(t,1.1,3.6)+.016*n1(t,3,.9)));q=np.array(P3(S0-1.9,N0+.62*pn(t)-.07+.05*n1(t,5,.45),1.70+.10*ease(t,1.2,3.4)+.028*n1(t,6,.5)))-c;y,p_=HP(min(t,11.2));w=wg(t);y=math.radians(y+w*1.0*n1(t,23,.9));p_=math.radians(p_+w*.8*n1(t,24,.9));q=np.array([q[0]*math.cos(y)+q[1]*math.sin(y),-q[0]*math.sin(y)+q[1]*math.cos(y),q[2]]);h=math.hypot(q[0],q[1]);e=math.atan2(q[2],h)+p_;L_=np.linalg.norm(q);return np.array(cam(t))+L_*np.array([q[0]/h*math.cos(e),q[1]/h*math.cos(e),math.sin(e)])
+    foc=lambda t:ps(t)+1.9+.02*n1(t,8,.6) if t<=5.05 else float(KF(min(t,10.4)))
     from mathutils import Matrix
     def sway(t):
         # the crown leans with the breeze, so its shadow wanders over the cloth
         for o,b,i in TR: g_=.55+.45*n1(t,40+i,.45);ax,ay=.0085*g_*math.sin(2.1*t+i)+.006*n1(t,50+i,.9),.0075*g_*math.sin(1.63*t+2*i)+.005*n1(t,60+i,1.1);o.matrix_world=Matrix.Translation(b)@Matrix.Rotation(ax,4,'X')@Matrix.Rotation(ay,4,'Y')@Matrix.Translation(-b)
     def upd(t): sway(t);C.update(t);DR.update(t);FR.update(t);flu.update(t,1.);[q.update(t,lambda x,y:gz_+.12) for q in P]
-    return f.Shot(cam,look,E_('LN',62),lambda t:.018*n1(t,7,.5),upd,dof=(foc,E_('FN',1.6)),dur=5.4,shut=.32)
+    return f.Shot(cam,look,E_('LN',62),lambda t:.018*n1(t,7,.5)+(0. if t<5.05 else .03*ease(t,5.06,5.18)*(1-ease(t,5.9,6.3))-.20*math.sin(math.pi*ease(t,6.0,7.3))+.17*math.sin(math.pi*ease(t,7.2,8.4))-.08*math.sin(math.pi*ease(t,9.2,10.8))),upd,dof=(foc,E_('FN',1.6)),dur=5.4,shut=.32)

@@ -108,10 +108,25 @@ def weed_shot():
     for _ in range(int(E_('NL',22))): a=r.uniform(-.2,2.5);st(a,r.normal(0,.04),r.uniform(.03,.07),r.uniform(-180,180),r.uniform(.1,.6),r.uniform(.2,.9),.012)
     n1=f.noise1;G=Grass(rows,int(E_('GS',7)),dew=int(E_('DW',0)));G.gust=lambda t:.55+.25*n1(t,9,.4)+.8*ease(t,1.5,1.9)*(1-.6*ease(t,2.2,2.7))
     fd=lambda t:np.r_[FW,0]
-    def cam(t): l=ease(t,-.3,.34);return C0-fd(t)*(.16*(1-l)**1.5+.003*n1(t,1,.7))+np.r_[RT,0]*(.05*(1-l)+.004*n1(t,2,.6)-.022*ease(t,1.22,1.36))+np.array([0,0,.085*(1-l)**1.4-.010*math.exp(-((t-.36)/.06)**2)+.0025*n1(t,3,.8)+.006*ease(t,1.22,1.36)])+(np.r_[RT,0]*-E_('LX',.034)+np.array([0,0,E_('LZ',.020)]))*ease(t,4.0,4.24)
+    # the long version: at 7.1 s it lets go of the wall and flies up towards the towers. seconds, metres on, to the right, up
+    from scipy.interpolate import PchipInterpolator,CubicSpline
+    FL=np.array([(7.05,0,0,0),(7.22,.03,0,-.012),(7.40,.20,-.03,.20),(7.8,1.45,-.25,1.15),(8.5,6.2,-.6,3.1),(9.6,15.5,-.2,5.9),(11.,28.5,1.5,8.9),(13.,48.,3.4,12.6),(15.,67.5,3.8,15.4),(17.5,91.,3.,17.6)],float);F_=PchipInterpolator(FL[:,0],FL[:,1:])
+    GZ_=np.array([(5.7,0,0),(6.0,0,0),(6.14,-3.4,.5),(6.7,-3.2,.5),(6.84,-1.2,1.9),(7.1,-1.2,1.6),(7.4,-1.6,-1.5),(8.1,-2.4,1.0),(9.4,-3.4,2.4),(10.2,-1.0,2.9),(11.6,1.2,3.4),(13.,-1.6,4.0),(15.2,-2.4,4.9),(17.5,-1.8,5.6)],float);G_=PchipInterpolator(GZ_[:,0],GZ_[:,1:])
+    fly=lambda t:F_(min(max(t,7.05),17.5));gaze=lambda t:G_(min(max(t,5.7),17.5));wing=lambda t:ease(t,7.3,7.9)*(1-.45*ease(t,9.,11.))
+    def cam0(t): l=ease(t,-.3,.34);return C0-fd(t)*(.16*(1-l)**1.5+.003*n1(t,1,.7))+np.r_[RT,0]*(.05*(1-l)+.004*n1(t,2,.6)-.022*ease(t,1.22,1.36))+np.array([0,0,.085*(1-l)**1.4-.010*math.exp(-((t-.36)/.06)**2)+.0025*n1(t,3,.8)+.006*ease(t,1.22,1.36)])+(np.r_[RT,0]*-E_('LX',.034)+np.array([0,0,E_('LZ',.020)]))*ease(t,4.0,4.24)
+    def cam(t):
+        if t<=7.05: return cam0(t)
+        a,b,c=fly(t);w=wing(t);return cam0(t)+np.r_[FW*a+RT*(b+w*.22*n1(t,21,.8)),c+w*(.10*abs(math.sin(math.pi*t/.62))+.16*n1(t,22,.7))]
     def look(t):
-        yaw=math.radians(E_('YW',0.)-3.2*ease(t,1.22,1.36)+2.2*ease(t,2.02,2.16)-2.6*ease(t,3.04,3.20)+.8*n1(t,5,.5)-E_('LY',2.2)*ease(t,4.02,4.22)+.5*ease(t,4.62,4.76));p=math.radians(E_('PT',4.6)-6.*(1-ease(t,-.1,.34))+1.4*ease(t,1.22,1.36)-.8*ease(t,2.02,2.14)+1.5*ease(t,3.04,3.22)+.6*n1(t,6,.5)+E_('LP',1.3)*ease(t,4.02,4.22));d=FW*math.cos(yaw)+RT*math.sin(yaw);return cam(t)+np.r_[d*math.cos(p),math.sin(p)]*5
+        yaw=math.radians(E_('YW',0.)-3.2*ease(t,1.22,1.36)+2.2*ease(t,2.02,2.16)-2.6*ease(t,3.04,3.20)+.8*n1(t,5,.5)-E_('LY',2.2)*ease(t,4.02,4.22)+.5*ease(t,4.62,4.76)+gaze(t)[0]+.6*wing(t)*n1(t,23,.8));p=math.radians(E_('PT',4.6)-6.*(1-ease(t,-.1,.34))+1.4*ease(t,1.22,1.36)-.8*ease(t,2.02,2.14)+1.5*ease(t,3.04,3.22)+.6*n1(t,6,.5)+E_('LP',1.3)*ease(t,4.02,4.22)+gaze(t)[1]+.5*wing(t)*n1(t,24,.8));d=FW*math.cos(yaw)+RT*math.sin(yaw);return cam(t)+np.r_[d*math.cos(p),math.sin(p)]*5
     FD=E_('FD',.585);foc0=lambda t:FD*(1+.9*(1-ease(t,-.1,.30))-.10*ease(t,.26,.36)*(1-ease(t,.42,.60))+.05*ease(t,1.24,1.40)*(1-ease(t,1.5,1.72))+E_('FR',1.5)*ease(t,3.18,3.62))
-    foc=lambda t:foc0(t) if t<=3.98 else 1/(1/foc0(t)*(1-ease(t,4.02,4.36))+ease(t,4.02,4.36)/E_('FE',7.)+.10*ease(t,4.34,4.44)*(1-ease(t,4.50,4.70)))      # and on to the towers, once the head has moved out of the way of the grass
-    def upd(t): G.update(t);(None if Q else S0.upd(t))
-    return f.Shot(cam,look,E_('LN',50),lambda t:-.03+.05*ease(t,1.22,1.36)-.04*ease(t,2.02,2.16)+.03*ease(t,3.04,3.2)+.008*n1(t,7,.5),upd,dof=(foc,E_('FN',4.)),dur=4.2,shut=.4,ring=(.024,.0140))
+    foc=lambda t:1/((1-ease(t,6.75,7.0))/E_('FE',7.)+ease(t,6.75,7.0)/90.) if t>6. else foc0(t) if t<=3.98 else 1/(1/foc0(t)*(1-ease(t,4.02,4.36))+ease(t,4.02,4.36)/E_('FE',7.)+.10*ease(t,4.34,4.44)*(1-ease(t,4.50,4.70)))      # and on to the towers, once the head has moved out of the way of the grass
+    # swifts of the towers: they come round from behind the great one after the head has come up
+    f.GULLFLIP=False;B,bv=f.gulls(int(E_('NB',26)),11);g=NT('swift');dk=g.done(g('BsdfPrincipled',Base_Color=(.018,.018,.022),Roughness=.55));rb=np.random.default_rng(21);NB_=len(B);SC=rb.uniform(.62,.85,NB_);R_=rb.uniform(15,46,NB_);A_=rb.normal(0,1.0,NB_);Z_=rb.normal(0,8.,NB_);sp=rb.uniform(9.,13.,NB_);P_=rb.random(NB_)*6.28;C_=np.array([-954.,1247.]);z_=gz(*C_)
+    for q in B: q[0].data.materials.clear();q[0].data.materials.append(dk)
+    def way(i,t): a=A_[i]+2.2+(1 if i%6 else -1)*sp[i]*(t-9.)/R_[i];c=C_+RT*(12+6*math.sin(P_[i]))-FW*8-RT*260.*(1-ease(t,5.9,8.9))**1.0;q=c+(RT*math.cos(a)+FW*math.sin(a))*R_[i];return (q[0],q[1],z_+58+Z_[i]+3.*math.sin(.5*t*sp[i]/9+P_[i]))
+    def upd(t):
+        G.update(t);f.flap(B,bv,t,way)
+        for i,q in enumerate(B): q[0].scale=(SC[i],)*3
+        Q or S0.upd(t)
+    return f.Shot(cam,look,E_('LN',50),lambda t:-.03+.05*ease(t,1.22,1.36)-.04*ease(t,2.02,2.16)+.03*ease(t,3.04,3.2)+.008*n1(t,7,.5)+wing(t)*(.045*n1(t,25,.7)-.05*math.sin(math.pi*ease(t,9.4,11.4))+.06*math.sin(math.pi*ease(t,11.2,13.6))),upd,dof=(foc,E_('FN',4.)),dur=4.2,shut=.4,ring=(.024,.0140))

@@ -35,12 +35,14 @@ def wake_shot(home=False):
     close.FINE=True;close.CURL=E_('CU',.62);close.SWAY=1.5;import litter;litter.VE,litter.RO,litter.LIFE,litter.EDGE=E_('VE',1.5),E_('RO',.18),E_('LF',1.),E_('ED',.16)
     H=Hero([(A(.95,.52,.40),A(.66,-.34,-.09),.0065,.95),(A(1.15,-.62,.46),A(.84,.12,.03),.006,.9),(A(1.5,.9,-.15),A(1.05,-.1,-.32),.007,.85),(A(2.1,-1.1,.2),A(1.7,.6,.45),.009,.8),
             (G(.95,-.72,.40),G(.76,-.13,.16),.006,.92),(G(.92,.66,-.34),G(.74,.17,-.15),.0055,.85),(G(1.3,.95,.55),G(1.05,.27,.30),.007,.85),(G(3.3,-1.5,.35),G(2.8,-.42,-.02),.009,.85),(G(3.6,1.5,.9),G(3.1,.55,.50),.009,.8)]);H.L[[610,612,613]]=0.      # these three hung in the glare without a visible stalk
-    gust=lambda t:(.7*t,.7+.3*math.sin(1.3*t));q=np.array([W2(a_,b_) for a_ in(S0-42,S0+2) for b_ in(-7.,8.)]);z0=C[2]-6.1;fall=Fall((*q.min(0),z0-.2),(*q.max(0),z0+10.),int(E_('NF',150)),wind=EX,gust=gust,size=.034);flu=Flutter([f'gn{i}_lv' for i in range(5)]);apply(vis=E_('LV',11500),H=E_('LH',200),gain=E_('LG',.8),glow=E_('LW',1.1))
-    foc=lambda t:.70+.055*ease(t,3.12,3.4)+2.15*ease(t,4.62,5.05)
+    gust=lambda t:(.7*t+1.1*max(t-6.35,0)**2,.7+.3*math.sin(1.3*t)+2.2*max(t-6.35,0));q=np.array([W2(a_,b_) for a_ in(S0-42,S0+2) for b_ in(-7.,8.)]);z0=C[2]-6.1;fall=Fall((*q.min(0),z0-.2),(*q.max(0),z0+10.),int(E_('NF',150)),wind=EX,gust=gust,size=.034);flu=Flutter([f'gn{i}_lv' for i in range(5)]);apply(vis=E_('LV',11500),H=E_('LH',200),gain=E_('LG',.8),glow=E_('LW',1.1))
+    foc=lambda t:.70+.055*ease(t,3.12,3.4)+2.15*ease(t,4.62,5.05)+9.*ease(t,6.62,6.95)
+    # past 6.3 s: a gust comes down the street, the head drops to the people under the trees, cocks, then goes up to the snow line where it is about to fly
+    glance=lambda t:(-.55*ease(t,6.52,6.70)+.95*ease(t,7.36,7.50)+.35*ease(t,8.02,8.20),-1.75*ease(t,6.52,6.70)+.35*ease(t,7.36,7.50)+2.35*ease(t,8.02,8.20))
     def look(t):
-        k=ease(t,3.10,3.36);h=.03*n1(t,5,.5);j=.05*(ease(t,1.2,1.32)-ease(t,2.1,2.2));d=sd*(1-k)+gd*k+.10*k*(1-k)*np.array([0,0,1.]);x=rt*(1-k)+gr*k;d=d/np.linalg.norm(d);return C+d*10+x*(j*10+h*6)+np.array([0,0,1.])*(.25*n1(t,6,.6)+j*3)
+        k=ease(t,3.10,3.36);h=.03*n1(t,5,.5);j=.05*(ease(t,1.2,1.32)-ease(t,2.1,2.2));d=sd*(1-k)+gd*k+.10*k*(1-k)*np.array([0,0,1.]);x=rt*(1-k)+gr*k;d=d/np.linalg.norm(d);a_,b_=glance(t);return C+d*10+x*(j*10+h*6+a_)+np.array([0,0,1.])*(.25*n1(t,6,.6)+j*3+b_)
     cam=lambda t:C+rt*.012*n1(t,1,.7)+np.array([0,0,1.])*(.008*math.sin(t*2*math.pi*1.6)*.5+.010*n1(t,2,.6))+(rt*.02+np.array([0,0,.012]))*(ease(t,4.05,4.2)-0.)
-    rol=lambda t:.10*(ease(t,1.2,1.32)-ease(t,3.1,3.3))+.05*ease(t,4.05,4.2)+.01*n1(t,7,.5)
-    def upd(t): H.update(t,1.+.6*n1(t,9,.3));[p.update(t,PZ) for p in P];fall.update(t);flu.update(t,.9)
+    rol=lambda t:.10*(ease(t,1.2,1.32)-ease(t,3.1,3.3))+.05*ease(t,4.05,4.2)-.11*ease(t,7.36,7.50)+.07*ease(t,8.02,8.20)+.01*n1(t,7,.5)
+    def upd(t): H.update(t,1.+.6*n1(t,9,.3)+1.3*ease(t,6.3,6.8)*(1-.6*ease(t,7.6,8.6)));[p.update(t,PZ) for p in P];fall.update(t);flu.update(t,.9)
     if home: T=lambda t:max(4.55-t,.9);c0,l0,o0,r0=cam,look,foc,rol;cam,look,foc,rol=(lambda t:c0(T(t))),(lambda t:l0(T(t))),(lambda t:o0(T(t))),(lambda t:r0(T(t)));H.rev=lambda q:q-23.;u0=upd;upd=lambda t:u0(t+23.) if False else (H.update(t+23.,1.+.6*n1(t,9,.3)),[p.update(t+3.,PZ) for p in P],fall.update(t),flu.update(t,.9))
-    return f.Shot(cam,look,52,rol,upd,dof=(foc,E_('FN',2.2)),dur=7.5,shut=.36,ring=(.024,.0150))
+    return f.Shot(cam,look,52,rol,upd,dof=(foc,E_('FN',2.2)),dur=9.4,shut=.36,ring=(.024,.0150))

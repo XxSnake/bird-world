@@ -273,8 +273,21 @@ def roof_shot():
     apply(vis=E_('LV',2300),H=E_('LH',56),gain=E_('LG',.85),patch=.45,glow=E_('LW',.6));smoke(FL+[(*(A+dp*330+dn*40),float(ground(*(A+dp*330+dn*40)))+6.5,2.1,A+dp*30)]);n1=f.noise1;tree_=cKDTree(P[:,:2]);S=np.linspace(-20,190,211);d=(B_-A)/np.linalg.norm(B_-A);nn=np.array([-d[1],d[0]]);prof=[]
     for s in S: k=tree_.query_ball_point(A+d*s,4.2);prof.append(max([P[k,2].max()] if k else [float(ground(*(A+d*s)))+3.]))
     prof=np.array(prof);env=np.maximum.reduce([np.roll(prof,-j) for j in range(-2,6)]);w=np.hanning(23)[1:-1];env=np.convolve(np.pad(env,10,'edge'),w/w.sum(),'valid')
-    run=lambda t:13.5*t+.5*t*t
+    # the long version goes on where the first four seconds ended: slower, a flock of pigeons goes up from a ridge ahead and wheels through the light, the head follows it round
+    from scipy.interpolate import PchipInterpolator;VK=PchipInterpolator((4.3,6.,8.,10.,13.4),(17.8,14.2,10.6,12.4,14.6));IK=VK.antiderivative();run=lambda t:13.5*t+.5*t*t if t<=4.3 else 13.5*4.3+.5*4.3**2+float(IK(min(t,13.4))-IK(4.3))+max(t-13.4,0)*14.6
+    HK=PchipInterpolator((4.6,5.35,5.55,6.2,7.0,8.6,8.85,9.5,11.0,11.25,12.6,13.6),np.array([(0,0),(0,0),(-5.5,1.2),(-3.,2.2),(4.5,3.2),(11.,3.6),(10.5,2.8),(1.5,.6),(-1.,.2),(-6.5,-.8),(-5.,-1.),(-3.,-3.)]));turn=lambda t:HK(min(max(t,4.6),13.6))
+    f.GULLFLIP=False;NP=24;PG,pv=f.gulls(NP,31);w_=np.abs(pv[:,0]);pv[:,1]=np.where(w_>.045,pv[:,1]*(1.+.55*np.clip((w_-.045)/.1,0,1)*np.clip((.52-w_)/.2,.35,1)),pv[:,1]*.95);g=NT('pigeon');dk=g.done(g('BsdfPrincipled',Base_Color=(.085,.09,.10),Roughness=.6));rp=np.random.default_rng(8);PS=rp.uniform(.62,.72,NP);PF=np.c_[rp.normal(0,2.6,NP),rp.normal(0,2.2,NP),rp.normal(0,1.1,NP),rp.uniform(0,.55,NP),rp.random(NP)*6.28]
+    for q in PG: q[0].data.materials.clear();q[0].data.materials.append(dk);q[0]
+    PG=[(q[0],rp.uniform(4.6,5.6),q[2],q[3]) for q in PG]
+    # seconds, metres along the course, to the left, over the roofs: up from the ridge, across the sun, round behind the left shoulder
+    FK=np.array([(4.9,133,-9.,-3.),(5.4,132.5,-9.4,-.6),(6.0,131.,-10.5,3.2),(6.8,131.,-6.,6.4),(7.8,135.,3.5,8.6),(8.8,143.,13.,10.4),(9.8,150.,16.,11.6),(10.8,151.,6.,11.),(11.8,158.,-9.,10.2),(13.6,172.,-26.,11.)],float);FP=PchipInterpolator(FK[:,0],FK[:,1:])
+    def pig(i,t):
+        a,b,c,dl,ph=PF[i];u=min(max(t-dl,4.9),13.6);s_,m_,h_=FP(u);k_=f.smooth(u,5.,6.6);sw=1.+.35*math.sin(.8*t+ph);q=A+d*(s_+a*(.55+.75*k_)*sw+k_*.8*n1(t,60+i,.6))+nn*(m_+b*(.8+.9*k_)*sw+k_*.8*n1(t,90+i,.6));return (q[0],q[1],float(np.interp(min(s_,188.),S,env))+h_+c*k_*sw-(40. if t<4.7 else 0.))
     cam=lambda t:(*(A+d*run(t)+nn*(1.6*n1(t,2,.45)+1.2*math.sin(.9*t))),float(np.interp(run(t),S,env))+E_('H1',1.9)+E_('H0',7.5)*(1-f.smooth(t,-.6,5.2))+.4*n1(t,3,.6))
-    def look(t): c=cam(t);k=np.clip(t/6,0,1);return (*(np.array(c[:2])+d*60+nn*(5*n1(t,5,.45)-2)),c[2]-E_('P0',9.)+E_('P1',8.)*k**.8+.9*n1(t,6,.5))
-    upd=lambda t:[p.update(t,(lambda x,y,z_=p.zf:z_) if hasattr(p,'zf') else (lambda x,y:float(ground(x,y))+.34)) for p in PP]
-    return f.Shot(cam,look,E_('LN',52),lambda t:.05*n1(t,7,.5)-.04*math.cos(.9*t),upd,dof=(lambda t:E_('FD',34.),E_('FN',2.0)),dur=7,shut=E_('SH',.12))
+    def look(t):
+        c=cam(t);k=np.clip(t/6,0,1);y_,p_=turn(t);e=d*math.cos(math.radians(y_))+nn*math.sin(math.radians(y_));e_=np.array([-e[1],e[0]]);return (*(np.array(c[:2])+e*60+e_*(5*n1(t,5,.45)-2)),c[2]-E_('P0',9.)+E_('P1',8.)*k**.8+.9*n1(t,6,.5)+60*math.tan(math.radians(p_)))
+    def upd(t):
+        folk(t);f.flap(PG,pv,t,pig)
+        for i,q in enumerate(PG): q[0].scale=(PS[i],)*3
+    folk=lambda t:[p.update(t,(lambda x,y,z_=p.zf:z_) if hasattr(p,'zf') else (lambda x,y:float(ground(x,y))+.34)) for p in PP]
+    return f.Shot(cam,look,E_('LN',52),lambda t:.05*n1(t,7,.5)-.04*math.cos(.9*t)+(0. if t<4.6 else -.07*math.sin(math.pi*f.smooth(t,6.4,9.4))+.06*math.sin(math.pi*f.smooth(t,9.6,12.4))),upd,dof=(lambda t:E_('FD',34.),E_('FN',2.0)),dur=7,shut=E_('SH',.12))

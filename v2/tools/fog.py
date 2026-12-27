@@ -113,7 +113,7 @@ def over(lin,d,path):
     """used by the development step for any shot that carries a fog.json beside its frames"""
     import hashlib;dr=os.path.dirname(os.path.abspath(path));meta=json.load(open(dr+'/fog.json'));fr=int(os.path.basename(path)[:4])
     if 'Position.X' not in d: return lin                                                     # already in the picture
-    if 'town' in meta: from mist import town;key=hashlib.md5(json.dumps([meta['town'],meta['cam'][str(fr)],lin.shape,meta.get('vis')],sort_keys=True).encode()).hexdigest()[:8];return town(lin,np.stack([d['Position.'+a] for a in 'XYZ'],-1),meta,fr,cache=f'{dr}/fog_{fr:04d}_{key}.npy',**meta['town'])
+    if 'town' in meta: from mist import town;key=hashlib.md5(json.dumps([meta['town'],meta['cam'][str(fr)],lin.shape,meta.get('vis')],sort_keys=True).encode()).hexdigest()[:8];return town(lin,np.stack([d['Position.'+a] for a in 'XYZ'],-1),meta,fr,cache=f'{dr}/fog_{fr:04d}_{key}.npy',mz=next((d[k].reshape(lin.shape[:2]).astype('f4') for k in d if 'Mist' in k),None),**meta['town'])
     kw={**LOOK,'vis':meta.get('vis',42000.),'blobs':meta.get('blobs',[])};key=hashlib.md5(json.dumps([kw,meta['cam'][str(fr)],lin.shape],sort_keys=True).encode()).hexdigest()[:8];c=f'{dr}/fog_{fr:04d}_{key}.npy'
     if os.path.exists(c): O=np.load(c).astype('f4')                                          # marched once, kept beside the frame
     else: P=np.stack([d['Position.'+a] for a in 'XYZ'],-1);O=smooth(apply(lin,P,meta,fr,raw=True,**kw));np.save(c+'.tmp.npy',O.astype('f2'));os.replace(c+'.tmp.npy',c)

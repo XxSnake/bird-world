@@ -87,13 +87,20 @@ def reed_shot():
         k=r.random();rows.append((None,np.r_[A(a,b)[:2],LAKE-.05],r.normal(1.60,.2)*(.55 if k<.12 else 1),LEE+r.normal(0,.6),r.uniform(.03,.16),r.uniform(.6,1.25),0. if k<.25 else r.uniform(.16,.27),.25))
     V8=[Reeds([(None,np.zeros(3),r.uniform(1.45,2.0),LEE+r.normal(0,.5),r.uniform(.04,.18),r.uniform(.6,1.25),0. if i in(2,6) else r.uniform(.16,.27),.22)],60+i,f'reed{i}').o for i in range(8)];P=clumps(int(E_('N2',34)),5.6,30.,(5,19),.30,.85);w=r.integers(0,8,len(P));print('far reeds',len(P))
     for i,o in enumerate(V8): k=w==i;q=S0+P[k,:1]*FW[:2]+P[k,1:]*RT[:2];o.data.materials[0].name=f'straw{i}';instances(o,np.c_[q,np.full(k.sum(),LAKE-.05)],r.normal(0,.45,k.sum()),r.uniform(.72,1.08,k.sum())*np.where(np.abs(P[k,1]/P[k,0]+.12)<.10,.80,1.),f'farreed{i}',.05,r)
-    n1=f.noise1;R=Reeds(rows);R.gust=lambda t:.55+.22*n1(t,9,.35)+.75*ease(t,2.0,2.5)*(1-.5*ease(t,2.9,3.5));H1=R.ax[0][0][-14];src=np.concatenate([q[0][-26:-2] for q in R.ax[:6]]);sk=Silk(src,int(E_('NS',46)));G,v0=gulls(7,4) if not Q else ([],None);off=[(52+17*i+r.normal(0,5),r.normal(4,9),r.uniform(1.,9.),r.normal(1.5,1.5)) for i in range(7)]
-    def cam(t): a,b,z=path(t);return A(a+.004*n1(t,1,.7),b+.004*n1(t,2,.6),z+.003*n1(t,3,.8))
+    n1=f.noise1;R=Reeds(rows);R.gust=lambda t:.55+.22*n1(t,9,.35)+.75*ease(t,2.0,2.5)*(1-.5*ease(t,2.9,3.5))+(1.15*ease(t,4.3,4.9)*(1-.6*ease(t,5.6,7.)) if t>4.3 else 0.);H1=R.ax[0][0][-14];src=np.concatenate([q[0][-26:-2] for q in R.ax[:6]]);sk=Silk(src,int(E_('NS',46)));G,v0=gulls(7,4) if not Q else ([],None);off=[(52+17*i+r.normal(0,5),r.normal(4,9),r.uniform(1.,9.),r.normal(1.5,1.5)) for i in range(7)]
+    # the long version: a second gust, a glance at the gulls far out, then off the stalk and away over the reeds into the light. seconds, on, to the right, up
+    from scipy.interpolate import PchipInterpolator
+    XK=PchipInterpolator((3.75,4.3,4.75,5.35,5.52,5.70,6.0,6.6,7.4,8.4,9.6),np.array([(0,0,0),(0,0,0),(.05,.035,-.025),(.045,.03,-.02),(.03,.03,-.055),(.14,.05,.06),(1.0,.15,.36),(4.0,.10,.62),(9.6,-1.0,.72),(18.6,-2.9,.60),(30.5,-4.4,.62)]))
+    YK=PchipInterpolator((3.75,3.88,4.35,4.48,5.1,5.24,5.6,6.1,7.0,7.9,8.1,9.6),np.array([(0,0),(-3.6,.8),(-3.4,.6),(-8.4,-.7),(-8.8,-.6),(-3.2,-.4),(-3.6,.4),(-5.,-2.2),(-8.5,-2.6),(-6.,-2.0),(-10.,-1.2),(-11.,-1.0)]));wg=lambda t:ease(t,5.7,6.3)
+    def cam(t):
+        a,b,z=path(t);x=XK(min(t,9.6)) if t>3.75 else (0.,0.,0.);w=wg(t);return cam0(t)+FW*x[0]+RT*(x[1]+w*.10*n1(t,21,.9))+UP*(x[2]+w*(.05*abs(math.sin(math.pi*t/.34))+.06*n1(t,22,.8)))
+    def cam0(t): a,b,z=path(t);return A(a+.004*n1(t,1,.7),b+.004*n1(t,2,.6),z+.003*n1(t,3,.8))
     def look(t):
-        yaw=math.radians(E_('YW',-1.2)+5.*(1-ease(t,.15,1.05))-1.6*ease(t,1.32,1.46)+5.2*ease(t,2.34,2.48)-1.4*ease(t,3.0,3.1)+.9*n1(t,5,.5));p=math.radians(E_('PT',4.2)-4.*(1-ease(t,.2,1.1))+3.*ease(t,.95,1.25)*(1-ease(t,1.3,1.55))-.9*ease(t,2.34,2.48)+.7*n1(t,6,.5));return cam(t)+(FW*math.cos(yaw)+RT*math.sin(yaw))*math.cos(p)*5+UP*math.sin(p)*5
+        yaw=math.radians(E_('YW',-1.2)+5.*(1-ease(t,.15,1.05))-1.6*ease(t,1.32,1.46)+5.2*ease(t,2.34,2.48)-1.4*ease(t,3.0,3.1)+.9*n1(t,5,.5)+(float(YK(min(t,9.6))[0])+wg(t)*.8*n1(t,23,.8) if t>3.75 else 0.));p=math.radians(E_('PT',4.2)-4.*(1-ease(t,.2,1.1))+3.*ease(t,.95,1.25)*(1-ease(t,1.3,1.55))-.9*ease(t,2.34,2.48)+.7*n1(t,6,.5)+(float(YK(min(t,9.6))[1])+wg(t)*.7*n1(t,24,.8) if t>3.75 else 0.));return cam(t)+(FW*math.cos(yaw)+RT*math.sin(yaw))*math.cos(p)*5+UP*math.sin(p)*5
     hd=lambda t:float((H1-cam(t))@(look(t)-cam(t))/5)
-    foc=lambda t:max(.4,hd(t)*(1+.55*(1-ease(t,.5,1.25))+.10*ease(t,1.28,1.38)*(1-ease(t,1.45,1.7))-.05*ease(t,1.7,1.8)*(1-ease(t,1.86,2.05))+.03*n1(t,8,.5))+.30*ease(t,2.42,2.75))
+    FK=PchipInterpolator((4.36,4.75,5.15,5.45,5.8,6.4,7.2,8.2,9.6),(1/1.3,1/22.,1/26.,1/1.35,1/1.6,1/3.2,1/9.,1/20.,1/40.))
+    foc=lambda t:1/float(FK(min(t,9.6))) if t>4.36 else max(.4,hd(t)*(1+.55*(1-ease(t,.5,1.25))+.10*ease(t,1.28,1.38)*(1-ease(t,1.45,1.7))-.05*ease(t,1.7,1.8)*(1-ease(t,1.86,2.05))+.03*n1(t,8,.5))+.30*ease(t,2.42,2.75))
     def gp(i,t): a,b,z,vb=off[i];q=S0+FW[:2]*(a+6.5*t)+RT[:2]*(b+vb*t);return (q[0],q[1],LAKE+z+.4*n1(t,40+i,.4))
     def upd(t): sea.update(cam(t),t);R.update(t);sk.update(t);(None if Q else flap(G,v0,t,gp))
     R.dk=None
-    apply(vis=E_('LV',15000),H=460,gain=.8,glow=.5,mist=(16,12000));return f.Shot(cam,look,E_('LN',50),lambda t:.05*(1-ease(t,.3,1.2))*math.sin(4*t)-.02+.035*math.exp(-1.*max(t-TP,0))*math.sin(4.7*max(t-TP,0))+.02*ease(t,2.34,2.48)+.008*n1(t,7,.5),upd,dof=(foc,E_('FN',2.2)),dur=3.7,shut=.4,ring=(.024,.0140))
+    apply(vis=E_('LV',15000),H=460,gain=.8,glow=.5,mist=(16,12000));return f.Shot(cam,look,E_('LN',50),lambda t:.05*(1-ease(t,.3,1.2))*math.sin(4*t)-.02+.035*math.exp(-1.*max(t-TP,0))*math.sin(4.7*max(t-TP,0))+.02*ease(t,2.34,2.48)+.008*n1(t,7,.5)+(0. if t<5.6 else -.13*math.sin(math.pi*ease(t,5.8,7.6))+.10*math.sin(math.pi*ease(t,7.4,9.6))),upd,dof=(foc,E_('FN',2.2)),dur=3.7,shut=.4,ring=(.024,.0140))
