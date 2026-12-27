@@ -1,0 +1,1564 @@
+[
+{
+"i": 0,
+"round": "r0 baseline v1",
+"shot": "rooftops 94s",
+"score": [
+98
+],
+"img": ""
+},
+{
+"i": 0,
+"round": "r0 baseline v1",
+"shot": "leaf chase 49s",
+"score": [
+99.5
+],
+"img": ""
+},
+{
+"i": 0,
+"round": "r0 baseline v1",
+"shot": "street 30s",
+"score": [
+99
+],
+"img": ""
+},
+{
+"i": 0,
+"round": "r0 baseline v1",
+"shot": "aerial 76s",
+"score": [
+99
+],
+"img": ""
+},
+{
+"i": 0,
+"round": "r0 baseline v1",
+"shot": "whip+wave 60s",
+"score": [
+97
+],
+"img": ""
+},
+{
+"i": 0,
+"round": "r0 baseline v1",
+"shot": "canopy 18s",
+"score": [
+99
+],
+"img": ""
+},
+{
+"i": 1,
+"round": "r1a",
+"shot": "pagoda",
+"score": [
+96,
+95
+],
+"img": "001_pagoda.jpg"
+},
+{
+"i": 1,
+"round": "r1a",
+"shot": "lake",
+"score": [
+95,
+96
+],
+"img": "001_lake.jpg"
+},
+{
+"i": 2,
+"round": "r2a",
+"shot": "pagoda",
+"score": [
+95,
+96
+],
+"img": "002_pagoda.jpg"
+},
+{
+"i": 2,
+"round": "r2a",
+"shot": "lake",
+"score": [
+91,
+92
+],
+"img": "002_lake.jpg"
+},
+{
+"i": 3,
+"round": "r3a",
+"shot": "street",
+"score": [
+97,
+97
+],
+"img": "003_street.jpg"
+},
+{
+"i": 4,
+"round": "r4a",
+"shot": "pagoda",
+"score": [
+95,
+96
+],
+"img": "004_pagoda.jpg"
+},
+{
+"i": 4,
+"round": "r4a",
+"shot": "lake",
+"score": [
+90,
+91
+],
+"img": "004_lake.jpg"
+},
+{
+"i": 4,
+"round": "r4a",
+"shot": "roof",
+"score": [
+95,
+97
+],
+"img": "004_roof.jpg"
+},
+{
+"i": 5,
+"round": "r5a",
+"shot": "street",
+"score": [
+96,
+93
+],
+"img": "005_street.jpg"
+},
+{
+"i": 5,
+"round": "r5a",
+"shot": "pagoda",
+"score": [
+88,
+85
+],
+"img": "005_pagoda.jpg"
+},
+{
+"i": 5,
+"round": "r5a",
+"shot": "roof",
+"score": [
+93,
+92
+],
+"img": "005_roof.jpg"
+},
+{
+"i": 6,
+"round": "r5b",
+"shot": "lake",
+"score": [
+86,
+88
+],
+"img": "006_lake.jpg"
+},
+{
+"i": 7,
+"round": "r6a",
+"shot": "pagoda",
+"score": [
+88,
+90
+],
+"img": "007_pagoda.jpg"
+},
+{
+"i": 8,
+"round": "r6b",
+"shot": "cloth",
+"score": [
+97
+],
+"img": "008_cloth.jpg"
+},
+{
+"i": 9,
+"round": "r7a",
+"shot": "roof",
+"score": [
+93,
+90
+],
+"img": "009_roof.jpg"
+},
+{
+"i": 10,
+"round": "r7b",
+"shot": "street",
+"score": [
+95
+],
+"img": "010_street.jpg"
+},
+{
+"i": 11,
+"round": "r7c",
+"shot": "leaf",
+"score": [
+4,
+5
+],
+"img": "011_leaf.jpg"
+},
+{
+"i": 12,
+"round": "r8b",
+"shot": "pagoda",
+"score": [
+14,
+11
+],
+"img": "012_pagoda.jpg"
+},
+{
+"i": 13,
+"round": "r8a",
+"shot": "lake",
+"score": [
+80,
+74
+],
+"img": "013_lake.jpg"
+},
+{
+"i": 14,
+"round": "r9a",
+"shot": "cloth",
+"score": [
+93,
+94
+],
+"img": "014_cloth.jpg"
+},
+{
+"i": 15,
+"round": "r9b",
+"shot": "lake",
+"score": [
+10,
+13
+],
+"img": "015_lake.jpg"
+},
+{
+"i": 16,
+"round": "r10a",
+"shot": "roof",
+"score": [
+6,
+10
+],
+"img": "016_roof.jpg"
+},
+{
+"i": 17,
+"round": "r11a",
+"shot": "cloth",
+"score": [
+80,
+70
+],
+"img": "017_cloth.jpg"
+},
+{
+"i": 18,
+"round": "r12a",
+"shot": "street",
+"score": [
+95,
+95
+],
+"img": "018_street.jpg"
+},
+{
+"i": 19,
+"round": "r12b",
+"shot": "cloth",
+"score": [
+93,
+95
+],
+"img": "019_cloth.jpg"
+},
+{
+"i": 20,
+"round": "r12c",
+"shot": "crest",
+"score": [
+96,
+95
+],
+"img": "020_crest.jpg"
+},
+{
+"i": 21,
+"round": "r13a",
+"shot": "street",
+"score": [
+94,
+96
+],
+"img": "021_street.jpg"
+},
+{
+"i": 22,
+"round": "r14a",
+"shot": "cloth",
+"score": [
+80,
+80
+],
+"img": "022_cloth.jpg"
+},
+{
+"i": 23,
+"round": "r14b",
+"shot": "crest",
+"score": [
+4,
+6
+],
+"img": "023_crest.jpg"
+},
+{
+"i": 24,
+"round": "r16a",
+"shot": "street",
+"score": [
+86,
+72
+],
+"img": "024_street.jpg"
+},
+{
+"i": 25,
+"round": "r16b",
+"shot": "cloth",
+"score": [
+9,
+72
+],
+"img": "025_cloth.jpg"
+},
+{
+"i": 26,
+"round": "r17a",
+"shot": "street",
+"score": [
+35,
+24
+],
+"img": "026_street.jpg"
+},
+{
+"i": 27,
+"round": "r18a",
+"shot": "cloth",
+"score": [
+7,
+4
+],
+"img": "027_cloth.jpg"
+},
+{
+"i": 28,
+"round": "r18b",
+"shot": "shade",
+"score": [
+96,
+96
+],
+"img": "028_shade.jpg"
+},
+{
+"i": 29,
+"round": "r19a",
+"shot": "feet",
+"score": [
+95,
+96
+],
+"img": "029_feet.jpg"
+},
+{
+"i": 30,
+"round": "r20a",
+"shot": "feet",
+"score": [
+84,
+55
+],
+"img": "030_feet.jpg"
+},
+{
+"i": 31,
+"round": "r20b",
+"shot": "coda",
+"score": [
+96,
+94
+],
+"img": "031_coda.jpg"
+},
+{
+"i": 32,
+"round": "r21a",
+"shot": "feet",
+"score": [
+8,
+7
+],
+"img": "032_feet.jpg"
+},
+{
+"i": 33,
+"round": "r22a",
+"shot": "leaf_early",
+"score": [
+9,
+9
+],
+"img": "033_leaf_early.jpg"
+},
+{
+"i": 34,
+"round": "r22b",
+"shot": "leaf_late",
+"score": [
+3,
+4
+],
+"img": "034_leaf_late.jpg"
+},
+{
+"i": 35,
+"round": "r22c",
+"shot": "coda",
+"score": [
+5,
+3
+],
+"img": "035_coda.jpg"
+},
+{
+"i": 36,
+"round": "r24a",
+"shot": "roof_head",
+"score": [
+12,
+6
+],
+"img": "036_roof_head.jpg"
+},
+{
+"i": 37,
+"round": "r24b",
+"shot": "street_head",
+"score": [
+88,
+58
+],
+"img": "037_street_head.jpg"
+},
+{
+"i": 38,
+"round": "r25a",
+"shot": "feet_head",
+"score": [
+25,
+27
+],
+"img": "038_feet_head.jpg"
+},
+{
+"i": 39,
+"round": "r25b",
+"shot": "feet_tail",
+"score": [
+90,
+86
+],
+"img": "039_feet_tail.jpg"
+},
+{
+"i": 40,
+"round": "r26a",
+"shot": "crest_head",
+"score": [
+10,
+7
+],
+"img": "040_crest_head.jpg"
+},
+{
+"i": 41,
+"round": "r26b",
+"shot": "crest_tail",
+"score": [
+9,
+6
+],
+"img": "041_crest_tail.jpg"
+},
+{
+"i": 42,
+"round": "r27a",
+"shot": "street_head",
+"score": [
+15,
+24
+],
+"img": "042_street_head.jpg"
+},
+{
+"i": 43,
+"round": "r27b",
+"shot": "street_tail",
+"score": [
+73,
+78
+],
+"img": "043_street_tail.jpg"
+},
+{
+"i": 44,
+"round": "r28a",
+"shot": "cloth_head",
+"score": [
+3,
+4
+],
+"img": "044_cloth_head.jpg"
+},
+{
+"i": 45,
+"round": "r28b",
+"shot": "cloth_tail",
+"score": [
+8,
+6
+],
+"img": "045_cloth_tail.jpg"
+},
+{
+"i": 46,
+"round": "r29a",
+"shot": "street_head",
+"score": [
+22,
+77
+],
+"img": "046_street_head.jpg"
+},
+{
+"i": 47,
+"round": "r29b",
+"shot": "street_tail",
+"score": [
+17,
+17
+],
+"img": "047_street_tail.jpg"
+},
+{
+"i": 48,
+"round": "r30a",
+"shot": "roof_tail",
+"score": [
+6,
+3
+],
+"img": "048_roof_tail.jpg"
+},
+{
+"i": 49,
+"round": "r32a",
+"shot": "lake_head",
+"score": [
+7,
+8
+],
+"img": "049_lake_head.jpg"
+},
+{
+"i": 50,
+"round": "r32b",
+"shot": "lake_tail",
+"score": [
+9,
+10
+],
+"img": "050_lake_tail.jpg"
+},
+{
+"i": 51,
+"round": "r33a",
+"shot": "street_head",
+"score": [
+6,
+5
+],
+"img": "051_street_head.jpg"
+},
+{
+"i": 52,
+"round": "r33b",
+"shot": "street_tail",
+"score": [
+13,
+36
+],
+"img": "052_street_tail.jpg"
+},
+{
+"i": 53,
+"round": "r34a",
+"shot": "feet_tail",
+"score": [
+80,
+86
+],
+"img": "053_feet_tail.jpg"
+},
+{
+"i": 54,
+"round": "r35a",
+"shot": "coda_head",
+"score": [
+5,
+2
+],
+"img": "054_coda_head.jpg"
+},
+{
+"i": 55,
+"round": "r36a",
+"shot": "street_tail",
+"score": [
+8,
+7
+],
+"img": "055_street_tail.jpg"
+},
+{
+"i": 56,
+"round": "r36b",
+"shot": "feet_tail",
+"score": [
+13,
+80
+],
+"img": "056_feet_tail.jpg"
+},
+{
+"i": 57,
+"round": "r38a",
+"shot": "feet_all",
+"score": [
+20,
+78
+],
+"img": "057_feet_all.jpg"
+},
+{
+"i": 58,
+"round": "r39a",
+"shot": "pagoda_head",
+"score": [
+14,
+13
+],
+"img": "058_pagoda_head.jpg"
+},
+{
+"i": 59,
+"round": "r39b",
+"shot": "pagoda_tail",
+"score": [
+60,
+62
+],
+"img": "059_pagoda_tail.jpg"
+},
+{
+"i": 60,
+"round": "r41a",
+"shot": "feet_all",
+"score": [
+5,
+4
+],
+"img": "060_feet_all.jpg"
+},
+{
+"i": 61,
+"round": "r43a",
+"shot": "coda_tail",
+"score": [
+6,
+4
+],
+"img": "061_coda_tail.jpg"
+},
+{
+"i": 62,
+"round": "r44a",
+"shot": "leaf_head",
+"score": [
+7,
+6
+],
+"img": "062_leaf_head.jpg"
+},
+{
+"i": 63,
+"round": "r44b",
+"shot": "leaf_tail",
+"score": [
+4,
+4
+],
+"img": "063_leaf_tail.jpg"
+},
+{
+"i": 64,
+"round": "r45a",
+"shot": "pagoda_head",
+"score": [
+88,
+80
+],
+"img": "064_pagoda_head.jpg"
+},
+{
+"i": 65,
+"round": "r45b",
+"shot": "pagoda_tail",
+"score": [
+86,
+84
+],
+"img": "065_pagoda_tail.jpg"
+},
+{
+"i": 66,
+"round": "r46a",
+"shot": "weed_all",
+"score": [
+3,
+4
+],
+"img": "066_weed_all.jpg"
+},
+{
+"i": 67,
+"round": "r46b",
+"shot": "pagoda_tail",
+"score": [
+42,
+22
+],
+"img": "067_pagoda_tail.jpg"
+},
+{
+"i": 68,
+"round": "r47b",
+"shot": "weed_tail",
+"score": [
+2,
+2
+],
+"img": "068_weed_tail.jpg"
+},
+{
+"i": 69,
+"round": "r48a",
+"shot": "crest_film",
+"score": [
+6,
+6
+],
+"img": "069_crest_film.jpg"
+},
+{
+"i": 70,
+"round": "r48c",
+"shot": "weed_film",
+"score": [
+2,
+3
+],
+"img": "070_weed_film.jpg"
+},
+{
+"i": 71,
+"round": "r48b",
+"shot": "lake_film",
+"score": [
+64,
+60
+],
+"img": "071_lake_film.jpg"
+},
+{
+"i": 72,
+"round": "r49a",
+"shot": "lake_mid",
+"score": [
+86,
+80
+],
+"img": "072_lake_mid.jpg"
+},
+{
+"i": 73,
+"round": "r50a",
+"shot": "reed_head",
+"score": [
+3,
+3
+],
+"img": "073_reed_head.jpg"
+},
+{
+"i": 74,
+"round": "r50b",
+"shot": "reed_tail",
+"score": [
+2,
+10
+],
+"img": "074_reed_tail.jpg"
+},
+{
+"i": 75,
+"round": "r51a",
+"shot": "lake_film",
+"score": [
+4,
+3
+],
+"img": "075_lake_film.jpg"
+},
+{
+"i": 76,
+"round": "r51b",
+"shot": "reed_film",
+"score": [
+4,
+3
+],
+"img": "076_reed_film.jpg"
+},
+{
+"i": 77,
+"round": "r51c",
+"shot": "pagoda_film",
+"score": [
+57,
+38
+],
+"img": "077_pagoda_film.jpg"
+},
+{
+"i": 78,
+"round": "r52a",
+"shot": "tower_key",
+"score": [
+86,
+93
+],
+"img": "078_tower_key.jpg"
+},
+{
+"i": 79,
+"round": "r53a",
+"shot": "weed_tower",
+"score": [
+2,
+3
+],
+"img": "079_weed_tower.jpg"
+},
+{
+"i": 80,
+"round": "r54a",
+"shot": "weed_film",
+"score": [
+2,
+3
+],
+"img": "080_weed_film.jpg"
+},
+{
+"i": 81,
+"round": "r55a",
+"shot": "coda_film",
+"score": [
+2,
+3
+],
+"img": "081_coda_film.jpg"
+},
+{
+"i": 82,
+"round": "r56a",
+"shot": "leaf_film",
+"score": [
+3,
+3
+],
+"img": "082_leaf_film.jpg"
+},
+{
+"i": 83,
+"round": "r57a",
+"shot": "leaf_film",
+"score": [
+3,
+4
+],
+"img": "083_leaf_film.jpg"
+},
+{
+"i": 84,
+"round": "r58a",
+"shot": "roof_film",
+"score": [
+18,
+9
+],
+"img": "084_roof_film.jpg"
+},
+{
+"i": 85,
+"round": "r59a",
+"shot": "reed_film",
+"score": [
+3,
+3
+],
+"img": "085_reed_film.jpg"
+},
+{
+"i": 86,
+"round": "r60a",
+"shot": "coda_film",
+"score": [
+3,
+2
+],
+"img": "086_coda_film.jpg"
+},
+{
+"i": 87,
+"round": "r61a",
+"shot": "cloth_film",
+"score": [
+7,
+5
+],
+"img": "087_cloth_film.jpg"
+},
+{
+"i": 88,
+"round": "r62a",
+"shot": "street_film",
+"score": [
+14,
+6
+],
+"img": "088_street_film.jpg"
+},
+{
+"i": 89,
+"round": "r63a",
+"shot": "feet_film",
+"score": [
+83,
+86
+],
+"img": "089_feet_film.jpg"
+},
+{
+"i": 90,
+"round": "r64a",
+"shot": "feet_all",
+"score": [
+6,
+7
+],
+"img": "090_feet_all.jpg"
+},
+{
+"i": 91,
+"round": "r65a",
+"shot": "feet_film",
+"score": [
+22,
+8
+],
+"img": "091_feet_film.jpg"
+},
+{
+"i": 92,
+"round": "r66a",
+"shot": "leaf",
+"score": [
+6,
+3
+],
+"img": "092_leaf.jpg"
+},
+{
+"i": 92,
+"round": "r66a",
+"shot": "lake",
+"score": [
+10,
+6
+],
+"img": "092_lake.jpg"
+},
+{
+"i": 92,
+"round": "r66a",
+"shot": "weed",
+"score": [
+9,
+4
+],
+"img": "092_weed.jpg"
+},
+{
+"i": 93,
+"round": "r66b",
+"shot": "cloth",
+"score": [
+40,
+56
+],
+"img": "093_cloth.jpg"
+},
+{
+"i": 93,
+"round": "r66b",
+"shot": "roof",
+"score": [
+77,
+82
+],
+"img": "093_roof.jpg"
+},
+{
+"i": 93,
+"round": "r66b",
+"shot": "coda",
+"score": [
+55,
+68
+],
+"img": "093_coda.jpg"
+},
+{
+"i": 94,
+"round": "r66c",
+"shot": "reed",
+"score": [
+4,
+5
+],
+"img": "094_reed.jpg"
+},
+{
+"i": 94,
+"round": "r66c",
+"shot": "crest",
+"score": [
+6,
+5
+],
+"img": "094_crest.jpg"
+},
+{
+"i": 94,
+"round": "r66c",
+"shot": "street",
+"score": [
+6,
+7
+],
+"img": "094_street.jpg"
+},
+{
+"i": 95,
+"round": "r67a",
+"shot": "roof",
+"score": [
+7,
+12
+],
+"img": "095_roof.jpg"
+},
+{
+"i": 95,
+"round": "r67a",
+"shot": "weed",
+"score": [
+3,
+4
+],
+"img": "095_weed.jpg"
+},
+{
+"i": 95,
+"round": "r67a",
+"shot": "crest",
+"score": [
+5,
+7
+],
+"img": "095_crest.jpg"
+},
+{
+"i": 96,
+"round": "r67b",
+"shot": "coda",
+"score": [
+5,
+5
+],
+"img": "096_coda.jpg"
+},
+{
+"i": 96,
+"round": "r67b",
+"shot": "reed",
+"score": [
+5,
+6
+],
+"img": "096_reed.jpg"
+},
+{
+"i": 96,
+"round": "r67b",
+"shot": "street",
+"score": [
+6,
+6
+],
+"img": "096_street.jpg"
+},
+{
+"i": 97,
+"round": "r67c",
+"shot": "leaf",
+"score": [
+6,
+5
+],
+"img": "097_leaf.jpg"
+},
+{
+"i": 97,
+"round": "r67c",
+"shot": "lake",
+"score": [
+4,
+7
+],
+"img": "097_lake.jpg"
+},
+{
+"i": 97,
+"round": "r67c",
+"shot": "feet",
+"score": [
+5,
+4
+],
+"img": "097_feet.jpg"
+},
+{
+"i": 98,
+"round": "r67d",
+"shot": "cloth",
+"score": [
+4,
+3
+],
+"img": "098_cloth.jpg"
+},
+{
+"i": 98,
+"round": "r67d",
+"shot": "crest",
+"score": [
+7,
+5
+],
+"img": "098_crest.jpg"
+},
+{
+"i": 98,
+"round": "r67d",
+"shot": "weed",
+"score": [
+3,
+3
+],
+"img": "098_weed.jpg"
+},
+{
+"i": 99,
+"round": "r68a",
+"shot": "roof",
+"score": [
+15,
+13
+],
+"img": "099_roof.jpg"
+},
+{
+"i": 99,
+"round": "r68a",
+"shot": "leaf",
+"score": [
+6,
+5
+],
+"img": "099_leaf.jpg"
+},
+{
+"i": 99,
+"round": "r68a",
+"shot": "feet",
+"score": [
+6,
+7
+],
+"img": "099_feet.jpg"
+},
+{
+"i": 100,
+"round": "r68b",
+"shot": "leaf",
+"score": [
+3,
+3
+],
+"img": "100_leaf.jpg"
+},
+{
+"i": 100,
+"round": "r68b",
+"shot": "cloth",
+"score": [
+4,
+3
+],
+"img": "100_cloth.jpg"
+},
+{
+"i": 100,
+"round": "r68b",
+"shot": "coda",
+"score": [
+4,
+4
+],
+"img": "100_coda.jpg"
+},
+{
+"i": 101,
+"round": "r68c",
+"shot": "lake",
+"score": [
+6,
+20
+],
+"img": "101_lake.jpg"
+},
+{
+"i": 101,
+"round": "r68c",
+"shot": "roof",
+"score": [
+9,
+38
+],
+"img": "101_roof.jpg"
+},
+{
+"i": 101,
+"round": "r68c",
+"shot": "street",
+"score": [
+12,
+27
+],
+"img": "101_street.jpg"
+},
+{
+"i": 102,
+"round": "r68d",
+"shot": "reed",
+"score": [
+3,
+7
+],
+"img": "102_reed.jpg"
+},
+{
+"i": 102,
+"round": "r68d",
+"shot": "weed",
+"score": [
+3,
+14
+],
+"img": "102_weed.jpg"
+},
+{
+"i": 102,
+"round": "r68d",
+"shot": "crest",
+"score": [
+4,
+5
+],
+"img": "102_crest.jpg"
+},
+{
+"i": 103,
+"round": "r70a",
+"shot": "flyk",
+"score": [
+90,
+93
+],
+"img": "103_flyk.jpg"
+},
+{
+"i": 103,
+"round": "r70a",
+"shot": "risek",
+"score": [
+94,
+92
+],
+"img": "103_risek.jpg"
+},
+{
+"i": 103,
+"round": "r70a",
+"shot": "risek2",
+"score": [
+96,
+96
+],
+"img": "103_risek2.jpg"
+},
+{
+"i": 104,
+"round": "r71a",
+"shot": "risek3",
+"score": [
+90,
+93
+],
+"img": "104_risek3.jpg"
+},
+{
+"i": 104,
+"round": "r71a",
+"shot": "risek2",
+"score": [
+95,
+96
+],
+"img": "104_risek2.jpg"
+},
+{
+"i": 104,
+"round": "r71a",
+"shot": "risek",
+"score": [
+97,
+97
+],
+"img": "104_risek.jpg"
+},
+{
+"i": 105,
+"round": "r72a",
+"shot": "cloth",
+"score": [
+4,
+6
+],
+"img": "105_cloth.jpg"
+},
+{
+"i": 105,
+"round": "r72a",
+"shot": "risek",
+"score": [
+96,
+96
+],
+"img": "105_risek.jpg"
+},
+{
+"i": 105,
+"round": "r72a",
+"shot": "crest",
+"score": [
+8,
+8
+],
+"img": "105_crest.jpg"
+},
+{
+"i": 106,
+"round": "r73a",
+"shot": "crest_film",
+"score": [
+7,
+7
+],
+"img": "106_crest_film.jpg"
+},
+{
+"i": 106,
+"round": "r73a",
+"shot": "cloth_film",
+"score": [
+5,
+5
+],
+"img": "106_cloth_film.jpg"
+},
+{
+"i": 106,
+"round": "r73a",
+"shot": "street_crest_film",
+"score": [
+8,
+6
+],
+"img": "106_street_crest_film.jpg"
+},
+{
+"i": 107,
+"round": "r73b",
+"shot": "risek3",
+"score": [
+89,
+88
+],
+"img": "107_risek3.jpg"
+},
+{
+"i": 107,
+"round": "r73b",
+"shot": "cloth",
+"score": [
+30,
+62
+],
+"img": "107_cloth.jpg"
+},
+{
+"i": 107,
+"round": "r73b",
+"shot": "risek2",
+"score": [
+97,
+95
+],
+"img": "107_risek2.jpg"
+},
+{
+"i": 108,
+"round": "r74a",
+"shot": "risek2",
+"score": [
+96,
+97
+],
+"img": "108_risek2.jpg"
+},
+{
+"i": 108,
+"round": "r74a",
+"shot": "cloth",
+"score": [
+7,
+14
+],
+"img": "108_cloth.jpg"
+},
+{
+"i": 109,
+"round": "r74b",
+"shot": "risek2",
+"score": [
+96,
+95
+],
+"img": "109_risek2.jpg"
+},
+{
+"i": 109,
+"round": "r74b",
+"shot": "crest",
+"score": [
+7,
+9
+],
+"img": "109_crest.jpg"
+},
+{
+"i": 110,
+"round": "r74c",
+"shot": "lake",
+"score": [
+84,
+80
+],
+"img": "110_lake.jpg"
+},
+{
+"i": 110,
+"round": "r74c",
+"shot": "risek2",
+"score": [
+97,
+95
+],
+"img": "110_risek2.jpg"
+}
+]

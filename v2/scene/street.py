@@ -30,6 +30,22 @@ def patch(K,p00,p10,p11,p01,lift,bow=.22,m='dark'):
 def hip(K,s0,s1,n0,n1,z,ov,rise,inset,lift):
     a=[(s0-ov,n0-ov,z),(s1+ov,n0-ov,z),(s1+ov,n1+ov,z),(s0-ov,n1+ov,z)];i=inset;t=[(s0+i,n0+i,z+rise),(s1-i,n0+i,z+rise),(s1-i,n1-i,z+rise),(s0+i,n1-i,z+rise)]
     for k in range(4): j=(k+1)%4;patch(K,a[k],a[j],t[j],t[k],lift)
+    if not GATE['old']: return
+    q=np.random.default_rng(int(z*100));v=np.linspace(-.10,1,26);A,T=np.array(a,float),np.array(t,float);fz=lambda v,edge:-.22*4*np.clip(v,0,1)*(1-np.clip(v,0,1))+lift*edge*(1-np.clip(v,0,1))**1.5
+    for k in range(4):                                                                       # the four hips: a mortared ridge over each, its foot curling up beyond the eave
+        P=A[k]+(T[k]-A[k])*v[:,None];P[:,2]+=fz(v,1.)+np.maximum(-v,0)**1.6*9.+.02+np.convolve(q.normal(0,.014,30),np.ones(5)/5,'valid');w=np.interp(v,[-.10,0,.12,1],[.035,.085,.105,.105]);h=np.interp(v,[-.10,0,.12,1],[.10,.22,.27,.27])
+        sweep(K,P,w,h,'gband');sweep(K,P+[0,0,.03]+np.c_[0*v,0*v,h-.055],w*1.32,0*h+.05,'kerb');sweep(K,P[2:]+[0,0,.02],w[2:]*1.25,0*h[2:]+.045,'kerb')
+        for u in(.055,.10,.145,.19): i=int(np.interp(u,v,np.arange(26)));c=P[i]+[0,0,h[i]];K.box('gband',c[0]-.05,c[0]+.05,c[1]-.05,c[1]+.05,c[2],c[2]+.20)      # the small beasts
+        j=(k+1)%4;e=A[j]-A[k];L=np.linalg.norm(e);e/=L;n=int(L/.235);o=np.array([e[1],-e[0],0.]);o*=np.sign((A[k]-A.mean(0))@o)
+        for i in range(n):                                                                   # round tile ends along the eave, one or another missing
+            if q.random()<.05: continue
+            x=(i+.5)/n;c=A[k]+(A[j]-A[k])*x+[0,0,lift*abs(2*x-1)**5+.015+q.normal(0,.008)]+o*.06;K.box('gband',c[0]-.055,c[0]+.055,c[1]-.055,c[1]+.055,c[2]-.045,c[2]+.085)
+def sweep(K,P,w,h,m):
+    """a bar with a flat back laid along points P: half width w, height h"""
+    T=np.gradient(P,axis=0);T/=np.linalg.norm(T,axis=1,keepdims=True);S=np.cross(T,[0,0,1.]);S/=np.linalg.norm(S,axis=1,keepdims=True);w=w[:,None];U=np.array([0,0,1.])*h[:,None];R=np.stack([P-S*w,P+S*w,P+S*w*.86+U,P-S*w*.86+U],1);Q=[]
+    for i in range(len(P)-1):
+        for j in range(4): Q+=[R[i][j],R[i][(j+1)%4],R[i+1][(j+1)%4],R[i+1][j]]
+    Q+=list(R[0][::-1])+list(R[-1]);q=np.array(Q,float)[::-1];w_=q.copy();w_[:,:2]=W2(q[:,0],q[:,1]*K.sg);w_[:,2]+=K.org;K.add(m,w_,q[:,1:])
 FRONT=[False];WEST=[-168.]
 GATE=dict(m='brick',old=False)                                                                 # old: merlons of a wall that has been mended for centuries, a proper ring of cut stones round the arch
 def gate(K,s0=-31.,s1=-18.):
@@ -76,8 +92,14 @@ def gate(K,s0=-31.,s1=-18.):
                 for j in range(q_n): x=a0+.7+j*w;K.box('red',x+.05,x+w-.05,n,n+d*.06,z+.1,z+h-.7);K.box('paper',x+.18,x+w-.18,n+d*.06,n+d*.07,z+h*.36,z+h-.85);[K.box('red',t-.014,t+.014,n+d*.07,n+d*.10,z+h*.36,z+h-.85) for t in np.linspace(x+.18,x+w-.18,7)];[K.box('red',x+.18,x+w-.18,n+d*.07,n+d*.10,t-.012,t+.012) for t in np.arange(z+h*.36,z+h-.85,.2)]
         for i in range(nb*6): n=b0+(b1-b0)*i/(nb*6);K.box('red',a1+.85,a1+.9,n-.02,n+.02,z,z+.8) if z<H+1 else None
         if z<H+1: K.box('red',a1+.82,a1+.93,b0-.8,b1+.8,z+.78,z+.88)
-    storey(a0,a1,b0,b1,z,3.9,5);hip(K,a0,a1,b0,b1,z+3.95,1.75,1.25,1.0,1.05);z2=z+5.0;storey(a0+1.3,a1-1.3,b0+1.5,b1-1.5,z2,2.7,5);z3=z2+2.75;c=(a0+a1)/2;hip(K,a0+1.3,a1-1.3,b0+1.5,b1-1.5,z3,1.7,2.5,2.35,1.2);K.box('gband' if old else 'kerb',c-.16,c+.16,b0+3.6,b1-3.6,z3+2.35,z3+3.);[K.box('gband' if old else 'kerb',c-.12,c+.12,e+d*i*.16,e+d*(i+1)*.16,z3+2.9+.05*i*i*.5,z3+3.15+.07*i*i*.5) for e,d in((b0+3.6,-1),(b1-3.6,1)) for i in range(7)]
-    if old: K.sagk_age=True;[K.age.__setitem__(k,(float(q_.uniform(.25,.75)),float(q_.uniform(.7,1.2)))) for k in range(T0,len(K.tiles))];K.gate_tiles=(T0,len(K.tiles));[K.box('kerb',c-.17,c+.17,b0+3.6,b1-3.6,z3+q-.03,z3+q+.03) for q in(2.42,2.96)]
+    storey(a0,a1,b0,b1,z,3.9,5);hip(K,a0,a1,b0,b1,z+3.95,1.75,1.25,1.0,1.05);z2=z+5.0;storey(a0+1.3,a1-1.3,b0+1.5,b1-1.5,z2,2.7,5);z3=z2+2.75;c=(a0+a1)/2;hip(K,a0+1.3,a1-1.3,b0+1.5,b1-1.5,z3,1.7,2.5,2.35,1.2);K.box('gband' if old else 'kerb',c-.16,c+.16,b0+3.6,b1-3.6,z3+2.35,z3+3.);[horn(K,c,e,d,z3,'gband' if old else 'kerb') for e,d in((b0+3.6,-1),(b1-3.6,1))]
+    if old: K.sagk_age=True;[K.age.__setitem__(k,(float(q_.uniform(.25,.75)),float(q_.uniform(.7,1.2)))) for k in range(T0,len(K.tiles))];K.gate_tiles=(T0,len(K.tiles));[K.box('gband',c-.13,c+.13,u_-.17,u_+.17,z3+3.02,z3+3.14+.16*math.cos((u_-(b0+b1)/2)/(b1-b0)*2.6)) for u_ in np.arange(b0+4.2,b1-4.1,.42)];[K.box('gband',c-w_,c+w_,(b0+b1)/2-w_,(b0+b1)/2+w_,z3+l_,z3+h_) for w_,l_,h_ in((.22,3.,3.35),(.15,3.35,3.62),(.19,3.62,3.80),(.09,3.80,4.12))];[K.box('kerb',c-.17,c+.17,b0+3.6,b1-3.6,z3+q-.03,z3+q+.03) for q in(2.42,2.96)]
+def horn(K,c,e,d,z,m,n=22):
+    """the upturned end of the main ridge: one swept piece that thins and curls toward the tip"""
+    t=np.linspace(0,1,n+1);y=e+d*(1.30*t-.16*t**4);lo=z+2.84+1.02*t**2.1;h=.34*(1-.72*t**1.3)+.02;w=.13*(1-.62*t);R=[[(c-w[i],y[i],lo[i]),(c+w[i],y[i],lo[i]),(c+w[i]*.7,y[i]-d*.10*t[i],lo[i]+h[i]),(c-w[i]*.7,y[i]-d*.10*t[i],lo[i]+h[i])] for i in range(n+1)];Q=[]
+    for i in range(n):
+        for j in range(4): q=[R[i][j],R[i][(j+1)%4],R[i+1][(j+1)%4],R[i+1][j]];Q+=q if d>0 else q[::-1]
+    q=R[n];Q+=q if d>0 else q[::-1];q=np.array(Q,float);w_=q.copy();w_[:,:2]=W2(q[:,0],q[:,1]*K.sg);w_[:,2]+=K.org;K.add(m,w_,q[:,1:])
 def ring(K,s1,aw,ah,r,w=.52,n=25):
     """the mouth of the arch: wedge-shaped cut stones, none quite like its neighbour, standing a hand proud of the brick; below them the jambs in long and short blocks"""
     def block(p):

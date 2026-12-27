@@ -172,8 +172,8 @@ def gate_shot():
 def fly_shot():
     import ascent;return ascent.gate_shot(1)
 def flya_shot():
-    """the hundred metres of Yu'er Road before fly_shot: the same scene nine seconds earlier"""
-    import lib,ascent;lib.FO[0]=216;q=ascent.gate_shot(1);d=lambda g:(lambda t:g(t-9.));return Shot(d(q.cam),d(q.look),q.lens,d(q.roll),d(q.upd),(d(q.dof[0]),q.dof[1]),dur=9.,shut=q.shut)
+    """the hundred metres of Yu'er Road before fly_shot: the same scene thirteen seconds earlier"""
+    import lib,ascent;lib.FO[0]=312;q=ascent.gate_shot(1);d=lambda g:(lambda t:g(t-13.));return Shot(d(q.cam),d(q.look),q.lens,d(q.roll),d(q.upd),(d(q.dof[0]),q.dof[1]),dur=13.,shut=q.shut,fog=dict(vis=q.fog['vis'],town={**q.fog['town'],'clk':-312}))
 def rise_shot():
     import ascent;return ascent.gate_shot(2)
 def leaf_shot():

@@ -17,6 +17,7 @@ def terrain(mat,box,step,name,hole=None):
     if hole:
         cx=(X[:-1,:-1]+step/2).ravel();cy=(Y[:-1,:-1]+step/2).ravel();f=f[~((cx>hole[0])&(cx<hole[2])&(cy>hole[1])&(cy<hole[3]))]
     P=np.stack([X.ravel(),Y.ravel(),Z.ravel()],1);uv=np.stack([(P[:,0]-X0)/34000,1-(Y1-P[:,1])/46000],1)[f];return mesh(name,P,f,mat,uv=uv,smooth=True)
+CV=[(.65,.72,.62),(1.3,1.24,1.2),1.6]                                                    # how much one crown differs from the next, how high it stands
 def m_ground():
     os.makedirs(G+'tex',exist_ok=True);p=G+'tex/albedo.png'
     if not os.path.exists(p):
@@ -25,11 +26,11 @@ def m_ground():
     im=g('TexImage',_set={'image':bpy.data.images.load(p[:-4]+'8.png' if LEAN else p),'interpolation':'Cubic'},Vector=uv);nv=bpy.data.images.load(G+('tex/ndvi8.png' if LEAN else 'tex/ndvi.png'));nv.colorspace_settings.name='Non-Color';nd=g('TexImage',_set={'image':nv,'interpolation':'Cubic'},Vector=uv)
     z=g('SeparateXYZ',Vector=pos).outputs['Z'];forest=g.math('MULTIPLY',g.ramp(nd.outputs[0],.5,.72),g.ramp(z,70,170))
     vo=g('TexVoronoi',Vector=pos,Scale=1/7.5,Randomness=1.);crown=g.math('SUBTRACT',1.,vo.outputs['Distance']);big=g.noise(pos,1/60,5);fine=g.noise(pos,1/3.,6,.6);soil=g.noise(pos,1/14,8,.62)
-    var=g.mix(1.,g.mix(g.ramp(big,.3,.7),(.72,.80,.70),(1.25,1.16,1.12)),g.mix(vo.outputs['Color'],(.65,.72,.62),(1.3,1.24,1.2)),'MULTIPLY')
+    var=g.mix(1.,g.mix(g.ramp(big,.3,.7),(.72,.80,.70),(1.25,1.16,1.12)),g.mix(vo.outputs['Color'],CV[0],CV[1]),'MULTIPLY')
     cf=g.mix(1.,im.outputs[0],var,'MULTIPLY');cg=g.mix(1.,im.outputs[0],g.mix(g.ramp(soil,.3,.7),(.74,.74,.74),(1.24,1.23,1.2)),'MULTIPLY');c=g.mix(forest,cg,cf)
     # narrow family strips on the fields between town and lake: winter wheat, broad beans, fallow earth, straw
     q=g('SeparateXYZ',Vector=pos);M=g.math;ca,sa=math.cos(.384),math.sin(.384);fu=M('ADD',M('MULTIPLY',q.outputs[0],ca/61.),M('MULTIPLY',q.outputs[1],sa/61.));fv=M('ADD',M('MULTIPLY',q.outputs[0],-sa/10.5),M('MULTIPLY',q.outputs[1],ca/10.5));fv=M('ADD',fv,M('MULTIPLY',g.noise(pos,1/220,2),2.4));w1=g('TexWhiteNoise',_set={'noise_dimensions':'3D'},Vector=g('CombineXYZ',X=M('FLOOR',M('ADD',fu,M('MULTIPLY',g('TexWhiteNoise',_set={'noise_dimensions':'1D'},W=M('FLOOR',M('MULTIPLY',fv,.2))).outputs[0],3.))),Y=M('FLOOR',fv),Z=0.));wv=w1.outputs[0];crop=g.mix(g.ramp(wv,.30,.34),(.060,.105,.028),(.105,.120,.042));crop=g.mix(g.ramp(wv,.52,.55),crop,(.165,.118,.076));crop=g.mix(g.ramp(wv,.74,.77),crop,(.235,.190,.105));crop=g.mix(g.ramp(wv,.90,.92),crop,(.090,.082,.060));edge=M('MAXIMUM',M('LESS_THAN',M('FRACT',fv),.05),M('LESS_THAN',M('FRACT',fu),.012));crop=g.mix(M('MULTIPLY',edge,.6),crop,(.12,.12,.055));fm=M('MULTIPLY',M('MULTIPLY',g.ramp(nd.outputs[0],.20,.32),M('SUBTRACT',1.,g.ramp(z,70,130))),.62);c=g.mix(fm,c,crop)
-    h=g.math('ADD',g.math('MULTIPLY',g.math('MULTIPLY',crown,1.6),forest),g.math('ADD',g.math('MULTIPLY',fine,1.6),g.math('MULTIPLY',big,14.)))
+    h=g.math('ADD',g.math('MULTIPLY',g.math('MULTIPLY',crown,CV[2]),forest),g.math('ADD',g.math('MULTIPLY',fine,1.6),g.math('MULTIPLY',big,14.)))
     b=g('BsdfPrincipled',Base_Color=c,Roughness=.92,Normal=g.bump(h,1.));b.inputs['Specular IOR Level'].default_value=.18;return g.done(b)
 def m_water(rough=.07):
     g=NT('water');p=g('NewGeometry').outputs['Position'];a=g.noise(g.scale(p,(1/9,1/5,1)),1.,6,.62,.6);b=g.noise(g.scale(p,(1/1.6,1/.9,1)),1.,4,.6,.4);w=g.ramp(g.noise(p,1/420,4,.55,1.2),.36,.66,.25,1.)

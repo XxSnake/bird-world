@@ -29,6 +29,7 @@ def grime(g,c,sz,P):
     """a pavement people have walked, spat, parked and cooked on"""
     M=g.math;big=g.noise(P,.19,6,.64);sp=g.noise(P,3.4,5,.74);c=g.mix(1.,c,g.mix(big,(.52,.53,.54),(1.30,1.27,1.20)),'MULTIPLY');c=g.mix(M('MULTIPLY',g.ramp(sp,.57,.66),.72),c,(.040,.038,.034));vo=g('TexVoronoi',_set={'feature':'F1','distance':'CHEBYCHEV'},Vector=g.scale(P,(.21,.21,0.)),Scale=1.,Randomness=.6);pr=g('SeparateColor',i0=vo.outputs[1]).outputs[0];c=g.mix(M('MULTIPLY',M('MULTIPLY',g.ramp(vo.outputs[0],.25,.24),M('GREATER_THAN',pr,.72)),.6),c,g.mix(pr,(.20,.195,.18),(.07,.068,.064)));return g.mix(M('MULTIPLY',g.ramp(g.noise(P,.8,6,.7),.52,.68),.5),c,(.13,.105,.075))
 _DR=[]
+DR0=[168]
 def drive(c,n,offs,seed,hz,T0=-160.,spd=(10.,12.5),gap=((12,20),(26,70)),p_near=.55,dr=1,name='hwcar'):
     """a column on one carriageway: c,n is its centre line in street metres; everyone about the same speed, nobody in the neighbour's flank, no twins in a row"""
     r=np.random.default_rng(seed);V_=fleet.variants();ln=np.r_[0,np.cumsum(np.hypot(np.diff(c),np.diff(n)))];T=ln[-1];q=r.uniform(0,25);v=r.uniform(*spd);last=[];nc=0
@@ -37,7 +38,7 @@ def drive(c,n,offs,seed,hz,T0=-160.,spd=(10.,12.5),gap=((12,20),(26,70)),p_near=
         if q>=T+330 and not back: back=True;q=q0-14.
         if back and q<-95: break
         o,_,L=fleet.draw(r,last);last=(last+[o.name.split('_')[1]])[-3:];o=o.copy();o.name=f'{name}{nc}';bpy.context.scene.collection.objects.link(o);o.rotation_mode='XYZ';w=v*r.uniform(.985,1.015);off=float(r.choice(offs,p=[.68,.32] if len(offs)==2 else None));jit=r.normal(0,.17);nc+=1;yaw0=None
-        for fr_ in range(168,745,12):
+        for fr_ in range(DR0[0],793,12):
             d=q+T0+w*(fr_/24.-9.);d=d if 0<=d<=T else None;x=(d if dr>0 else T-d) if d is not None else 0.;s_,n_=np.interp(x,ln,c),np.interp(x,ln,n);t0,t1=max(0,x-3),min(T,x+3);ds,dn=np.interp(t1,ln,c)-np.interp(t0,ln,c),np.interp(t1,ln,n)-np.interp(t0,ln,n);e=np.hypot(ds,dn);ds,dn=ds/e*dr,dn/e*dr;s_-=dn*-(off+jit);n_+=ds*-(off+jit);u=ds*EX+dn*EN;yaw=math.atan2(u[1],u[0])
             h=lambda a:float(hz(s_+ds*a,n_+dn*a));pit=-math.atan((h(1.4)-h(-1.4))/2.8);o.location=(*W2(s_,n_),h(0.)-.005-(400. if d is None else 0.));yaw0=yaw if yaw0 is None else yaw0+(yaw-yaw0+math.pi)%(2*math.pi)-math.pi;o.rotation_euler=(0,pit,yaw0);o.keyframe_insert('location',frame=fr_+FO[0]);o.keyframe_insert('rotation_euler',frame=fr_+FO[0])
         for fc in o.animation_data.action.layers[0].strips[0].channelbags[0].fcurves:
@@ -60,6 +61,14 @@ def furniture(hz,za,seed=3):
         else: q=e+arm*(L*.55)+Z*.1;slab(q,arm,f,Z,(4.2,.07,2.3),bl);[slab(q+f*.045+Z*z+arm*x,arm,f,Z,(w,.01,h),wh) for x,z,w,h in((0,1.08,4.1,.05),(0,-1.08,4.1,.05),(-2.03,0,.05,2.2),(2.03,0,.05,2.2),(-1.2,.45,1.1,.26),(.9,.45,1.4,.26),(-1.2,-.35,1.0,.24),(1.,-.35,1.2,.24),(0,-.05,.12,1.7))]
     for s,n,k in((-70.,11.4,0),(-70.5,-11.6,1),(-64.,33.,0),(-58.,-41.,1),(-124.,13.5,0),(-123.5,-15.,1)):
         b=at(s,n,float(hz(s,n)));tube(b,b+Z*2.9,.035,.035,ga);t=np.arange(12)*np.pi/6;x=S3(EN) if k else S3(EX);y=np.cross(Z,x);c=b+Z*2.65+y*.045;V.append(np.concatenate([c+.30*(np.cos(t)[:,None]*x+np.sin(t)[:,None]*Z),c+y*.012+.23*(np.cos(t)[:,None]*x+np.sin(t)[:,None]*Z)]));i=np.arange(6);F.append(nv+np.concatenate([np.stack([0*i,1+0*i,2+0*i,3+0*i],1)[:0],np.array([(0,1,2,3),(0,3,4,5),(0,5,6,7),(0,7,8,9),(0,9,10,11)]),12+np.array([(0,1,2,3),(0,3,4,5),(0,5,6,7),(0,7,8,9),(0,9,10,11)])]));C.append(np.r_[np.tile((.35,.02,.02) if k else bl,(5,1)),np.tile(wh if k else (.10,.20,.42),(5,1))]);nv+=24
+    rw=np.random.default_rng(31);tops=[]
+    for i_,n_ in enumerate(np.arange(-268.,330.,36.)):
+        s_=float(hz.side(n_))+rw.normal(0,.12);b=at(s_,n_+rw.normal(0,1.2),float(hz(s_,n_))-.2);h_=9.3+rw.normal(0,.25);le=S3(EX)*rw.normal(0,.12)+S3(EN)*rw.normal(0,.10);t_=b+Z*h_+le;tube(b,t_,.17,.105,(.23,.225,.21));tops.append((t_,h_));tube(t_-Z*.55-S3(EX)*.95,t_-Z*.55+S3(EX)*.95,.05,.05,(.12,.12,.12),4);tube(t_-Z*1.6-S3(EX)*.55,t_-Z*1.6+S3(EX)*.55,.04,.04,(.12,.12,.12),4)
+        if i_%5==2: slab(t_-Z*2.6+S3(EX)*.42,S3(EX),S3(EN),Z,(.7,.62,1.05),(.16,.17,.17))
+    for (t0,_),(t1,_) in zip(tops[:-1],tops[1:]):
+        for dx,dz,sg_ in((-.9,-.42,.55),(0.,.06,.5),(.9,-.42,.6),(-.5,-1.55,.95),(.45,-1.55,1.1),(.1,-2.3,1.3)):
+            u_=np.linspace(0,1,8);q_=t0+S3(EX)*dx+Z*dz+(t1-t0)*u_[:,None]-Z*(4*sg_*u_*(1-u_))[:,None]
+            for k_ in range(7): tube(q_[k_],q_[k_+1],.011 if dz>-1 else .017,.011 if dz>-1 else .017,(.018,.018,.018),3)
     for sd in(-1,1):
         for j in range(6): b=at(-73.6+.1*sd,sd*(4.95+1.25*j),float(gs(-73.6))+.15);tube(b,b+Z*.72,.055,.05,(.10,.10,.10));tube(b+Z*.55,b+Z*.64,.058,.058,(.5,.42,.05))
     g=NT('street_iron');P=g('NewGeometry').outputs['Position'];mesh('signs_x',np.concatenate(V),np.concatenate(F),g.done(g('BsdfPrincipled',Base_Color=g.mix(1.,g('VertexColor',_set={'layer_name':'Col'}).outputs[0],g.mix(g.ramp(g.noise(P,1.9,6,.7),.36,.66),(1.08,1.07,1.05),(.60,.57,.52)),'MULTIPLY'),Roughness=.6)),col=np.concatenate(C))
@@ -89,6 +98,10 @@ def highway(seed=12):
         n0=sd*13.5;c_=np.interp([n0,n0+sd*3.2],n,c)
         for q in np.arange(-4.9,4.6,1.02): bar([(c_[0]+q,n0),(c_[0]+q+.5,n0),(c_[1]+q+.5,n0+sd*3.2),(c_[1]+q,n0+sd*3.2)])
         if (c is a)==(sd<0): c2=np.interp([n0+sd*4.6,n0+sd*4.95],n,c);w0,w1=((-3.6,3.6));bar([(c2[0]+w0,n0+sd*4.6),(c2[0]+w1,n0+sd*4.6),(c2[1]+w1,n0+sd*4.95),(c2[1]+w0,n0+sd*4.95)])
+    for c,sd in((a,-1),(b,1)):
+        for o_,turn in((1.8,0),(-1.8,1)):
+            n0=sd*24.;A_=lambda x,y:(float(np.interp(n0-sd*y,n,c))+o_+x*(1 if turn else -1),n0-sd*y);bar([A_(-.08,-2.6),A_(.08,-2.6),A_(.08,.6),A_(-.08,.6)]);bar([A_(-.36,.6),A_(.36,.6),A_(.02,1.9),A_(-.02,1.9)])
+            if turn: bar([A_(.08,-.9),A_(.08,-.72),A_(.75,-.35),A_(.75,-.6)]);bar([A_(.75,-1.0),A_(.75,.05),A_(1.45,-.44),A_(1.45,-.50)])
     P=np.array(P);F=np.arange(len(P)*4).reshape(-1,4);c_=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0])[:,2]<0;F[c_]=F[c_][:,::-1];g=NT('roadpaint');W_=g('NewGeometry').outputs['Position'];ho=g('MixShader',i0=g.ramp(g.noise(W_,2.9,7,.76),.42,.50),i1=g('BsdfTransparent'),i2=g('BsdfPrincipled',Base_Color=g.mix(g.noise(W_,.6,5,.7),(.17,.168,.16),(.52,.515,.49)),Roughness=.85));mesh('hwL',P.reshape(-1,3),F,g.done(ho))
     # rough grass on the strip between the carriageways and along its kerbs
     q=r.uniform(-230,230,9000);q=q[np.abs(q)>17.];A_,B_=np.interp(q,n,a),np.interp(q,n,b);lo,hi=B_+5.9,A_-5.9;w=r.random(len(q));w=np.where(r.random(len(q))<.4,np.where(w<.5,w*.08,1-w*.08),w);md=lo+(hi-lo)*w;k=(np.sin(q/7+2*np.sin(md/3.))+np.sin(q/2.9+md)+r.normal(0,.7,len(q))>-.35)&(hi>lo);p=W2(md[k],q[k]);g_=ph_model('grass_medium_01');instances(g_[0],np.c_[p,hz(md[k],q[k])+.09],r.random(k.sum())*6.28,r.uniform(.45,1.35,k.sum()),'hwgrass',.25,r);[bpy.data.objects.remove(o) for o in g_[1:]];print('grass on the strip',k.sum())
@@ -97,7 +110,16 @@ def highway(seed=12):
     i=np.where(w<.62)[0][:330];p=W2(md[i],q[i]);plant(p[:,0],p[:,1],r.lognormal(.75,.45,len(i)).clip(.8,5.5),dict(ever0=.28,ever1=.22,ever2=.2,ever3=.16,rust0=.08,cyp1=.06),seed+1,'hwm',tilt=.05);i=np.where(w>=.62)[0];o_=i[np.argsort(q[i])];d_=np.r_[9,np.diff(q[o_])];i=o_[d_>1.2];p=W2(sd[i],q[i]);k=~corridor(p[:,0],p[:,1],-120,-60,13.);p=p[k];plant(p[:,0],p[:,1],r.lognormal(1.95,.24,len(p)).clip(3.5,11),dict(ever0=.26,ever1=.18,euc0=.12,gold0=.20,rust0=.08,ever3=.10,cyp1=.06),seed+2,'hws',tilt=.05)
     q=np.r_[np.arange(-276.,-176,5.2),np.full(8,-176.)]+r.normal(0,1.4,28);w=np.r_[np.full(20,29.),np.linspace(33,74,8)]+r.normal(0,1.6,28);p=W2(q,w);plant(p[:,0],p[:,1],r.uniform(7.5,13.5,28),dict(euc0=.3,ever0=.25,ever1=.2,ever3=.15,gold0=.1),seed+6,'hwb',tilt=.05)      # the poplars and gums a school or barracks hides behind
     la=ph_model('street_lamp_01')[0];h=max(v[2] for v in la.bound_box);q=np.arange(-340.,480,34.);q=q[np.abs(q)>12];A_,B_=np.interp(q,n,a),np.interp(q,n,b);p=W2((A_+B_)/2,q);instances(la,np.c_[p,hz((A_+B_)/2,q)],np.where(np.arange(len(q))%2,AX,AX+np.pi),np.full(len(q),9.2/h),'hwlamp')
-    nc=drive(a,n,(1.8,-1.8),seed+3,hz,dr=1)+drive(b,n,(1.8,-1.8),seed+4,hz,dr=-1);s_=np.linspace(-330,-121,54);gr=lambda s,n_:ground(*W2(np.asarray(s,float),np.asarray(n_,float)).T)+.15;nc+=drive(s_,0*s_-3.4,(2.4,),seed+5,gr,T0=-60.,spd=(6.5,8.),gap=((30,45),(60,140)),dr=-1,p_near=.3,name='yecar');print('cars on the move',nc);furniture(hz,za);return hz
+    # trenches cut and filled again, wheel tracks at the lights, oil
+    P=[];rp=np.random.default_rng(seed+9)
+    for _ in range(34):
+        c=a if rp.random()<.5 else b;n0=rp.uniform(-120,120) if rp.random()<.6 else rp.uniform(-16,16);l,w=(rp.uniform(2.,9.),rp.uniform(.5,1.5));l,w=(w,l) if rp.random()<.4 else (l,w);o_=rp.uniform(-3.6,3.6);sk=rp.normal(0,.10,4);bar([(float(np.interp(n0+y*l/2,n,c))+o_+x*w/2+sk[i],n0+y*l/2+sk[3-i]) for i,(x,y) in enumerate(((-1,-1),(1,-1),(1,1),(-1,1)))])
+    P=np.array(P);P[...,2]-=.006;F=np.arange(len(P)*4).reshape(-1,4);c_=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0])[:,2]<0;F[c_]=F[c_][:,::-1];g=NT('roadpatch');W_=g('NewGeometry').outputs['Position'];mesh('hwD',P.reshape(-1,3),F,g.done(g('MixShader',i0=g.ramp(g.noise(W_,1.9,6,.7),.34,.46),i1=g('BsdfTransparent'),i2=g('BsdfPrincipled',Base_Color=g.mix(g.noise(W_,.8,5,.7),(.022,.022,.023),(.060,.058,.055)),Roughness=.9,**{'Specular IOR Level':.04}))))
+    # waiting at the zebra to come out of the avenue
+    rq_=np.random.default_rng(seed+12);last=[]
+    for s_,m_ in((-66.2,2.15),(-60.2,2.0),(-53.6,2.3),(-63.4,-2.5)):
+        o,_,L=fleet.draw(rq_,last);last=(last+[o.name.split('_')[1]])[-3:];o=o.copy();o.name='waits';bpy.context.scene.collection.objects.link(o);o.animation_data_clear();o.rotation_mode='XYZ';o.location=(*W2(s_,m_),float(gs(s_))+.03);o.rotation_euler=(0,0,AX+(math.pi if m_>0 else 0)+rq_.normal(0,.02))
+    nc=drive(a,n,(1.8,-1.8),seed+3,hz,dr=1)+drive(b,n,(1.8,-1.8),seed+4,hz,dr=-1);s_=np.linspace(-330,-121,54);gr=lambda s,n_:ground(*W2(np.asarray(s,float),np.asarray(n_,float)).T)+.15;nc+=drive(s_,0*s_-3.4,(2.4,),seed+5,gr,T0=-60.,spd=(6.5,8.),gap=((30,45),(60,140)),dr=-1,p_near=.3,name='yecar');print('cars on the move',nc);hz.side=lambda q_:np.interp(q_,n,b)-9.2;furniture(hz,za);return hz
 def wards(box,seed=9,trees=560,tag=''):
     """the blocks behind the street fronts: measured footprints first, then courtyards wherever the map leaves the ward empty; box in street metres s0,s1,|n| max"""
     c0=W2(np.array([(box[0]+box[1])/2]),np.array([0.]))[0];R0=math.hypot((box[1]-box[0])/2,box[2]);r=np.random.default_rng(seed);o,U,L,W=roof.rects(*c0,R0);inb=lambda p:(p@EX>box[0])&(p@EX<box[1])&(np.abs(p@EN)<box[2])
@@ -254,36 +276,39 @@ def halve():
         if not os.path.exists(q): a=cv2.imread(p,cv2.IMREAD_UNCHANGED);cv2.imwrite(q,cv2.resize(a,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA))
         cs=im.colorspace_settings.name;im.filepath=q;im.reload();im.colorspace_settings.name=cs;n+=1
     print('skins halved',n)
+# the mist: a sea of it over the plain outside the gate, a breath of it in the street within, which fills while the bird is not looking
+SEA=dict(sigma=.036,thick=16.,soft=7.,billow=7.,plumes=0,sea=.09,rise=[225,330],near=1500.,sunk=.28,skyk=.6,even=.65,belt=[540.,62.,.0065,760.],wind=[3.4,1.3],foot=.8,base=.00008,clk=0)
 def gate_shot(part=0):
     """part 1: down the street into the arch; part 2: out of it and up. The seam lies in the dark of the vault, where neither half can see what the other leaves out"""
     import film as f
-    E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK');bai.Kit.endvar=True
-    sky(os.environ.get('SK','qwantani_late_afternoon_puresky'),E_('LA',226),E_('SS',1.));f.basin();o=bpy.data.objects['in'];v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);k=corridor(v[:,0],v[:,1],-14,410,33.)|corridor(v[:,0],v[:,1],-82,-10,27.);v[k,2]-=1.6;k=HW(v[:,0],v[:,1],3.);v[k,2]-=1.2;k=corridor(v[:,0],v[:,1],-74,-24,31.);v[k,2]-=4.;o.data.vertices.foreach_set('co',v.ravel());o.data.update();bpy.context.scene.cycles.diffuse_bounces=4;bpy.context.scene.cycles.max_bounces=9
+    E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK');bai.Kit.endvar=True;DR0[0]=-312 if part==1 else 168
+    sky(os.environ.get('SK','qwantani_late_afternoon_puresky'),E_('LA',226),E_('SS',1.));__import__('basin').CV[:]=[(.44,.52,.42),(1.65,1.52,1.38),3.2];f.basin();o=bpy.data.objects['in'];v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);k=corridor(v[:,0],v[:,1],-14,410,33.)|corridor(v[:,0],v[:,1],-82,-10,27.);v[k,2]-=1.6;k=HW(v[:,0],v[:,1],3.);v[k,2]-=1.2;k=corridor(v[:,0],v[:,1],-74,-24,31.);v[k,2]-=4.;o.data.vertices.foreach_set('co',v.ravel());o.data.update();bpy.context.scene.cycles.diffuse_bounces=4;bpy.context.scene.cycles.max_bounces=9
     bs_=__import__('basin');bs_.FLEET[0]=fleet.variants;BX=(-13.,E_('W1',150.),E_('WN',92.));BO=(-172.,-35.,E_('WO',104.));sk=lambda x,y:OUT(x,y)|HW(x,y,5.)|corridor(x,y,BX[0]-4,BX[1]+4,BX[2]+2)|corridor(x,y,BO[0]-4,BO[1]+4,BO[2]+2);import basin as bs;bs.WALL=E_('BW',.50)
     buildings(-500,0,2600,skip=sk);trees(-600,0,2300,skip=lambda x,y:corridor(x,y,-40,345,19.)|corridor(x,y,-285,-30,13.)|sk(x,y));forest((-6400,-4200,-180,2600),1/75.,skip=lambda x,y:np.abs((np.arctan2(y-W2(128,0)[1],x-W2(128,0)[0])-(AX+np.pi)+np.pi)%(2*np.pi)-np.pi)>.80)
     if not Q: part==1 or wards(BX);wards(BO,33,380,'o');outside();highway();roads(-420,-60,620,skip=lambda x,y:HW(x,y,1.)|corridor(x,y,-80,-14,75.)|corridor(x,y,-14,345,14.)|(HW(x,y,30.)&~corridor(x,y,-300,-60,7.)),cskip=lambda x,y:corridor(x,y,-330,-60,8.)|HW(x,y,3.))
     import street;street.SQUARE[0]=True;street.FRONT[0]=True;street.WEST[0]=-76.;bai.HUE=E_('HU',.8);street.GATE.update(m='citywall',old=True);bai.Kit.more=dict(citywall=m_citywall,ashlar=m_ashlar,caihua=m_caihua,deck=lambda:scan('k_deck','large_grey_tiles',2.3,sat=.35,val=.44,wet=.5,notile=True,extra=roof.aged),paper=lambda:bai.m_plain_('k_paper',(.30,.245,.165),.9),gilt=lambda:bai.m_plain_('k_gilt',(.20,.125,.042),.6),dgb=lambda:bai.m_plain_('k_dgb',(.055,.115,.17),.7),dgg=lambda:bai.m_plain_('k_dgg',(.05,.13,.085),.7));street.LITTER[0]=230000 if part==1 else 120000;street.GK[:]=[.84,1.28,.90,4.0,6.9] if part==1 else [.62,1.30,.84,4.4,9.2]
     OTH=[];qt=np.random.default_rng(44)
     def TS(s_,m_):                                                                           # outside the gate the city planted whatever it had: every second tree is not a ginkgo
+        if -132<s_<-108: return True
         if s_>-30 or qt.random()>(.55 if s_>-100 else .62): return False
         OTH.append((s_,m_,qt.uniform(4.2,8.2)));return True
     K,P=build(s1=215.,tree_to=190.,gk=5,people=not Q,tskip=None if part==1 else TS)
     if OTH: O_=np.array(OTH);q=W2(O_[:,0],O_[:,1]);plant(q[:,0],q[:,1],O_[:,2],dict(ever0=.12,ever1=.28,euc0=.20,ever3=.32,gold0=.08),61,'avn',z=gs(O_[:,0])+.15,tilt=.05)
     vault();T_=[t[0] for t in K.tiles];weeds(np.concatenate(T_[K.gate_tiles[0]:K.gate_tiles[1]]),420);weeds(np.concatenate(T_[K.gate_tiles[1]:]),2600,4);part==1 or litter(-72.,-34.,42000,9);strays();autumn_stages();[close.thin([f'gn{i}_lv'],E_('KP',.90) if part==1 else k_,4+i) for i,k_ in enumerate((.92,.60,.82,.38,.88))];spurs([f'gn{i}_lv' for i in range(5)],stalk=part!=2);n1=f.noise1
     # time, metres from the gate along the road, metres to the north side, height over the road
-    KEY=np.array([(-9.7,186,3.2,8.9),(-9.1,185.2,3.1,8.6),(-8.2,178.5,2.4,6.0),(-7.1,163,1.0,3.2),(-5.9,144.5,-1.5,2.6),(-4.6,125,-2.1,2.95),(-3.3,107.5,-.1,3.6),(-2.0,93.5,2.3,5.3),(-.95,85.3,2.6,6.3),(0,82,2.2,6.1),(.7,79.5,2.0,5.0),(1.6,70.5,1.2,3.3),(2.7,57.5,-.2,2.7),(3.9,43,-1.3,2.45),(5.2,27,-.7,2.9),(6.5,10.5,.25,3.25),(7.6,-4,.35,3.2),(8.7,-19.5,.1,3.1),(9.6,-32,.0,3.35),(10.5,-42.5,-.4,5.2),(11.3,-48.5,-.9,8.4),(12.1,-50.4,-1.2,13.),(12.9,-48.2,-1.1,18.6),(13.8,-41,-.6,24.),(14.9,-28.,.2,27.4),(16.2,-8,1.2,29.6),(17.6,17,2.2,31.4),(19.,43,3.,33.4),(20.4,67,3.6,35.6),(21.8,88,4.,37.8),(23.2,104,4.2,39.6),(24.6,115.5,4.3,41.2),(26.,124.5,4.3,43.),(27.5,132,4.2,45.4),(29.,137.6,4.1,47.9),(30.5,141,4.,49.9),(32.,142.2,3.9,50.7)],float)
-    pp=CubicSpline(KEY[:,0],KEY[:,1:],axis=0,bc_type=((1,(-.6,0,-.2)),(1,(0,0,0))))
+    KEY=np.array([(-14.2,187.3,3.55,9.08),(-12.2,186.9,3.4,9.02),(-10.6,186.3,3.25,8.94),(-9.7,186,3.2,8.9),(-9.1,185.2,3.1,8.6),(-8.2,178.5,2.4,6.0),(-7.1,163,1.0,3.2),(-5.9,144.5,-1.5,2.6),(-4.6,125,-2.1,2.95),(-3.3,107.5,-.1,3.6),(-2.0,93.5,2.3,5.3),(-.95,85.3,2.6,6.3),(0,82,2.2,6.1),(.7,79.5,2.0,5.0),(1.6,70.5,1.2,3.3),(2.7,57.5,-.2,2.7),(3.9,43,-1.3,2.45),(5.2,27,-.7,2.9),(6.5,10.5,.25,3.25),(7.6,-4,.35,3.2),(8.7,-19.5,.1,3.1),(9.6,-32,.0,3.35),(10.5,-42.5,-.4,5.2),(11.3,-48.5,-.9,8.4),(12.1,-50.4,-1.2,13.),(13.0,-48.6,-1.1,18.2),(14.1,-43.,-.6,23.2),(15.5,-32.5,.2,27.2),(17.2,-15.5,1.2,29.8),(19.1,6.,2.2,31.6),(21.,29,3.,33.4),(23.,53,3.6,35.6),(25.,76,4.,37.9),(27.,97,4.2,40.4),(29.,115,4.3,43.2),(31.,129.,4.2,46.2),(33.,138.4,4.1,48.8),(35.,143,3.9,50.4),(37.,144.4,3.8,51.)],float)
+    pp=CubicSpline(KEY[:,0],KEY[:,1:],axis=0,bc_type=((1,(-.1,0,0)),(1,(0,0,.1))))
     lift=lambda t:ease(t,10.6,12.2);buf=lambda t:lift(t)*(1-.72*ease(t,14.5,20.));bound=lambda t:.13*abs(math.sin(math.pi*t/.86))*(1-ease(t,7.0,8.0))*(ease(t,.5,1.2)+ease(t,-9.,-8.3)*(1-ease(t,-1.7,-.8)))
     TW=.93
     def cam(t):
-        t=t/TW;s,m,h=pp(min(max(t,-9.7),32.));b=buf(t);return P3(s+b*.45*n1(t,2,1.1),m+.10*n1(t,3,.7)+b*.8*n1(t,4,.9),h+bound(t)+b*.55*n1(t,5,1.2)+.03*n1(t,6,1.))
+        t=t/TW;s,m,h=pp(min(max(t,-14.2),37.));b=buf(t);return P3(s+b*.45*n1(t,2,1.1),m+.10*n1(t,3,.7)+b*.8*n1(t,4,.9),h+bound(t)+b*.55*n1(t,5,1.2)+.03*n1(t,6,1.))
     # where the head points: degrees to the right of the road's own line, degrees up
-    HD=np.array([(-9.7,9,-3.),(-9.1,7,-6.),(-8.5,1.5,-13.),(-7.4,-1.5,-9.),(-6.4,-4.5,-4.),(-5.5,-5.,-3.5),(-5.1,8.,-4.),(-4.3,9.5,-3.5),(-3.95,0.,-1.5),(-2.7,-1.5,1.5),(-1.6,-4.,2.),(-.9,-10.,1.5),(0,-9,1.),(.6,-4,-7),(1.5,2,-5),(2.3,4,-3.5),(2.55,-7,-5),(3.5,-6,-4),(3.8,2,0),(5.4,1.5,2),(7.4,0,3.),(9.1,0,3.),(10.1,1,9),(11.,3.5,12),(12.1,2.,9),(12.9,0,3.),(13.6,-1.5,-5.5),(14.8,-2.,-10.5),(16.2,-.5,-10.5),(18.,.8,-9.4),(20.,1.2,-8.6),(23.,1.,-8.1),(27.,.6,-8.6),(32.,.2,-9.0)],float);hp=PchipInterpolator(HD[:,0],HD[:,1:],axis=0)
+    HD=np.array([(-14.4,13,-1.),(-13.5,13.5,-1.6),(-13.25,-5,-3.6),(-12.1,-6,-3.2),(-11.85,4,.8),(-10.6,5,.4),(-10.3,9.5,-2.6),(-9.7,9,-3.),(-9.1,7,-6.),(-8.5,1.5,-13.),(-7.4,-1.5,-9.),(-6.4,-4.5,-4.),(-5.5,-5.,-3.5),(-5.1,8.,-4.),(-4.3,9.5,-3.5),(-3.95,0.,-1.5),(-2.7,-1.5,1.5),(-1.6,-4.,2.),(-.9,-10.,1.5),(0,-9,1.),(.6,-4,-7),(1.5,2,-5),(2.3,4,-3.5),(2.55,-7,-5),(3.5,-6,-4),(3.8,2,0),(5.4,1.5,2),(7.4,0,3.),(9.1,0,3.),(10.1,1,9),(11.,3.5,12),(12.1,2.,9),(13.0,0,4.),(14.,-1.5,-1.5),(15.4,-2.,-5.2),(17.2,-.5,-6.3),(19.5,.8,-6.5),(22.,1.2,-6.4),(25.,1.,-6.0),(29.,.6,-5.3),(34.,.2,-4.7),(37.,-.2,-4.4)],float);hp=PchipInterpolator(HD[:,0],HD[:,1:],axis=0)
     def look(t):
-        t0_=t;t=t/TW;y,p=hp(min(max(t,-9.7),32.));b=buf(t);y+=.55*n1(t,11,.6)+b*2.2*n1(t,12,.8);p+=.45*n1(t,13,.6)+b*1.8*n1(t,14,.9)+1.5*(bound(t)-.08)
+        t0_=t;t=t/TW;y,p=hp(min(max(t,-14.2),37.));b=buf(t);y+=.55*n1(t,11,.6)+b*1.5*n1(t,12,.8);p+=.45*n1(t,13,.6)+b*1.2*n1(t,14,.9)+1.5*(bound(t)-.08)
         a=AX+math.pi-math.radians(y);e=math.radians(p)+.0;return np.array(cam(t0_))+30*np.array([math.cos(a)*math.cos(e),math.sin(a)*math.cos(e),math.sin(e)])
     rol=lambda t:roll_(t/TW)
-    roll_=lambda t:.07*n1(t,7,.5)*(1-.6*ease(t,18,22))+buf(t)*.13*n1(t,8,.8)+.10*math.sin(math.pi*ease(t,1.,3.4))-.06*math.sin(math.pi*ease(t,3.4,6.))-.13*math.sin(math.pi*ease(t,-8.3,-5.6))+.12*math.sin(math.pi*ease(t,-5.2,-2.1))
+    roll_=lambda t:.07*n1(t,7,.5)*(1-.62*ease(t,9.5,12.))+buf(t)*.055*n1(t,8,.8)+.10*math.sin(math.pi*ease(t,1.,3.4))-.06*math.sin(math.pi*ease(t,3.4,6.))-.13*math.sin(math.pi*ease(t,-8.3,-5.6))+.12*math.sin(math.pi*ease(t,-5.2,-2.1))
     keep=[];rq=np.random.default_rng(5);fest=0;sent=0;zd=float(gs(-18))-.2+8.83
     def send(q):
         """moved out of the road: the first ones walk on the wall, the next on the pavement outside"""
@@ -293,7 +318,8 @@ def gate_shot(part=0):
         for x in q.acc:
             if x[0]=='parasol': bpy.data.objects.remove(x[1])
         q.acc=[x for x in q.acc if x[0]!='parasol']
-        if i<14:
+        if i<14: return False                                                                # the wall is empty: a gate alone above the mist
+        if i<0:
             q.zf=zd
             if q.path: mid=W2(-19.15+rq.uniform(-.25,.25),rq.uniform(-13,13)) if i%3 else W2(rq.uniform(-28,-20),rq.choice([-1,1])*rq.uniform(11.5,16.5));u=EN*d if i%3 else EX*d*.4;q.path=line(mid-u/np.linalg.norm(u)*v*17.,mid,.05,i)
             else: q.at=W2(rq.uniform(-29,-19),rq.choice([-1,1])*rq.uniform(10.8,17.))
@@ -334,4 +360,4 @@ def gate_shot(part=0):
             if m.use_nodes and m.name.startswith(('k_dark','claytile','k_mort')): [setattr(n.inputs['Specular IOR Level'],'default_value',.12) for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED' and not n.inputs['Specular IOR Level'].is_linked]
     if part==2: halve()
     __import__('lib').slim()
-    foc=lambda t:14.+60*ease(t,9.5,11.5);return f.Shot(cam,look,E_('LN',22),rol,upd,dof=(foc,E_('FN',2.8)),dur=29.7,shut=E_('SH',.30 if part==1 else .22),fog=dict(town=dict(sigma=.0013,sunk=.20,skyk=1.1,thick=9.,foot=.8,base=.00008),vis=30000.))
+    foc=lambda t:14.+60*ease(t,9.5,11.5);return f.Shot(cam,look,E_('LN',22),rol,upd,dof=(foc,E_('FN',2.8)),dur=34.4,shut=E_('SH',.30 if part==1 else .17),fog=dict(town=dict(SEA),vis=30000.))
