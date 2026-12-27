@@ -66,18 +66,30 @@ def march(D,far,cam,T,H,B,S,g,t,p,sun,E,A0,A1,air,vis,plu,jit,N,t9):
             O[y,x,0]=c0;O[y,x,1]=c1;O[y,x,2]=c2;O[y,x,3]=tr
     return O
 _C={}
+def light(meta):
+    """sun and sky energy, measured once per sky picture: the 8k file is half a gigabyte when open"""
+    import json;f=R+'tools/skylight.json';J=json.load(open(f)) if os.path.exists(f) else {};k=f"{meta['sky']}|{meta['k']}|{meta['sun']['el']:.2f}"
+    if k not in J: E,A=sunlight(meta['sky'],meta['k'],meta['sun']['el']);J[k]=[[float(x) for x in E],[float(x) for x in A]];json.dump(J,open(f,'w'),indent=1)
+    return np.array(J[k][0]),np.array(J[k][1])
 LOOK=dict(sigma=.0036,billow=13.,soft=17.,thick=11.,base=.00022,baseh=130.,sunk=.8,skyk=.9,steps=84,far=9000.,plumes=9,foot=1.,climb=95.)
 def setup(meta,thick,foot,plumes,climb=95.):
     k=(thick,foot,plumes,climb,meta['sky'])
     if k in _C: return _C[k]
     n=1024;size=9000.;x0,y0=-7600.,-6200.;x=x0+(np.arange(n))/n*size;y=y0+np.arange(n)/n*size;X,Y=np.meshgrid(x,y,indexing='ij');dem=np.load(R+'geo/dem20.npy').astype('f4')-GZ;B=cv2.remap(dem,((X-X0)/20-.5).astype('f4'),((Y1-Y)/20-.5).astype('f4'),cv2.INTER_LINEAR);B=cv2.GaussianBlur(B,(0,0),4)
     s=X*EX[0]+Y*EX[1];m=X*EN[0]+Y*EN[1];w=field2(n,31,2.6,10);H=thick*(1+.75*w+.45*field2(n,32,2.2,60));H+=thick*(1.6*np.exp(-((s+2700)/900.)**2)*foot+.9*np.clip((-s-500)/1500,0,1));H*=1-.55*np.exp(-((s-30)/170.)**2-(m/150.)**2);H-=np.clip((B-climb)/2.4,0,90);H=np.clip(H,-60,150).astype('f4')
-    a,e=math.radians(meta['sun']['az']),math.radians(meta['sun']['el']);sv=np.array([math.sin(a)*math.cos(e),math.cos(a)*math.cos(e),math.sin(e)]);E,A=sunlight(meta['sky'],meta['k'],meta['sun']['el']);r=np.random.default_rng(8);P=[]
+    a,e=math.radians(meta['sun']['az']),math.radians(meta['sun']['el']);sv=np.array([math.sin(a)*math.cos(e),math.cos(a)*math.cos(e),math.sin(e)]);E,A=light(meta);r=np.random.default_rng(8);P=[]
     while len(P)<plumes:                                                                     # who is cooking already
         s_,m_=-60-r.gamma(1.7,190),r.uniform(-1,1)*(60+r.gamma(1.5,150))
         if len(P)<3: s_,m_=((38,44),(-108,58),(4,-62))[len(P)]
         q=s_*EX+m_*EN;P.append([*q,float(cv2.remap(B,np.array([[(q[1]-y0)/size*n]],'f4'),np.array([[(q[0]-x0)/size*n]],'f4'),1)[0,0])+6.5,r.uniform(.16,.34),r.uniform(.10,.22),r.uniform(26,58),.93,.36])
     print('mist: sun',E.round(2),'sky',A.round(2));_C[k]=(field3(),H,B.astype('f4'),np.array([x0,y0,size]),sv,E,A,np.array(P,float).reshape(-1,8));return _C[k]
+def follow(O,far,lin,r=3,eps=.004):
+    """positions hold one sample per pixel while the picture is the mean of many: along twigs and roof lines the mist would come in dots. There it is fitted to the picture itself (guided filter), so half-covered pixels get half the mist"""
+    z=np.log(np.clip(far,1.,3e4)).astype('f4');k=np.ones((3,3),'u1');e=(cv2.dilate(z,k)-cv2.erode(z,k)>.35).astype('f4');m=np.clip(cv2.GaussianBlur(cv2.dilate(e,k),(0,0),1.2)*1.4,0,1)[...,None];b=lambda x:cv2.boxFilter(x,-1,(2*r+1,)*2)
+    g=np.log(np.maximum(lin@np.array([.2126,.7152,.0722]),1e-4)).astype('f4');g=(g-g.min())/max(1e-6,float(np.ptp(g)));mg=b(g);vg=b(g*g)-mg*mg;R_=[]
+    for i in range(4): o=O[...,i].astype('f4');mo=b(o);a=(b(g*o)-mg*mo)/(vg+eps);R_.append(np.clip(b(a)*g+b(mo-a*mg),cv2.erode(o,np.ones((2*r+1,)*2,'u1')),cv2.dilate(o,np.ones((2*r+1,)*2,'u1'))))
+    from fog import smooth
+    return smooth(O)*(1-m)+np.stack(R_,-1)*m
 def town(lin,P,meta,fr,raw=False,fps=24.,**kw):
     q={**LOOK,**kw};h,w=lin.shape[:2];c=meta['cam'][str(fr)];cam=np.array(c['loc'],float);Rm=np.array(c['rot'],float);T,H,B,hp,s,E,A,plu=setup(meta,q['thick'],q['foot'],q['plumes'],q['climb']);t=fr/fps;yy,xx=np.mgrid[0:h,0:w].astype('f8');k=meta['lens']/36.;D=np.stack([(xx+.5-w/2)/w/k,-(yy+.5-h/2)/w/k,-np.ones_like(xx)],-1);D/=np.linalg.norm(D,axis=-1,keepdims=True);D=D@Rm.T
     sky=(np.abs(P).sum(-1)<1e-6);far=np.where(sky,1e6,np.linalg.norm(P-cam,axis=-1));p=np.array([*hp,q['sigma'],q['billow'],q['soft'],1.5,.6,q['base'],q['baseh']]);g=np.array([-7600.,-6200.,0.,42.,9.,300.]);S=shadow(T,H,B,t,p,g,(214,214,16),*s)
@@ -85,5 +97,4 @@ def town(lin,P,meta,fr,raw=False,fps=24.,**kw):
     for _ in range(24): b=b-cv2.GaussianBlur(np.tile(b,(3,3)),(0,0),1.5)[64:128,64:128];b=np.argsort(np.argsort(b.ravel())).reshape(64,64)/4096.
     j=(b+fr*.6180339)%1.;hz=np.array(meta['hz'])*meta['k'];A0=(.45*A+.30*hz.mean(0))*q['skyk'];A1=(.80*A+.25*hz.mean(0))*q['skyk'];O=march(D,far,cam,T,H,B,S,g,t,p,s,E*q['sunk'],A0,A1,airlight(D,meta),meta.get('vis',30000.),plu,j,q['steps'],q['far'])
     if raw: return O
-    from fog import smooth
-    O=smooth(O);return lin*O[...,3:4]+O[...,:3]
+    O=follow(O,far,lin);return lin*O[...,3:4]+O[...,:3]

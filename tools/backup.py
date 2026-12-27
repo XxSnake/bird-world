@@ -16,4 +16,4 @@ for t in run('ls-files').stdout.splitlines():
     if t not in keep and t.startswith(('v2/','src/','tools/')): os.path.exists(os.path.join(G,t)) and os.remove(os.path.join(G,t))
 print('files',len(keep),'changed',n,'size MB',round(sum(os.path.getsize(os.path.join(G,k)) for k in keep if os.path.exists(os.path.join(G,k)))/1e6,1))
 if len(sys.argv)>1:
-    run('add','-A');m=sys.argv[1]+'\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01PrtFgvYxtmgyeNQyeS71qE';c=run('commit','-m',m);print(c.stdout[-300:] or c.stderr[-300:]);p=run('push','-u','origin','main');print(p.returncode,(p.stderr or p.stdout)[-300:])
+    run('add','-A');m=sys.argv[1]+'\n\n'+(open(R+'/out/.trailer').read() if os.path.exists(R+'/out/.trailer') else '');c=run('commit','-m',m);print(c.stdout[-300:] or c.stderr[-300:]);p=run('push','-u','origin','main');print(p.returncode,(p.stderr or p.stdout)[-300:])
