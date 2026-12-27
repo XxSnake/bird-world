@@ -1,0 +1,23 @@
+#!/bin/bash
+# farm.sh - renders the finished shots in film/queue.txt (shot first last WxHxSPP), a dozen frames at a time, wherever frames are missing.
+# A line may end in VAR=value words, which that shot's render gets as environment.
+# While film/hold exists it waits, so a test can have the machine. Stop: touch film/stop
+cd /home/user/bird-world/v2
+while [ ! -e film/stop ]; do
+  if [ -e film/hold ]; then rm -f film/busy; sleep 3; continue; fi
+  job=$(python3 -I - <<'P'
+import os
+for l in open('/home/user/bird-world/v2/film/queue.txt'):
+    q=l.split()
+    if len(q)<4 or q[0][0]=='#': continue
+    s,a,b,r=q[0],int(q[1]),int(q[2]),q[3];n=20 if s in('fly','rise') else 12;m=[f for f in range(a,b+1) if not os.path.exists(f'/home/user/bird-world/v2/film/{s}/{f:04d}.exr')]
+    if m: print(s,','.join(str(f) for f in m[:n] if f<m[0]+n)+',',r,*q[4:]);break
+P
+)
+  if [ -z "$job" ]; then rm -f film/busy; sleep 20; continue; fi
+  set -- $job; touch film/busy; echo "$(date +%H:%M:%S) $1 $2" >> film/farm.log
+  (cd scene; echo 900 > /proc/self/oom_score_adj; nice -n 3 env ${@:4} python3 film.py $1 $2 ../film/$1 $3 2>&1 | grep -E "^frame|Error|line [0-9]" >> ../film/farm.log)
+  (cd film; for f in $(echo $2 | tr "," " "); do echo $1/$(printf %04d $f).exr; done | xargs -r ls 2>/dev/null | xargs -r python3 ../tools/pack.py) >> film/farm.log 2>&1
+  [ -e film/$1/fog.json ] && (cd film; for f in $(echo $2 | tr "," " "); do echo $1/$(printf %04d $f).exr; done | xargs -r ls 2>/dev/null | xargs -r python3 ../tools/fogbake.py) >> film/farm.log 2>&1
+  rm -f film/busy
+done

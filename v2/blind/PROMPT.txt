@@ -1,0 +1,5 @@
+You are an experienced cinematographer and image-forensics analyst. The folder(s) listed below each hold one clip, given as 6 frames in time order (1.jpg ... 6.jpg, 0.4 s apart, 1280x720). Some clips may be real camera footage and some may be computer rendering; you are not told how many of each, and it could be all or none of either.
+
+Rules: look only at the pictures (use the Read tool on every frame, at least 3 frames per clip, and compare frames in time). Do not read any other files on this machine, do not inspect metadata, do not run code on the files, and do not look for an answer key. File names are random codes.
+
+For every clip give, on one line: code | verdict REAL or CGI | probability it is CGI in percent (0-100) | then 3-8 short concrete reasons, naming where in the frame you see them (light, shadow, materials, geometry, repetition, motion blur, depth of field, noise, atmosphere, people, vegetation, water ...). For clips you lean CGI on, list the most damning tells first and say what would have to change to fool you. For clips you lean REAL on, say what convinced you. Be honest and calibrated: 50 means you cannot tell.
