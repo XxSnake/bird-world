@@ -37,6 +37,17 @@
 | Napa cabbage | mantasT | CC BY 4.0 | https://sketchfab.com/3d-models/fcf07936bd664903bf4a99508208b442 |
 | Cabbage | FFT_kedar | CC BY 4.0 | https://sketchfab.com/3d-models/a2ce58a7c4a64a42bfb13af2350d18db |
 | Lasocki Shoe Black 3D Scan | zdenkoroman | CC BY 4.0 | https://sketchfab.com/3d-models/0825f868a57a455c895e4f9b4613ca59 |
+| Mazda 3 Sedan  (.fbx) | Bandit.545 | CC BY 4.0 | https://sketchfab.com/3d-models/87208c2766804afea1466d9253d8a2f3 |
+| Light Commercial Truck '07- Low poly model | DanielZhabotinsky | CC BY 4.0 | https://sketchfab.com/3d-models/3be03b6a43aa41898c9ca806b8787052 |
+| '90 Light Commercial Truck - Low poly model | DanielZhabotinsky | CC BY 4.0 | https://sketchfab.com/3d-models/663a0953c038434a918cb85725c88ffa |
+| Renault Logan 2004 | goooddenis | CC BY 4.0 | https://sketchfab.com/3d-models/e4f9463f6e004b90bb977d12f6375b9c |
+| Tesla 2018 Model 3 | uchiha.321abc | CC BY 4.0 | https://sketchfab.com/3d-models/5ef9b845aaf44203b6d04e2c677e444f |
+| Mercedes E Class W212 | better_peter | CC BY 4.0 | https://sketchfab.com/3d-models/119c5e10733142b197aa53b86f6aeb04 |
+| Generic Town Bus | own.guest | CC BY 4.0 | https://sketchfab.com/3d-models/14fe03d792914d51b6c6250b393c44fd |
+| Mercedes-Benz A45 AMG 2018 | Lexyc16 | CC BY 4.0 | https://sketchfab.com/3d-models/9482f251f9c34a6e91d7777db5934cfc |
+| Vino | minghau | CC BY 4.0 | https://sketchfab.com/3d-models/2205f4e69bc64df3aab03c71ab9d7492 |
+| 2011 Dacia (Renault) Duster | razor24 | CC BY 4.0 | https://sketchfab.com/3d-models/30bc2e09de66426bb67be72c95fa2476 |
+| 2014 Fiat Ducato | razor24 | CC BY 4.0 | https://sketchfab.com/3d-models/8a651ad182414bb0a8b6c6d8d5bd7c01 |
 
 ## Poly Haven（CC0）
 
