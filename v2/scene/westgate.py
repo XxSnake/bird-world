@@ -192,7 +192,7 @@ def courses(r):
 def face(mat):
     r=np.random.default_rng(1390);gw.S1=E0;gw.AW,gw.AH,gw.H,gw.W=AW,AH,H,HW0;gw.world=world;q,d,pal=courses(r);N=len(q);d=d+r.normal(0,.0085,N)+np.where(r.random(N)<.15,-r.uniform(.012,.040,N),0)+.030*np.sin(q[:,0,0]*.31+1.)*np.sin(q[:,0,1]*.42+.6)*(d>0);c=gw.grey(N,r,.140,.200)*np.array([1.17,1.02,.80]);lm=c.sum(1,keepdims=True)/3;c=c*np.maximum(1.,.105/lm);st=(r.uniform(.255,.33,(N,1))*np.array([1.09,1.,.80]))*(1+r.normal(0,.010,(N,3)));st=np.where(r.random((N,1))<.07,st*r.uniform(.70,.88,(N,1)),st);c=np.where((pal==1)[:,None],st,c)
     for _ in range(26): a,b=r.uniform(-HW0,HW0),r.uniform(3.6,9);w,h=r.uniform(.6,2.8),r.uniform(.4,1.7);x_,y_=(q[:,0,0]-a)/w,(q[:,0,1]-b)/h;m=(x_**2+y_**2+.55*np.sin(x_*3.1+a)*np.cos(y_*2.3+b)+r.normal(0,.10,N)<1)&(pal==0);c[m]*=r.choice([.80,.86,1.14,1.22])*np.array([1.,1.,r.uniform(.92,1.08)])
-    keep=r.random(N)>.0010;b_=np.minimum(d-.30,-.02);out=(q[keep],d[keep],c[keep]);Q_=q[keep]
+    keep=r.random(N)>.00015;b_=np.minimum(d-.30,-.02);out=(q[keep],d[keep],c[keep]);Q_=q[keep]
     for k in(0,1):                                                                           # wall and sunken panel have different depths
         m=(d[keep]<0) if k else (d[keep]>=0);gw.laid(Q_[m],d[keep][m],-.35 if k else -.24,c[keep][m],r,f'gw_bricks{k}',mat);V=world(np.full((m.sum(),4),E0+(-.112 if k else .048)),Q_[m][...,0]+np.array([-.007,.007,.007,-.007]),Q_[m][...,1]+np.array([-.007,-.007,.007,.007]));n=int(m.sum());cm=np.array([.215,.206,.186])*r.uniform(.6,1.1,(n,1));mesh(f'gw_mortar{k}',V.reshape(-1,3),np.arange(4*n).reshape(-1,4),mat,uv=Q_[m],col=cm)
     qa,da=gw.arch(r);qa=qa[:,::-1];gw.laid(qa,da-.15,-.40,gw.grey(len(qa),r,.085,.175),r,'gw_arch',mat)
@@ -439,7 +439,8 @@ def street_lamps(K,S):
         for e,l in((d,1.55),(-d,.85)):
             t=np.linspace(0,1,25);bar(K,'lampst',np.c_[np.full(25,s),n+e*l*t,4.15+.10*np.sin(t*7.)],.026,.060);bar(K,'lampst',np.c_[np.full(25,s),n+e*l*t*.8,3.9+.28*t+.06*np.sin(t*9.)],.016,.036)
             y=n+e*l;cyl(K,'lampst',s,y,3.97,4.16,.008,.008,6);lathe(K,'lampst',s,y,[(3.925,.105),(3.94,.095),(3.965,.045),(3.985,.012)],24);lathe(K,'globe',s,y,[(3.565+a,b) for a,b in silk],24);lathe(K,'lampst',s,y,[(3.52,.03),(3.535,.055),(3.565,.060)],24)
-        for e in(1,-1): K.box('lampst',s+.02,s+.05,n+e*.08,n+e*.62,3.42,3.45);BANN.append((s+.035,n+e*.11,n+e*.60,2.12,3.42,K.org))
+        k_=int(abs(s)*7)%5
+        for e in(() if k_==3 else (1,) if k_==1 else (1,-1)): K.box('lampst',s+.02,s+.05,n+e*.08,n+e*.62,3.42,3.45);BANN.append((s+.035,n+e*.11,n+e*.60,2.12,3.42,K.org))                  # the wind has taken some of them
     K.org=0.;banners()
 def forecourt():
     """what is left standing about in front of the gate on a winter morning: rows of electric scooters, a few cars half on the paving, one car coming round the bastion"""

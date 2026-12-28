@@ -8,7 +8,7 @@ def tone(x,con=1.22,toe=.018):
 def openshade(x,k,r=.06):
     """local exposure, as phone and drone pipelines or a colourist's shadow wheel apply it: shade opens, bright air comes down"""
     l=x@np.array([.2126,.7152,.0722],'f4');b=np.exp(cv2.GaussianBlur(np.log(l+1e-4),(0,0),l.shape[1]*r));return x*np.clip(.16/(b+.02),.45,4.)[...,None]**k
-def sunflare(x,amt=1.,sun=None):
+def sunflare(x,amt=1.,sun=None,gh=1.):
     """internal reflections of a coated zoom: position follows the sun mirrored through the frame centre. The veil does not wait
     for the sun to enter: a hoodless lens already catches it from outside, so contrast falls gradually as the sun comes near"""
     h,w=x.shape[:2];L=x@np.array([.2126,.7152,.0722],'f4');k=L>300;cx,cy=(w-1)/2,(h-1)/2;yy,xx=np.mgrid[0:h,0:w].astype('f4')
@@ -26,12 +26,12 @@ def sunflare(x,amt=1.,sun=None):
     o+=(np.exp(-R/.055)*.50*vis+(np.exp(-R/.22)*.11+np.exp(-R/.75)*.018)*veil)[...,None]*np.array([1.,.93,.80],'f4')     # glare in the glass
     a=np.arctan2(yy-sy,xx-sx);sp=sum(np.exp(-((np.angle(np.exp(1j*(a-t)))/.018)**2))*g for t,g in((.31,1.),(.31+np.pi,1.),(1.36,.7),(1.36+np.pi,.7),(2.41,.8),(2.41+np.pi,.8)));o+=(sp*np.exp(-R/.045)*.30)[...,None]*np.array([1.,.95,.85],'f4')*vis
     for q,r,c,g,ring in((.42,.011,(.35,1.,.55),.05,0),(.78,.030,(.55,.75,1.),.018,1),(1.22,.018,(1.,.55,.35),.030,0),(1.55,.055,(.45,1.,.75),.012,1),(1.92,.026,(.75,.5,1.),.022,0)):
-        px,py=sx+(cx-sx)*q,sy+(cy-sy)*q;d=np.hypot((xx-px),(yy-py)*1.03)/w/r;m=1/(1+np.exp(np.clip((d-1)*(8 if r<.03 else 4.2),-60,60)));m=m*(.35+.65*np.clip(d,0,1)**4) if ring else m;o+=m[...,None]*np.array(c,'f4')*g*.42*vis
+        px,py=sx+(cx-sx)*q,sy+(cy-sy)*q;d=np.hypot((xx-px),(yy-py)*1.03)/w/r;m=1/(1+np.exp(np.clip((d-1)*(8 if r<.03 else 4.2),-60,60)));m=m*(.35+.65*np.clip(d,0,1)**4) if ring else m;o+=m[...,None]*np.array(c,'f4')*g*.42*gh*vis
     return x+o*amt
-def shoot(lin,seed=0,exp=1.,bake=0.,wb=(1.02,1,.97),noise=.0022,ca=.0005,vig=.16,bloom=.028,sat=1.0,con=1.05,sharp=.25,veil=0.,fill=.42,flare=0.,sun=None,nr=0.,ev=None,fr=None,soft=0.):
+def shoot(lin,seed=0,exp=1.,bake=0.,wb=(1.02,1,.97),noise=.0022,ca=.0005,vig=.16,bloom=.028,sat=1.0,con=1.05,sharp=.25,veil=0.,fill=.42,flare=0.,sun=None,nr=0.,ev=None,fr=None,soft=0.,ghost=1.,knee=0.):
     c_=lambda q:float(np.interp(fr or 0,*zip(*q))) if isinstance(q,(list,tuple)) else q;fill,sharp,noise=c_(fill),c_(sharp),c_(noise)
     if ev and fr is not None: exp=exp*2**float(np.interp(fr,*zip(*ev)))                      # the iris: [frame, stops] pairs
-    h,w=lin.shape[:2];x=np.nan_to_num(lin.astype('f4'));x=(sunflare(x,flare/exp,sun) if flare else x)*exp*np.array(wb,'f4');x=openshade(np.minimum(x,40),fill) if fill else np.minimum(x,40);b=np.minimum(x,9);g=sum(cv2.GaussianBlur(b,(0,0),w*s)*k for s,k in((.0025,.5),(.012,.3),(.07,.2)));x=x*(1-bloom)+g*bloom+veil
+    h,w=lin.shape[:2];x=np.nan_to_num(lin.astype('f4'));x=(sunflare(x,flare/exp,sun,ghost) if flare else x)*exp*np.array(wb,'f4');x=openshade(np.minimum(x,40),fill) if fill else np.minimum(x,40);b=np.minimum(x,9);g=sum(cv2.GaussianBlur(b,(0,0),w*s)*k for s,k in((.0025,.5),(.012,.3),(.07,.2)));x=x*(1-bloom)+g*bloom+veil
     if isinstance(soft,(list,tuple)): soft=float(np.interp(fr or 0,*zip(*soft)))
     if isinstance(sat,(list,tuple)): sat=float(np.interp(fr or 0,*zip(*sat)))
     if soft: x=cv2.GaussianBlur(np.minimum(x,6.),(0,0),soft*w/1920)                          # no lens draws the rim of a white opening as a staircase: light bleeds a photosite or so over it
@@ -40,6 +40,7 @@ def shoot(lin,seed=0,exp=1.,bake=0.,wb=(1.02,1,.97),noise=.0022,ca=.0005,vig=.16
         for i,k in((0,1+ca),(2,1-ca)): x[...,i]=cv2.remap(x[...,i],cx+(xx-cx)*k,cy+(yy-cy)*k,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
     r=np.random.default_rng(seed)
     if noise: n=cv2.GaussianBlur(r.standard_normal((h,w,3)).astype('f4'),(0,0),.55)*1.45;x=np.maximum(x+n*np.sqrt(np.maximum(x,0)*.9+.004)*noise*3.2,0)
+    if knee: r_=1.02-knee;x=np.where(x>knee,knee+r_*(1-np.exp(-np.maximum(x-knee,0)/r_)),x)       # log footage: the brightest three stops are folded in, so the sky climbs to white instead of running into it
     s,l=tone(x,con);l=(s@np.array([.2126,.7152,.0722],'f4'))[...,None];s=l+(s-l)*sat
     if nr:                                                                                   # a small sensor's own noise reduction: faint texture melts, firm edges stay, colour is softer than light
         w3=np.array([.2126,.7152,.0722],'f4');s=s.astype('f4');Y=s@w3;C_=s-Y[...,None];k=w/1280;m=cv2.boxFilter(Y,-1,(int(5*k)|1,)*2);v=cv2.boxFilter(Y*Y,-1,(int(5*k)|1,)*2)-m*m;a_=np.clip(v,0,1)/(np.clip(v,0,1)+(.026*nr)**2);a_=cv2.boxFilter(a_,-1,(3,3));Y=m+(Y-m)*(a_*.92+.08);C_=cv2.GaussianBlur(C_,(0,0),1.5*k*nr**.5);s=Y[...,None]+C_

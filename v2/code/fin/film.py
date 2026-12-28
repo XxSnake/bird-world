@@ -42,12 +42,19 @@ class Shot:
             from lib import SUN;v.use_pass_position=True;q=f'{out}/cams.json';C=json.load(open(q)) if os.path.exists(q) else {};C['sun']=dict(SUN);C['range']=[int(x_) for x_ in os.environ['LAYERS'].split('-')]
             for f in fr: sc.frame_set(f);C[str(f)]=list(o.location)
             json.dump(C,open(q,'w'))
+        if os.environ.get('SPACE'):                                                          # tools/gather.py lays the raw samples of neighbouring frames over one another: it needs where every pixel lies and where the eye was
+            v.cycles.denoising_store_passes=True;v.use_pass_position=True;q=f'{out}/space.json';C=json.load(open(q)) if os.path.exists(q) else {}
+            for f in range(a,b+1): sc.frame_set(f);C[str(f)]=dict(loc=list(o.location),rot=[list(r_) for r_ in o.rotation_quaternion.to_matrix()])
+            C['lens']=s.lens;C['tolk']=float(os.environ.get('TOLK','1'));json.dump(C,open(q,'w'))
         for f in fr:
             p=f'{out}/{f:04d}.exr'
             if os.path.exists(p): continue
             t0=time.time()
             if s.upd: s.upd(f/FPS)
             sc.frame_set(f);k=int(os.environ.get('TILES','1'))
+            sc.cycles.samples=N
+            for q_ in filter(None,os.environ.get('SPPS','').split(',')):                      # SPPS=161-204:24 - more samples where the picture is dark
+                r_,n_=q_.split(':');a_,b_=map(int,r_.split('-'));sc.cycles.samples=int(n_) if a_<=f<=b_ else sc.cycles.samples
             if k==1: sc.cycles.seed=f*7+1;sc.render.filepath=p[:-4]+'_part.exr';bpy.ops.render.render(write_still=True);os.replace(p[:-4]+'_part.exr',p)
             else: strips(sc,f,p,W,H,k)
             if os.environ.get('COMPACT') and not getattr(s,'freed',False):                   # the renderer holds its own copies of the pictures by now
@@ -157,7 +164,7 @@ def pagoda_shot():
         q=(int(a//4.2),int(b//4.2))
         if q not in cells: cells.add(q);kk.append(i)
     x,y=x[kk],y[kk];print('temple trees',len(x));zone=np.sin(x/61+2*np.sin(y/83))+np.sin(y/47)
-    plant(x,y,np.clip(rng.lognormal(2.12,.42,len(x))*(1+.22*zone),2.5,24),dict(ever0=.13,ever1=.15,ever2=.10,ever3=.10,ever4=.13,ever5=.12,cyp0=.06,cyp1=.07,cyp2=.04,pine0=.04,euc0=.03,euc1=.02,gold0=.015,gold1=.015,rust0=.01),5,'temple',tilt=.09)
+    plant(x,y,np.clip(rng.lognormal(2.12,.42,len(x))*(1+.22*zone),2.5,24),dict(ever0=.13,ever1=.15,ever2=.10,ever3=.10,ever4=.13,ever5=.12,cyp0=.06,cyp1=.07,cyp2=.04,pine0=.02,pine1=.02,euc0=.03,euc1=.02,gold0=.015,gold1=.015,rust0=.01),5,'temple',tilt=.09)
     n=26000;xs,ys=rng.uniform(-1560,-520,n),rng.uniform(800,1800,n);k=keep(xs,ys,np.ones(n))&(bil(ndv,xs,ys,10.)>.24)&CLR(xs,ys);plant(xs[k],ys[k],rng.lognormal(.75,.42,k.sum()).clip(.7,5),dict(ever2=.4,ever5=.35,ever3=.15,rust0=.10),6,'under');wheat=lambda x,y:np.random.default_rng(5).random(len(x))>E_('PT',1.)*np.clip(1.1+1.3*(np.sin(x/83+2*np.sin(y/131))+np.sin(y/71+1.7*np.sin(x/157))),.12,2.4);trees(700,600,3000) if E_('PT',1.)>=1 else trees(700,600,3000,skip=wheat,mix=dict(ever0=.24,ever1=.17,ever2=.23,ever3=.18,ever4=.06,cyp1=.012,pine0=.02,gold0=.03,rust0=.05),hm=1.62);nq=520;xq,yq=rng.uniform(-1010,-560,nq),rng.uniform(820,1130,nq);kq=np.sin(xq/23+2*np.sin(yq/37))+np.sin(yq/19)+rng.normal(0,.5,nq)>-.2;plant(xq[kq],yq[kq],rng.lognormal(1.85,.35,kq.sum()).clip(3,13),dict(ever0=.2,ever1=.2,ever4=.2,ever5=.12,cyp1=.10,rust0=.05,gold0=.06,euc0=.07),16,'village');forest((9000,-6500,15500,3500),1/900.);
     LM=Lamps((-700,0,1500,2400));apply(vis=E_('PV',6500),H=E_('PH',120.),gain=E_('PG',.85),patch=E_('PP',.42));from roof import smoke;eye=(-1262.,1285.);smoke([(a,b,float(ground(np.array([a]),np.array([b]))[0])+5.,c,eye) for a,b,c in((-905.,1040.,1.3),(-760.,1010.,1.7),(-560.,1180.,2.0),(-420.,1330.,2.4),(-330.,1050.,2.2),(-60.,1420.,3.0),(120.,1190.,3.2),(420.,1010.,3.6))],wind=(-.5,.7))
     # down the temple axis at sunrise: off the foot of the mountain, over the grove, toward the three towers and the lit mist
@@ -198,4 +205,4 @@ def leaf_shot():
     import wake;return wake.wake_shot()
 SHOTS={'mere':mere_shot,'flya':flya_shot,'fly':fly_shot,'rise':rise_shot,'gate':gate_shot,'tower':tower_shot,'reed':reed_shot,'weed':weed_shot,'feet':feet_shot,'shade':shade_shot,'coda':coda_shot,'roof':roof_shot,'crest':crest_shot,'leaf':leaf_shot,'cloth':cloth_shot,'street':street_shot,'lake':lake_shot,'town':town_shot,'pagoda':pagoda_shot}
 if __name__=='__main__':
-    n,fr,out=sys.argv[1:4];fr=[int(q) for q in fr.split(',') if q] if ',' in fr else list(range(int(fr.split('-')[0]),int(fr.split('-')[-1])+1));W,H,N=[int(q) for q in (sys.argv[4] if len(sys.argv)>4 else '960x540x32').split('x')];t=time.time();reset();S=SHOTS[n]();print('built',round(time.time()-t,1),flush=True);S.run(fr,out,W,H,N)
+    n,fr,out=sys.argv[1:4];fr=[int(q) for q in fr.split(',') if q] if ',' in fr else list(range(int(fr.split('-')[0]),int(fr.split('-')[-1])+1));W,H,N=[int(q) for q in (sys.argv[4] if len(sys.argv)>4 else '960x540x32').split('x')];t=time.time();reset();__import__('lib').CENTRE[0]=n not in('crest','feet');S=SHOTS[n]();print('built',round(time.time()-t,1),flush=True);S.run(fr,out,W,H,N)

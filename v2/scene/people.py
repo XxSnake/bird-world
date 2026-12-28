@@ -21,10 +21,11 @@ def m_person(tex,kind,hue,sat,val,seed,bai=False,grey=0.):
         c=g.mix(skin,dy,g.mix(1.,c,(.86,.80,.74),'MULTIPLY'))
     elif kind=='head': c=g.mix(skin,g.mix(grey,g('HueSaturation',Hue=.5,Saturation=.6,Value=.20,Fac=1.,Color=c).outputs[0],(.30,.30,.30)),g.mix(1.,c,(.80,.71,.62) if grey else (.88,.81,.73),'MULTIPLY'))
     else: c=g('HueSaturation',Hue=.5,Saturation=.5,Value=.16,Fac=1.,Color=c).outputs[0]
-    c=g.mix(1.,c,(.82,.82,.82),'MULTIPLY');nf=PD+f'tex/{tex}_normal.png';N=None
+    c=g.mix(1.,c,(.82,.82,.82) if kind!='body' else (.98,.98,.98),'MULTIPLY');nf=PD+f'tex/{tex}_normal.png';N=None
     if os.path.exists(nf): ni=bpy.data.images.load(nf,check_existing=True);ni.colorspace_settings.name='Non-Color';N=g('NormalMap',Strength=1.1,Color=g('TexImage',_set={'image':ni},Vector=uv).outputs[0]).outputs[0]
     b=g('BsdfPrincipled',Base_Color=c,Roughness=.78 if kind!='head' else .74);b.inputs['Specular IOR Level'].default_value=.28 if kind!='head' else .14
     if N is not None: g.put(b.inputs['Normal'],N)
+    b.inputs['Sheen Weight'].default_value=dict(body=.55,head=.25).get(kind,.5);b.inputs['Sheen Roughness'].default_value=.42;b.inputs['Sheen Tint'].default_value=(.95,.92,.88,1)      # wool, down jackets and hair catch the low sun along their edges
     if kind=='head': b.inputs['Subsurface Weight'].default_value=.12;b.inputs['Subsurface Radius'].default_value=(.012,.005,.003);b.inputs['Subsurface Scale'].default_value=1.
     if kind=='opacity': m=g('MixShader');g.put(m.inputs[0],t.outputs[1]);g.put(m.inputs[1],g('BsdfTransparent'));g.put(m.inputs[2],b);return g.done(m)
     return g.done(b)

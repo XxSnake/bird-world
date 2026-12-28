@@ -44,16 +44,20 @@ class Kit:
         """tiled plane from the eave line (nl,zl) up to (nh,zh)"""
         if s.patch: return s.slab(s0,s1,nl,zl,nh,zh,lift)
         r=s.rng;L=s1-s0;H=math.hypot(nh-nl,zh-zl);nu=max(1,int(L/.235/s.tk));nv=max(1,int(H/.165/s.tk));u,v=np.meshgrid((np.arange(nu)+.5)/nu,(np.arange(nv)+.3)/nv);u,v=u.ravel(),v.ravel();c=(2*u-1);z=zl+(zh-zl)*v+lift*np.abs(c)**5*(1-v)-.05*4*u*(1-u)*(L/12)+.03-s.sagk*4*u*(1-u)*(.25+.75*v)+s.sagk*.40*np.sin(s0*3.1+L*u*1.15+v*1.7)*v*(1-v)*4;n=nl+(nh-nl)*v;S=s0+L*u;k=r.random(len(u))>.003
-        P=np.stack([S,n,z],1)+r.normal(0,1,(len(u),3))*[.010,.012,.008];d=np.array([0,nh-nl,zh-zl])/H;X=np.tile([1.,0,0],(len(u),1))+r.normal(0,.035,(len(u),3));Y=np.tile(d,(len(u),1))+r.normal(0,.03,(len(u),3));X=X if nh>nl else -X;s.tiles.append(s.world(P,X,Y,k));s.box('dark',s0+.05,s1-.05,nl,nl+(.1 if nh>nl else -.1),zl-.14,zl-.03)
-        m_=9 if s.sagk>0 else 1;gz=lambda a,b:zl+(zh-zl)*b-.05-s.sagk*4*a*(1-a)*(.25+.75*b)-(.03 if s.sagk>0 else 0)
+        P=np.stack([S,n,z],1)+r.normal(0,1,(len(u),3))*[.010,.012,.008];d=np.array([0,nh-nl,zh-zl])/H;X=np.tile([1.,0,0],(len(u),1))+r.normal(0,.035,(len(u),3));Y=np.tile(d,(len(u),1))+r.normal(0,.03,(len(u),3));X=X if nh>nl else -X;s.tiles.append(s.world(P,X,Y,k));s.fascia(s0,s1,nl,nh,zl,lift)
+        m_=11 if s.sagk>0 or lift else 1;gz=lambda a,b:zl+(zh-zl)*b-.05-s.sagk*4*a*(1-a)*(.25+.75*b)-(.03 if s.sagk>0 else 0)+lift*abs(2*a-1)**5*(1-b)
         for i in range(m_):
             for j in range(3 if s.sagk>0 else 1):
                 J=3 if s.sagk>0 else 1;Q=np.array([[s0+L*a,nl+(nh-nl)*b,gz(a,b)] for a,b in((i/m_,j/J),((i+1)/m_,j/J),((i+1)/m_,(j+1)/J),(i/m_,(j+1)/J))]);s.tri('dark',Q if (nh>nl) else Q[::-1])
+    def fascia(s,s0,s1,nl,nh,zl,lift):
+        """the board behind the drip tiles rises with them towards the corners (it used to run on level, and the sky showed between)"""
+        e=.1 if nh>nl else -.1;g=np.array([0,1]) if not lift else np.array([0,.03,.07,.12,.2,.8,.88,.93,.97,1.]);f=lambda t:lift*abs(2*t-1)**5
+        for a,b in zip(g[:-1],g[1:]): s.box('dark',max(s0+.05,s0+(s1-s0)*a),min(s1-.05,s0+(s1-s0)*b),nl,nl+e,zl-.14+min(f(a),f(b)),zl-.03+max(f(a),f(b)))
     def slab(s,s0,s1,nl,zl,nh,zh,lift):
         r=s.rng;L=s1-s0;H=math.hypot(nh-nl,zh-zl);nu=max(1,math.ceil(L/1.175-.12));nv=max(1,math.ceil(H/.99-.12));u,v=np.meshgrid((np.arange(nu)+.5)/nu,(np.arange(nv)+.5)/nv);u,v=u.ravel(),v.ravel();mu,mv=min(.5,.5875/L),min(.5,.495/H);u=u.clip(mu,1-mu) if L>1.2 else u;v=v.clip(mv,1-mv*.8) if H>1. else v
         hz=lambda u,v:zl+(zh-zl)*v+lift*np.abs(2*u-1)**5*(1-v)-.05*4*u*(1-u)*(L/12)+.03-s.sagk*4*u*(1-u)*(.25+.75*v)+s.sagk*.40*np.sin(s0*3.1+L*u*1.15+v*1.7)*v*(1-v)*4
-        e=.02;P=np.stack([s0+L*u,nl+(nh-nl)*v,hz(u,v)+r.normal(0,.006,len(u))],1);X=np.stack([np.full(len(u),2*e*L),0*u,hz(u+e,v)-hz(u-e,v)],1)/(2*e*L)+r.normal(0,.010,(len(u),3));Y=np.stack([0*u,np.full(len(u),nh-nl)*2*e,hz(u,v+e)-hz(u,v-e)],1)/(2*e*H)+r.normal(0,.010,(len(u),3));X=X if nh>nl else -X;s.pset=getattr(s,'pset',set())|{len(s.tiles)};s.tiles.append(s.world(P,X,Y));s.box('dark',s0+.05,s1-.05,nl,nl+(.1 if nh>nl else -.1),zl-.14,zl-.03)
-        m_=9 if s.sagk>0 else 1;J=3 if s.sagk>0 else 1;gz=lambda a,b:zl+(zh-zl)*b-.06-s.sagk*4*a*(1-a)*(.25+.75*b)-(.03 if s.sagk>0 else 0)
+        e=.02;P=np.stack([s0+L*u,nl+(nh-nl)*v,hz(u,v)+r.normal(0,.006,len(u))],1);X=np.stack([np.full(len(u),2*e*L),0*u,hz(u+e,v)-hz(u-e,v)],1)/(2*e*L)+r.normal(0,.010,(len(u),3));Y=np.stack([0*u,np.full(len(u),nh-nl)*2*e,hz(u,v+e)-hz(u,v-e)],1)/(2*e*H)+r.normal(0,.010,(len(u),3));X=X if nh>nl else -X;s.pset=getattr(s,'pset',set())|{len(s.tiles)};s.tiles.append(s.world(P,X,Y));s.fascia(s0,s1,nl,nh,zl,lift)
+        m_=9 if s.sagk>0 else 1;J=3 if s.sagk>0 else 1;gz=lambda a,b:zl+(zh-zl)*b-.06-s.sagk*4*a*(1-a)*(.25+.75*b)-(.03 if s.sagk>0 else 0)+(lift*abs(2*a-1)**5*(1-b) if m_>1 else 0)
         for i in range(m_):
             for j in range(J): Q=np.array([[s0+L*a,nl+(nh-nl)*b,gz(a,b)] for a,b in((i/m_,j/J),((i+1)/m_,j/J),((i+1)/m_,(j+1)/J),(i/m_,(j+1)/J))]);s.tri('dark',Q if (nh>nl) else Q[::-1])
     def world(s,P,X,Y,k=None):

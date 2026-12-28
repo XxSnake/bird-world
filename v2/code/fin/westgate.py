@@ -105,15 +105,16 @@ def storey(K,hs,hn,z,h,bays,core,q,lower):
     return top+.14
 def tower(K,q):
     z=H+.32;K.box('kerb',C0-5.9,C0+5.9,-8.7,8.7,H,z);K.box('deck',C0-5.5,C0+5.5,-8.3,8.3,z,z+.03)
-    t=storey(K,5.0,7.75,z,3.32,(3.,3.2,4.1,3.2,3.),(3.1,5.9),q,True);roof_(K,7.0,9.75,3.45,6.25,t-.05,1.75,1.65,.85,q,.24)      # lower eave: tips 21 m apart
+    t=storey(K,5.0,7.75,z,3.32,(3.,3.2,4.1,3.2,3.),(3.1,5.9),q,True);roof_(K,7.0,9.75,3.45,6.25,t-.05,1.75,1.65,.85,q,.24);K.box('dark',C0-5.5,C0+5.5,-8.2,8.2,t+.22,t+.27)      # lower eave: tips 21 m apart; a ceiling under it
     z2=t+1.60;t2=storey(K,3.2,6.0,z2,1.52,(2.2,2.4,3.,2.4,2.2),(3.0,5.8),q,False);e2=t2-.05
     # upper roof: hipped below, gabled above
-    es,en=5.15,7.85;gs_,gn=2.55,5.25;r1=1.62;roof_(K,es,en,gs_,gn,e2,r1,1.70,.80,q,.18);zg=e2+r1;zr=zg+2.45;rn=gn-.02
+    es,en=5.15,7.85;gs_,gn=2.55,5.25;r1=1.62;roof_(K,es,en,gs_,gn,e2,r1,1.70,.80,q,.18);zg=e2+r1;zr=zg+2.45;rn=gn-.02;K.box('dark',C0-es+1.45,C0+es-1.45,-en+1.45,en-1.45,e2+.27,e2+.32)
+    for g in(-1,1): K.box('dgb',C0-gs_-.02,C0+gs_+.02,min(g*(gn-.40),g*(gn+.06)),max(g*(gn-.40),g*(gn+.06)),zg-.16,zg+.03)      # the sill of the gable
     for e in(-1,1): f,L,a,b,d,o=side(K,(C0+e*gs_,-rn,zg-.02),(C0+e*gs_,rn,zg-.02),(C0,-rn,zr),(C0,rn,zr),.0,.0,bow=.12);
     for g in(-1,1):
         n=g*(gn-.35);K.tri('redp',[(C0-gs_+.1,n,zg-.1),(C0+gs_-.1,n,zg-.1),(C0,n,zr-.1),(C0,n,zr-.1)] if g<0 else [(C0+gs_-.1,n,zg-.1),(C0-gs_+.1,n,zg-.1),(C0,n,zr-.1),(C0,n,zr-.1)])
         for e in(-1,1): v=np.linspace(0,1,12);p=np.c_[C0+e*gs_*(1-v)*1.02,np.full(12,g*(gn-.06)),zg+(zr-zg)*v-.12*4*v*(1-v)+.02];bar(K,'gband',p,.10,.30);bar(K,'dgb',p-[0,-g*.05*0,.40],.045,.34);p2=p[:1]+np.array([[e*.0,g*.0,.0]])
-    v=np.linspace(-1,1,31);p=np.c_[np.full(31,C0),v*(rn-.05),zr+.02+.30*np.abs(v)**3.2];bar(K,'gband',p,.17,.12);bar(K,'ridge',p+[0,0,.12],.12,.44);bar(K,'kerb',p+[0,0,.56],.18,.08)
+    v=np.linspace(-1,1,31);p=np.c_[np.full(31,C0),v*(rn-.05),zr+.02+.30*np.abs(v)**3.2];bar(K,'ridge',np.c_[p[:,:2],np.full(31,zr-.22)],.13,p[:,2]-zr+.26);bar(K,'gband',p,.17,.12);bar(K,'ridge',p+[0,0,.12],.12,.44);bar(K,'kerb',p+[0,0,.56],.18,.08)
     for g in(-1,1):                                                                          # the fish that swallow the ends of the ridge, tails up
         t_=np.linspace(0,1,12);y=g*(rn-.25+.35*np.sin(t_*2.6)*(1-t_*.5));zz=zr+.45+1.15*t_;bar(K,'ridge',np.c_[np.full(12,C0),y,zz],.11*(1-.65*t_)+.02,.42*(1-.7*t_)+.05);cyl(K,'dark',C0,g*(rn-.05),zr+1.5,zr+2.0,.012,.006,5)
     zc=zr+.62;[cyl(K,'ridge',C0,0.,zc+a,zc+b,r0,r1_,10) for a,b,r0,r1_ in((0,.18,.30,.30),(.18,.30,.22,.16),(.30,.52,.16,.24),(.52,.70,.24,.12),(.70,.86,.12,.18),(.86,1.02,.18,.07),(1.02,1.18,.07,.11),(1.18,1.30,.11,.04),(1.30,1.85,.018,.008))]
@@ -139,7 +140,8 @@ def m_bastion(real=False):
     mo=M('MULTIPLY',g.ramp(g.noise(P,1.1,7,.7),.54,.68),M('MAXIMUM',g.ramp(v,1.1,.1),g.ramp(v,9.2,10.6)));c=g.mix(M('MULTIPLY',mo,.7),c,(.050,.056,.026));foot=g.ramp(v,.65,.05,0,.7);c=g.mix(M('MULTIPLY',foot,g.ramp(mid,.3,.6)),c,(.105,.090,.068))
     top=g.ramp(g('SeparateXYZ',Vector=g('NewGeometry').outputs['Normal']).outputs[2],.6,.8);c=g.mix(top,c,g.mix(1.,g.mix(g.ramp(big,.3,.7),(.085,.083,.077),(.170,.163,.146)),g.mix(g.ramp(mid,.3,.65),(1.12,1.1,1.06),(.62,.64,.60)),'MULTIPLY'))
     dirt=M('MULTIPLY',low,M('MULTIPLY',g.ramp(g.noise(g.scale(uv,(1.1,.35,1)),1.,6,.7,.6),.42,.66),.72));c=g.mix(dirt,c,(.105,.098,.084));c=g.mix(M('MULTIPLY',low,M('MULTIPLY',g.ramp(g.noise(P,9.,5,.72),.55,.66),.6)),c,(.075,.072,.064))
-    h=M('ADD',M('MULTIPLY',fm,-.011),M('ADD',M('MULTIPLY',fine,.007),M('MULTIPLY',mid,.010)));b=g('BsdfPrincipled',Base_Color=c,Roughness=.93,Normal=g.bump(h,1.));b.inputs['Specular IOR Level'].default_value=.2;return g.done(b)
+    nn=g('SeparateXYZ',Vector=g('NewGeometry').outputs['Normal']).outputs;vlt=g.ramp(M('ABSOLUTE',M('ADD',M('MULTIPLY',nn[0],float(EX[0])),M('MULTIPLY',nn[1],float(EX[1])))),.25,.6,.22,1.)      # inside the vault light comes in along the wall: hands and carts have worn it smooth
+    h=M('ADD',M('MULTIPLY',fm,-.011),M('MULTIPLY',M('ADD',M('MULTIPLY',fine,.007),M('MULTIPLY',mid,.010)),vlt));b=g('BsdfPrincipled',Base_Color=c,Roughness=.93,Normal=g.bump(h,1.));b.inputs['Specular IOR Level'].default_value=.2;return g.done(b)
 def prism(name,sec,s0f,s1f,mat):
     """a block between two leaning faces: sec = list of (n,z) outlines, counter-clockwise from the east"""
     Q=[];U=[]
@@ -188,9 +190,9 @@ def courses(r):
     while z<HP-.10: h=min(.112,HP-.06-z);w=float(wid(z));course(z,h,-w,w,row,.38,.42,.050);z+=h+.0095;row+=1
     return np.array(Q,float),np.array(D),np.array(L)
 def face(mat):
-    r=np.random.default_rng(1390);gw.S1=E0;gw.AW,gw.AH,gw.H,gw.W=AW,AH,H,HW0;gw.world=world;q,d,pal=courses(r);N=len(q);d=d+r.normal(0,.0085,N)+np.where(r.random(N)<.15,-r.uniform(.012,.040,N),0)+.030*np.sin(q[:,0,0]*.31+1.)*np.sin(q[:,0,1]*.42+.6)*(d>0);c=gw.grey(N,r,.125,.215)*np.array([1.17,1.02,.80]);lm=c.sum(1,keepdims=True)/3;c=c*np.maximum(1.,.105/lm);st=(r.uniform(.255,.33,(N,1))*np.array([1.09,1.,.80]))*(1+r.normal(0,.010,(N,3)));st=np.where(r.random((N,1))<.07,st*r.uniform(.70,.88,(N,1)),st);c=np.where((pal==1)[:,None],st,c)
+    r=np.random.default_rng(1390);gw.S1=E0;gw.AW,gw.AH,gw.H,gw.W=AW,AH,H,HW0;gw.world=world;q,d,pal=courses(r);N=len(q);d=d+r.normal(0,.0085,N)+np.where(r.random(N)<.15,-r.uniform(.012,.040,N),0)+.030*np.sin(q[:,0,0]*.31+1.)*np.sin(q[:,0,1]*.42+.6)*(d>0);c=gw.grey(N,r,.140,.200)*np.array([1.17,1.02,.80]);lm=c.sum(1,keepdims=True)/3;c=c*np.maximum(1.,.105/lm);st=(r.uniform(.255,.33,(N,1))*np.array([1.09,1.,.80]))*(1+r.normal(0,.010,(N,3)));st=np.where(r.random((N,1))<.07,st*r.uniform(.70,.88,(N,1)),st);c=np.where((pal==1)[:,None],st,c)
     for _ in range(26): a,b=r.uniform(-HW0,HW0),r.uniform(3.6,9);w,h=r.uniform(.6,2.8),r.uniform(.4,1.7);x_,y_=(q[:,0,0]-a)/w,(q[:,0,1]-b)/h;m=(x_**2+y_**2+.55*np.sin(x_*3.1+a)*np.cos(y_*2.3+b)+r.normal(0,.10,N)<1)&(pal==0);c[m]*=r.choice([.80,.86,1.14,1.22])*np.array([1.,1.,r.uniform(.92,1.08)])
-    keep=r.random(N)>.0010;b_=np.minimum(d-.30,-.02);out=(q[keep],d[keep],c[keep]);Q_=q[keep]
+    keep=r.random(N)>.00015;b_=np.minimum(d-.30,-.02);out=(q[keep],d[keep],c[keep]);Q_=q[keep]
     for k in(0,1):                                                                           # wall and sunken panel have different depths
         m=(d[keep]<0) if k else (d[keep]>=0);gw.laid(Q_[m],d[keep][m],-.35 if k else -.24,c[keep][m],r,f'gw_bricks{k}',mat);V=world(np.full((m.sum(),4),E0+(-.112 if k else .048)),Q_[m][...,0]+np.array([-.007,.007,.007,-.007]),Q_[m][...,1]+np.array([-.007,-.007,.007,.007]));n=int(m.sum());cm=np.array([.215,.206,.186])*r.uniform(.6,1.1,(n,1));mesh(f'gw_mortar{k}',V.reshape(-1,3),np.arange(4*n).reshape(-1,4),mat,uv=Q_[m],col=cm)
     qa,da=gw.arch(r);qa=qa[:,::-1];gw.laid(qa,da-.15,-.40,gw.grey(len(qa),r,.085,.175),r,'gw_arch',mat)
@@ -224,7 +226,7 @@ def gate(K):
     body(mb);r=face(m_bastion(True));tablet();merlons(K,q);T0=len(K.tiles);tower(K,q);[K.age.__setitem__(k,((int(q.integers(3,9))+.94)/53.7,float(q.uniform(.25,.6)))) for k in range(T0,len(K.tiles))];K.sagk_age=True;K.gate_tiles=(T0,len(K.tiles));K.par=[]
     # lamps along the passage, floor lights at its foot
     for sd in(-1,1):
-        for s in np.arange(E1+1.6,E0-1.,2.6): K.box('black',s-.11,s+.11,sd*(AW-.16),sd*(AW-.02),3.62+.0*s,3.80);K.box('black',s-.02,s+.02,sd*(AW-.05),sd*AW,3.70,3.74)
+        pass                                                                                 # no lamps along the vault: against the low sun their boxes read as holes in the wall
     for n0,h in((-7.2,1.9),(7.4,1.9)): K.box('redp',E0+.62,E0+.70,n0-.16,n0+.16,.55,h);K.box('gilt',E0+.70,E0+.71,n0-.05,n0+.05,.75,h-.25);K.box('black',E0+.64,E0+.68,n0-.03,n0+.03,.1,.55)
     import street;V,F=[],[];D=E0+.10
     for z0,rad,seed in((9.45,.012,0),(9.38,.009,2)): n=np.arange(-HW0+.3,HW0-.2,.12);p=((n+seed*.37)%1.75)/1.75;gw.tube_(V,F,world(np.full(len(n),D+.03),n,z0-.15*(4*p*(1-p))*(.5+.2*seed)),rad)
@@ -236,13 +238,20 @@ def zone(s,n):
     """height of the paving before, in and behind the gate"""
     s,n=np.asarray(s,float),np.asarray(n,float);from basin import ground;w=np.clip((np.abs(n)-42.)/22.,0,1);w=w*w*(3-2*w);p=W2(s,n);return (gs(s)+.07)*(1-w)+(ground(p[...,0].ravel(),p[...,1].ravel()).reshape(s.shape)+.12)*w
 LOOP=dict(n=np.array([(3.2,6.),(.6,13.),(-2.4,24.),(-4.2,31.5),(-8.6,36.3),(-16,38.),(-40,36.6),(-66,34.6),(-78.,33.9)],float),s=np.array([(3.2,-6.),(.4,-14.),(-1.8,-26.),(-5.6,-33.6),(-13.,-37.6),(-24.,-38.2),(-45,-38.6),(-57.,-39.6),(-63.,-44.5),(-67.5,-52.)],float))
-def m_setts(name='setts',w=.62,h=.31,c0=(.060,.059,.056),c1=(.135,.130,.120),along=False,extra=None):
+def m_setts(name='setts',w=.62,h=.31,c0=(.080,.079,.075),c1=(.114,.110,.102),along=False,extra=None):
     """slabs of dark limestone laid across the way, polished by soles and tyres, tar and oil in the joints"""
     g=NT(name);M=g.math;P=g('NewGeometry').outputs['Position'];sz=g('SeparateXYZ',Vector=g('TexCoord').outputs['UV']);u,v=sz.outputs[0],sz.outputs[1];q=g('CombineXYZ',X=u if along else v,Y=v if along else u,Z=0.);wob=g('VectorMath',_o=0,_set={'operation':'ADD'},i0=q,i1=g('CombineXYZ',X=M('MULTIPLY',M('SUBTRACT',g.noise(P,.8,3),.5),.05),Y=M('MULTIPLY',M('SUBTRACT',g.noise(P,.6,3),.5),.05),Z=0.))
     b=g('TexBrick',Vector=wob,Color1=(*c0,1),Color2=(*c1,1),Mortar=(.030,.028,.024,1),Scale=1.);b.offset=.5;b.offset_frequency=2;b.squash=1.25;b.squash_frequency=3
     for k,x in(('Mortar Size',.007),('Mortar Smooth',.35),('Bias',0.),('Brick Width',w),('Row Height',h)): b.inputs[k].default_value=x
     c,fm=b.outputs['Color'],b.outputs['Fac'];fine=g.noise(P,26.,6,.72);mid=g.noise(P,3.3,6,.68);big=g.noise(P,.16,5,.6);c=g.mix(1.,c,g.mix(g.ramp(fine,.28,.72),(.70,.70,.70),(1.30,1.29,1.26)),'MULTIPLY');c=g.mix(1.,c,g.mix(g.ramp(big,.30,.70),(.62,.63,.65),(1.36,1.32,1.24)),'MULTIPLY');c=g.mix(M('MULTIPLY',g.ramp(mid,.54,.68),.55),c,(.030,.029,.027))
     bx=g('TexVoronoi',_set={'feature':'F1','distance':'CHEBYCHEV'},Vector=g('CombineXYZ',X=M('MULTIPLY',u,.13),Y=M('MULTIPLY',v,.10),Z=0.),Scale=1.,Randomness=.7);pr=g('SeparateColor',i0=bx.outputs[1]).outputs[0];pd=M('MULTIPLY',g.ramp(bx.outputs[0],.250,.238),M('GREATER_THAN',pr,.72));c=g.mix(M('MULTIPLY',pd,.8),c,g.mix(pr,(.034,.034,.035),(.120,.116,.108)))      # squares taken up and closed with tar
+    b2=g('TexBrick',Vector=wob,Color1=(0,0,0,1),Color2=(0,0,0,1),Mortar=(1,1,1,1),Scale=1.);b2.offset=.5;b2.offset_frequency=2;b2.squash=1.25;b2.squash_frequency=3
+    for k,x in(('Mortar Size',.045),('Mortar Smooth',1.),('Bias',0.),('Brick Width',w),('Row Height',h)): b2.inputs[k].default_value=x
+    lane=M('SUBTRACT',v,M('MULTIPLY',M('SUBTRACT',g.noise(P,.11,2),.5),3.4));tr=M('EXPONENT',M('MULTIPLY',M('POWER',M('DIVIDE',lane,2.1),2.),-1.));grit=g.noise(P,5.5,5,.7)
+    c=g.mix(M('MULTIPLY',M('MULTIPLY',b2.outputs['Fac'],g.ramp(grit,.36,.62)),M('SUBTRACT',.85,M('MULTIPLY',tr,.45))),c,(.036,.033,.027))                    # what the broom leaves: dirt from the joints creeps over the edges of the slabs, less where everybody walks
+    c=g.mix(1.,c,g.mix(M('MULTIPLY',tr,g.ramp(mid,.25,.6,.55,1.)),(.90,.90,.90),(1.42,1.40,1.35)),'MULTIPLY')      # soles have polished a way to the arch
+    gum=g('TexVoronoi',_set={'feature':'F1'},Vector=P,Scale=1.7,Randomness=1.);gp=g('SeparateColor',i0=gum.outputs[1]);c=g.mix(M('MULTIPLY',g.ramp(M('SUBTRACT',gum.outputs[0],M('MULTIPLY',gp.outputs[1],.030)),.020,.012),M('GREATER_THAN',gp.outputs[0],.35)),c,(.028,.027,.026))      # chewing gum
+    sp=g.noise(P,.85,6,.72);c=g.mix(M('MULTIPLY',g.ramp(sp,.60,.66),.42),c,(.040,.037,.032))                    # spilt water, tea, oil
     if extra: c=extra(g,c,sz,P)
     h_=M('ADD',M('MULTIPLY',fm,-.010),M('ADD',M('MULTIPLY',fine,.0022),M('MULTIPLY',mid,.004)));r=g.mix(g.ramp(g.noise(P,.9,5,.6),.35,.65),(.50,.50,.50),(.86,.86,.86));bs=g('BsdfPrincipled',Base_Color=c,Roughness=M('ADD',M('MULTIPLY',g.ramp(g.noise(P,.9,5,.6),.35,.65),.30),.55),Normal=g.bump(h_,1.));bs.inputs['Specular IOR Level'].default_value=.22;return g.done(bs)
 def ribbon(P,w,name,mat,dz,step=1.4,uvw=1.):
@@ -255,7 +264,7 @@ def ground_real(K,grime=None):
     """one sheet of paving from the end of the street to the trunk road, cut round the bastion; over it the two lanes, kerbs, beds"""
     a=np.r_[np.arange(-76.8,-34.,1.6),np.arange(-34.,-11.9,2.),np.arange(-10.,14.05,1.5),14.05];b=np.r_[np.arange(-64,-20,2.),np.arange(-20,20.1,1.),np.arange(22,64.1,2.)];S,N=np.meshgrid(a,b);z=zone(S,N);V=np.concatenate([W2(S,N),z[...,None]],-1).reshape(-1,3);V[__import__('ascent').HW(V[:,0],V[:,1],-1.),2]-=.55;i=np.arange(S.size).reshape(S.shape);F=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4);uv=np.stack([S.ravel(),N.ravel()],1);sc=S.ravel()[F].mean(1);nc=N.ravel()[F].mean(1)
     ext=lambda g,c,sz,P:c
-    m1=m_setts();m2=m_setts('setts_w',.72,.36,(.070,.067,.060),(.155,.146,.128));soil=scan('gsoil','rocky_terrain_02',2.6,sat=.7,val=.50,tint=(1.,.92,.76),notile=True)
+    m1=m_setts();m2=m_setts('setts_w',.72,.36,(.092,.088,.079),(.130,.123,.109));soil=scan('gsoil','rocky_terrain_02',2.6,sat=.7,val=.50,tint=(1.,.92,.76),notile=True)
     east=(sc>-13);path=(sc<=-13)&(np.abs(nc)<14.5);lot=(sc<=-34)&(np.abs(nc)>=14.5)&(np.abs(nc)<34);rest=~(east&(np.abs(nc)<44))&~path&~lot
     asph=scan('lot','asphalt_02c',3.3,sat=.35,val=.62,notile=True,extra=grime)
     for nm,k,m in(('fore',east&(np.abs(nc)<44),m1),('path',path,m2),('lot',lot,asph),('gsoil',rest,soil)):
@@ -269,9 +278,8 @@ def ground_real(K,grime=None):
         for q in np.arange(n0,n1-.1,1.8): at(E0+1.6,q);e=min(q+1.8,n1);B('kerb',E0+2.15,E0+2.30,q,e-.01,-.1,.15);B('pave',E0-.2,E0+2.15,q,e,-.1,.145)
     # raised beds under the trees outside, edged with pale stone
     for sd in(-1,1):
-        for s in np.arange(-66.,-38.1,2.):
-            at(s+1.,sd*4.8);B('kerb',s,s+1.985,sd*4.45,sd*4.75,-.2,.42);at(s+1.,sd*13.6);B('kerb',s,s+1.985,sd*13.45,sd*13.75,-.2,.42)
-            at(s+1.,sd*9.);B('bed',s,s+2.0,sd*4.75,sd*13.45,-.2,.36)
+        for ref,a_,b_ in((4.8,4.45,4.75),(13.6,13.75,13.45)): slope('bedkerb',-66.,-38.,sd*ref,[(sd*q_,h_) for q_,h_ in((a_,-.2),(a_,.40),(a_+(b_-a_)*.07,.42),(b_,.42),(b_,.30))],K.M['kerb'],1.)
+        slope('bedtop',-66.,-38.,sd*9.,[(sd*q_,.36) for q_ in np.linspace(4.74,13.46,8)],K.M['bed'])
         for e in(-66.3,-38.0):
             for q in np.arange(4.45,13.7,1.55): at(e,sd*q);B('kerb',e,e+.3,sd*q,sd*(q+1.53),-.2,.42)
     from basin import ground                                                                 # the paved mouth of the Third Month Street round the archway
@@ -335,7 +343,7 @@ MORE=dict(alu=lambda:bai_p('k_alu',(.27,.275,.28),.5),banner=lambda:bai_p('k_ban
 # ------------------------------------------------------------------ outside
 def paifang(K):
     """the stone and timber archway of the Third Month Street, straight across the trunk road"""
-    q=np.random.default_rng(31);s0=-137.;c=-1.8;hz=float(gs(s0))+.1;K.sg=1;K.org=hz;B=lambda m,a,b,n0,n1,z0,z1:K.box(m,s0+a,s0+b,c+n0,c+n1,z0,z1);N=(-9.6,-3.9,3.9,9.6)
+    q=np.random.default_rng(31);s0=-137.;c=-1.8;from basin import ground;hz=float(ground(*W2(np.array([s0]*3),np.array([c-5.,c,c+5.])).T).min())+.11;K.sg=1;K.org=hz;B=lambda m,a,b,n0,n1,z0,z1:K.box(m,s0+a,s0+b,c+n0,c+n1,z0,z1);N=(-9.6,-3.9,3.9,9.6)
     for i,n in enumerate(N): h=8.6 if i in(1,2) else 5.7;B('lime',-.36,.36,n-.36,n+.36,0,h);B('kerb',-.95,.95,n-.5,n+.5,0,1.15);B('kerb',-.75,.75,n-.42,n+.42,1.15,1.7);LANT.append((s0+.75,c+n,h*.62+hz-Z0()))
     for a,b,z in((-3.9,3.9,6.1),(-9.6,-3.9,4.2),(3.9,9.6,4.2)):
         B('caihua',-.18,.18,a,b,z,z+.55);B('lime',-.13,.13,a,b,z+.55,z+1.45);B('caihua',-.18,.18,a,b,z+1.45,z+1.85);B('redp',.19,.22,a+.4,b-.4,z-.72,z-.08)
@@ -357,12 +365,24 @@ def kiosk(K,s,n,ls,ln,q):
     B('brown',s-ls+.03,s+ls-.03,n-ln+.03,n+ln-.03,.95,2.2) if q.random()<.6 else B('black',s-ls+.25,s+ls-.25,n-ln+.25,n+ln-.25,.95,2.3);B('dark',s-ls-.05,s+ls+.05,n-ln-.05,n+ln+.05,2.35,2.5)
     for e in(-1,1): side(K,(s-ls-.6,n+e*(ln+.6),2.45),(s+ls+.6,n+e*(ln+.6),2.45),(s-ls-.6,n,3.45),(s+ls+.6,n,3.45),.12,.0,bow=.05)
     bar(K,'gband',np.array([(s-ls-.6,n,3.5),(s,n,3.44),(s+ls+.6,n,3.5)]),.10,.20);K.org=0.
+def pits(K,T,q):
+    """an old tree in a paved bed stands in a square of its own earth, edged with stone, swept into it what fell"""
+    V,F,U=[],[],[];k=0
+    for s,n,h in T:
+        w=q.uniform(.80,1.05);g=np.linspace(-1,1,13);X,Y=np.meshgrid(g,g);r_=np.hypot(X,Y);x,y=s+X*w,n+Y*w;z=zone(x,y)+.372+.11*np.exp(-(r_/.42)**2)+.012*np.sin(9*X+s)*np.sin(8*Y+n);V.append(np.c_[W2(x.ravel(),y.ravel()),z.ravel()]);i=np.arange(169).reshape(13,13);F.append(np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4)+k);U.append(np.c_[x.ravel(),y.ravel()]);k+=169;K.org=float(zone(np.array([s]),np.array([n]))[0])
+        for e in(-1,1): K.box('kerb',s-w-.12,s+w+.12,n+e*(w+.06)-.06,n+e*(w+.06)+.06,.2,.405);K.box('kerb',s+e*(w+.06)-.06,s+e*(w+.06)+.06,n-w,n+w,.2,.405)
+    F=np.concatenate(F);V=np.concatenate(V);F=F if np.cross(V[F[0,1]]-V[F[0,0]],V[F[0,2]]-V[F[0,0]])[2]>0 else F[:,::-1];mesh('pits',V,F,scan('pitsoil','rocky_terrain_02',1.7,sat=.75,val=.42,tint=(1.,.90,.76),notile=True),uv=np.concatenate(U)[F],smooth=True);K.org=0.
+def slope(name,s0,s1,ref,prof,mat,joint=0.):
+    """a long stone or slab that follows the fall of the ground instead of going down in steps: prof = (n, height) across, ref = where the ground is read"""
+    s=np.arange(s0,s1+.01,.5);d=np.zeros(len(s))
+    if joint: j=np.arange(s0+joint,s1-.1,joint);s=np.r_[s,j-.009,j,j+.009];d=np.r_[d,0*j,0*j+.016,0*j];o=np.argsort(s,kind='stable');s,d=s[o],d[o]
+    z=zone(s,0*s+ref);P=np.array(prof,float);S,N=np.meshgrid(s,P[:,0],indexing='ij');H=z[:,None]+P[None,:,1]-d[:,None];V=np.c_[W2(S.ravel(),N.ravel()),H.ravel()];i=np.arange(S.size).reshape(S.shape);F=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4);k=np.argmin(np.ptp(V[F][...,2],axis=1));F=F if np.cross(V[F[k,1]]-V[F[k,0]],V[F[k,2]]-V[F[k,0]])[2]>0 else F[:,::-1];a=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))];A=np.repeat(a[None],len(s),0);mesh(name,V,F,mat,uv=np.stack([S.ravel(),A.ravel()],1)[F])
 def square(K):
     """the paved square outside: old elms and evergreens with limed trunks, booths, parked cars, lamps"""
     from basin import plant;import fleet;q=np.random.default_rng(63)
     for s,n,a,b in((-63.,8.2,1.9,1.3),(-62.5,-8.6,2.4,1.4),(-46.5,11.2,1.5,1.1),(-44.,-11.4,1.7,1.2)): kiosk(K,s,n,a,b,q)
     T=[(-41.,6.4,11.5),(-49.5,7.0,12.6),(-57.,6.6,10.8),(-42.5,-6.7,12.2),(-51.,-7.2,13.5),(-59.5,-6.4,11.),(-45.,12.4,9.5),(-54.,12.,10.5),(-47.,-12.2,10.),(-56.,-12.3,11.6)];T=np.array(T);p=W2(T[:,0],T[:,1]);z=zone(T[:,0],T[:,1])+.36
-    plant(p[:,0],p[:,1],T[:,2],dict(euc0=.35,ever1=.30,ever3=.20,ever0=.15),5,'sq',z=z,tilt=.03)
+    plant(p[:,0],p[:,1],T[:,2],dict(near0=.5,near1=.5),5,'sq',z=z,tilt=.03);pits(K,T,q)
     m=[];
     for sd in(-1,1):
         for s in np.arange(-70.,-36.,7.4): m.append((s+q.normal(0,.6),sd*(23.8+q.normal(0,.3)),q.uniform(5.5,9.5)))
@@ -407,14 +427,20 @@ def banners():
     for k,(s0,n0,n1,z0,z1,o) in enumerate(BANN):
         i=k//2%4;u,v=np.meshgrid(np.linspace(0,1,nu),np.linspace(0,1,nz));ph=r.uniform(0,6.28,3);w=(1-v)*(.035*np.sin(u*5+ph[0]+v*2)+.05*np.sin(v*3.4+ph[1])+.02*np.sin(u*11+v*7+ph[2]));sw=(1-v)*r.normal(0,.05);n=n0+(n1-n0)*u+sw*.3;V.append(np.stack([*np.moveaxis(W2(s0+w,n),-1,0),o+z0+(z1-z0)*v+.01*np.sin(u*6+ph[0])*(1-v)],-1).reshape(-1,3));q=np.arange(nu*nz).reshape(nz,nu);f=np.stack([q[:-1,:-1],q[:-1,1:],q[1:,1:],q[1:,:-1]],-1).reshape(-1,4);u_=(u if (n1-n0)>0 else 1-u);uv=np.stack([(i+u_)/4,v],-1).reshape(-1,2);F.append(f+nv);U.append(uv[f]);nv+=nu*nz
     mesh('banners',np.concatenate(V),np.concatenate(F),m,uv=np.concatenate(U),smooth=True);BANN.clear()
+def lathe(K,m,s,n,prof,k=28):
+    """a turned piece: prof = (height, radius) from the bottom up"""
+    for (z0,r0),(z1,r1) in zip(prof[:-1],prof[1:]): cyl(K,m,s,n,z0,z1,r0,r1,k)
 def street_lamps(K,S):
     """the lamps of Yu'er Road: a carved stone-grey post with a globe on top, two scrolled arms with silk-white lanterns, two maroon banners"""
+    globe=[(4.80+.21*(1-math.cos(t)),max(.205*math.sin(t),.004)) for t in np.linspace(.42,math.pi,12)];silk=[(0,.055),(.012,.088),(.05,.112),(.11,.128),(.18,.134),(.25,.128),(.31,.112),(.35,.088),(.362,.05)]
     for s,n in S:
-        K.org=float(gs(s))+.155;K.sg=1;d=-np.sign(n);C=lambda m,z0,z1,r0,r1=None:cyl(K,m,s,n,z0,z1,r0,r1,10);C('lampst',0,.5,.17,.15);C('lampst',.5,.62,.19,.13);C('lampst',.62,4.75,.085,.075);[C('lampst',z,z+.09,.12,.12) for z in(1.6,2.6,3.6,4.5)];C('globe',4.75,4.95,.09,.17);C('globe',4.95,5.10,.17,.10);C('globe',5.10,5.15,.10,.01)
+        K.org=float(gs(s))+.155;K.sg=1;d=-np.sign(n);L=lambda m,P,k=28:lathe(K,m,s,n,P,k)
+        L('lampst',[(0,.17),(.10,.17),(.13,.155),(.50,.145),(.53,.175),(.57,.185),(.61,.170),(.64,.12),(.72,.092),(4.60,.072),(4.66,.095),(4.72,.105),(4.80,.10),(4.83,.07)]);[L('lampst',[(z-.02,.076),(z,.10),(z+.04,.112),(z+.08,.10),(z+.10,.076)]) for z in(1.6,2.6,3.6,4.35)];L('globe',globe)
         for e,l in((d,1.55),(-d,.85)):
-            t=np.linspace(0,1,9);bar(K,'lampst',np.c_[np.full(9,s),n+e*l*t,4.15+.10*np.sin(t*7.)],.035,.09);bar(K,'lampst',np.c_[np.full(9,s),n+e*l*t*.8,3.9+.28*t+.06*np.sin(t*9.)],.022,.05)
-            y=n+e*l;[cyl(K,m,s,y,z0,z1,r0,r1,10) for m,z0,z1,r0,r1 in(('lampst',4.0,4.16,.012,.012),('lampst',3.95,4.0,.09,.03),('globe',3.78,3.95,.12,.10),('globe',3.60,3.78,.105,.12),('lampst',3.55,3.60,.05,.10))]
-        for e in(1,-1): K.box('lampst',s+.02,s+.05,n+e*.08,n+e*.62,3.42,3.45);BANN.append((s+.035,n+e*.11,n+e*.60,2.12,3.42,K.org))
+            t=np.linspace(0,1,25);bar(K,'lampst',np.c_[np.full(25,s),n+e*l*t,4.15+.10*np.sin(t*7.)],.026,.060);bar(K,'lampst',np.c_[np.full(25,s),n+e*l*t*.8,3.9+.28*t+.06*np.sin(t*9.)],.016,.036)
+            y=n+e*l;cyl(K,'lampst',s,y,3.97,4.16,.008,.008,6);lathe(K,'lampst',s,y,[(3.925,.105),(3.94,.095),(3.965,.045),(3.985,.012)],24);lathe(K,'globe',s,y,[(3.565+a,b) for a,b in silk],24);lathe(K,'lampst',s,y,[(3.52,.03),(3.535,.055),(3.565,.060)],24)
+        k_=int(abs(s)*7)%5
+        for e in(() if k_==3 else (1,) if k_==1 else (1,-1)): K.box('lampst',s+.02,s+.05,n+e*.08,n+e*.62,3.42,3.45);BANN.append((s+.035,n+e*.11,n+e*.60,2.12,3.42,K.org))                  # the wind has taken some of them
     K.org=0.;banners()
 def forecourt():
     """what is left standing about in front of the gate on a winter morning: rows of electric scooters, a few cars half on the paving, one car coming round the bastion"""
