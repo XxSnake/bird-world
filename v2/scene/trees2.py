@@ -48,7 +48,18 @@ def build():
     bpy.data.libraries.write(R+'lib/trees2.blend',set(K),compress=False)
 _L={}
 GLOW=[0.]
+def vary(m):
+    """no crown is of one colour: sunny sides yellow a little, some boughs are older, some thin"""
+    if m.get('vary') or not m.node_tree: return
+    m['vary']=1;t=m.node_tree;g=NT.__new__(NT);g.t=t;leaf=any(n.type=='BSDF_TRANSLUCENT' for n in t.nodes)
+    if not leaf: return
+    P=g('NewGeometry').outputs['Position'];M=g.math;a=g.noise(P,.55,4,.62);b=g.noise(P,.19,3,.6);f=g.mix(g.ramp(a,.33,.67),(.74,.84,.80),(1.30,1.17,.98));f=g.mix(M('MULTIPLY',g.ramp(b,.55,.68),.55),f,(1.75,1.32,.62))
+    for n in list(t.nodes):
+        k={'BSDF_PRINCIPLED':'Base Color','BSDF_TRANSLUCENT':'Color'}.get(n.type)
+        if k and n.inputs[k].is_linked: s=n.inputs[k].links[0].from_socket;g.put(n.inputs[k],g.mix(1.,s,f,'MULTIPLY'))
+VARY=[False]
 def matte(m):
+    if VARY[0]: vary(m)
     if GLOW[0] and not m.get('glow'):
         m['glow']=1
         for n in m.node_tree.nodes:

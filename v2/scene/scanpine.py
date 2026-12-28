@@ -15,9 +15,9 @@ def build(m='pine_tree_01',k=1,most=24):
         a=far(c);b=far(a);print(p['material'],'needles',n,'length',np.percentile(np.linalg.norm(a-b,axis=1),[5,50,95]).round(3),'twigs',int(big.sum()))
     W=np.concatenate(W);FW=np.concatenate(FW);z0=W[:,2].min();b0=W[W[:,2]<z0+.3][:,:2].mean(0);o=np.r_[b0,z0+.08]
     np.savez_compressed(R+'lib/scanpine.npz',W=(W-o).astype('f4'),F=FW.astype('i4'),a=(a-o).astype('f4'),b=(b-o).astype('f4'));print('wood',len(FW))
-def get(mats,H=None,width=.0030,seed=2,base=(.036,.056,.024),name='spine'):
+def get(mats,H=None,width=.0030,seed=2,base=(.036,.056,.024),name='spine',other=False):
     from lib import mesh
-    q=np.load(R+'lib/scanpine.npz');r=np.random.default_rng(seed);W,F,a,b=q['W'],q['F'],q['a'],q['b'];k=(H or W[:,2].max())/W[:,2].max();n=len(a);d=b-a;l=np.linalg.norm(d,axis=1,keepdims=True)+1e-9;w=np.cross(d/l,r.normal(size=(n,3)));w/=np.linalg.norm(w,axis=1,keepdims=True)+1e-9;w*=width*.5*r.uniform(.7,1.3,(n,1))
+    q=np.load(R+'lib/scanpine.npz');r=np.random.default_rng(seed);W,F,a,b=q['W'],q['F'],q['a'],q['b'];T_=(lambda p:p) if not other else (lambda p:np.stack([-p[:,0]*1.22+.07*p[:,2]**1.35+.35*np.sin(p[:,2]*.55),p[:,1]*.92-.25*np.sin(p[:,2]*.4+1.),p[:,2]*(1+.05*np.sin(p[:,0]*.9))],1).astype('f4'));W,a,b=T_(W),T_(a),T_(b);F=F[:,::-1] if other else F;k=(H or W[:,2].max())/W[:,2].max();n=len(a);d=b-a;l=np.linalg.norm(d,axis=1,keepdims=True)+1e-9;w=np.cross(d/l,r.normal(size=(n,3)));w/=np.linalg.norm(w,axis=1,keepdims=True)+1e-9;w*=width*.5*r.uniform(.7,1.3,(n,1))
     V=np.stack([a-w*.5,a+w*.5,b+w,b-w],1).reshape(-1,3);i=np.arange(n)[:,None]*4;Fn=np.concatenate([i+[0,1,2],i+[0,2,3]],1).reshape(-1,3);C=np.array(base)*r.uniform(.6,1.45,(n,1))*r.normal(1,.08,(n,3)).clip(.8,1.2);C[r.random(n)<.05]=(.115,.075,.032)
     o=mesh(name,np.concatenate([V,W])*k,np.concatenate([Fn,F+len(V)]),mats,col=np.concatenate([np.repeat(C,2,0),np.full((len(F),3),.1)]),fmat=np.r_[np.zeros(len(Fn)),np.ones(len(F))]);print(name,'needles',n,'tris',len(Fn)+len(F));return o
 if __name__=='__main__': build()

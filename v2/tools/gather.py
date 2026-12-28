@@ -5,7 +5,7 @@ import sys,os,json,math,numpy as np,cv2;sys.path.insert(0,os.path.dirname(os.pat
 from numba import njit,prange
 from devel import load,pick
 @njit(parallel=True,fastmath=True,cache=True)
-def add(X,Dt,Nk,Dk,Pk,Ak,Rt,Rk,ck,f,S,SA,W,W2,wt,sharp,ctol):
+def add(X,Dt,Nk,Dk,Pk,Ak,Rt,Rk,ck,f,S,SA,W,W2,wt,sharp,ctol,tk):
     H,L=Dt.shape[:2];na=Ak.shape[2]
     for y in prange(H):
         for x in range(L):
@@ -19,7 +19,7 @@ def add(X,Dt,Nk,Dk,Pk,Ak,Rt,Rk,ck,f,S,SA,W,W2,wt,sharp,ctol):
             if ix<1 or iy<1 or ix>=L-1 or iy>=H-1: continue
             dx=fx-ix-.5;dy=fy-iy-.5;w=wt*math.exp(-(dx*dx+dy*dy)*sharp)
             if not sky:                                                                       # does anything in the 3 x 3 pixels there lie where this pixel lies?
-                d=math.sqrt(q0*q0+q1*q1+q2*q2);tol=.10+.025*d;ok=False
+                d=math.sqrt(q0*q0+q1*q1+q2*q2);tol=(.10+.025*d)*tk+.0015*d;ok=False
                 for j in range(-1,2):
                     for i in range(-1,2):
                         e0=Pk[iy+j,ix+i,0]-a;e1=Pk[iy+j,ix+i,1]-b;e2=Pk[iy+j,ix+i,2]-c
@@ -42,13 +42,25 @@ def gather(t,F,J,r=4,sharp=1.6,ctol=.30):
     D,N,X,A=F[t];H,L=D.shape[:2];f=L*J['lens']/36.;S=np.zeros_like(D);SA=np.zeros_like(A);W=np.zeros((H,L),'f4');W2=np.zeros((H,L),'f4');Rt=np.array(J[str(t)]['rot'],'f4')
     for k in range(t-r,t+r+1):
         if k not in F: continue
-        Dk,Nk,Pk,Ak=F[k];Rk,ck=(np.array(J[str(k)][q],'f4') for q in('rot','loc'));add(X,D,Nk,Dk,Pk,Ak,Rt,Rk,ck,f,S,SA,W,W2,math.exp(-.5*((k-t)/(max(r,1)*.8))**2),sharp,ctol)
+        Dk,Nk,Pk,Ak=F[k];Rk,ck=(np.array(J[str(k)][q],'f4') for q in('rot','loc'));add(X,D,Nk,Dk,Pk,Ak,Rt,Rk,ck,f,S,SA,W,W2,math.exp(-.5*((k-t)/(max(r,1)*.8))**2),sharp,ctol,float(J.get('tolk',1.)))
     w=np.maximum(W,1e-9)[...,None];return S/w,SA/w,W*W/np.maximum(W2,1e-9)
+def stray(x,A=None,D=None,k=2.2,e=.006):
+    """a glint one pixel wide that none of its neighbours share, on a surface no lighter than theirs, is a stray sample, not a leaf. Bare samples are measured
+    against the denoised picture D (against each other they would leave a crawling pattern on sunlit ground)"""
+    l=x.mean(2);m=cv2.medianBlur((l if D is None else D.mean(2)).astype('f4'),5);bad=l>m*k+e
+    if A is not None and A.shape[2]: q=A[...,:3].mean(2);bad&=q<cv2.medianBlur(q.astype('f4'),5)*1.35+.02
+    return np.where(bad[...,None],x*(m*(1.15 if D is None else k*.8)/np.maximum(l,1e-6))[...,None],x)
+def air(y,X,c):
+    """kilometres of moving air stand between the lens and a far slope: single sunlit crowns melt into the tone of the wood around them, the outline of the ridge stays"""
+    H,L=y.shape[:2];d=np.linalg.norm(X-np.array(c,'f4'),axis=2);sky=(X==0).all(2);d[sky]=0;w=np.clip((d-900.)/2600.,0,1);w=(w*w*(3-2*w))[...,None].astype('f4');m=(d>900.).astype('f4')
+    if not m.any(): return y
+    med=np.stack([cv2.medianBlur(np.where(m>0,y[...,i],y[...,i]).astype('f4'),5) for i in range(3)],-1);z=np.where(sky[...,None],y,np.minimum(y,med*1.14+.004)*w+y*(1-w));s=.95*L/1600;n=cv2.GaussianBlur(z*m[...,None],(0,0),s);q=cv2.GaussianBlur(m,(0,0),s)[...,None];b=n/np.maximum(q,1e-4)
+    return np.where(m[...,None]>0,z*(1-.85*w)+b*.85*w,y)
 def final(t,F,J,r=4,grain=.12,**k):
     """the samples of nine frames laid together, a light hand of the denoiser over that, and a little of the bare samples back for grain"""
     from oidn import den
-    D,N,_,A=F[t];M,Q,n=gather(t,F,J,r,**k);w=np.clip((n-1.)/2.,0,1)[...,None];x=N*(1-w)+M*w;aux=A*(1-w)+Q*w if A.shape[2] else None
-    y=den(x,aux[...,:3],aux[...,3:]) if aux is not None else den(x);b=np.clip((n-1.2)/2.,0,1)[...,None];z=np.minimum(x,cv2.dilate(y,np.ones((3,3)))*3+.03);return y*(1-grain*(.4+.6*b))+z*grain*(.4+.6*b),n
+    D,N,_,A=F[t];M,Q,n=gather(t,F,J,r,**k);w=np.clip((n-1.)/2.,0,1)[...,None];x=stray(N*(1-w)+M*w,A,D,4.,.012);aux=A*(1-w)+Q*w if A.shape[2] else None
+    y=den(x,aux[...,:3],aux[...,3:]) if aux is not None else den(x);y=stray(y,A,None,1.7,.003);y=air(y,F[t][2],J[str(t)]['loc']);x=np.where((F[t][2]==0).all(2)[...,None],x,np.minimum(x,y*1.6+.02));b=np.clip((n-1.2)/2.,0,1)[...,None];z=np.minimum(x,cv2.dilate(y,np.ones((3,3)))*2+.006);return y*(1-grain*(.4+.6*b))+z*grain*(.4+.6*b),n
 if __name__=='__main__':
     import time;d,a,b=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);r=int(sys.argv[4]) if len(sys.argv)>4 else 4;J=json.load(open(d+'/space.json'));os.makedirs(d+'/gathered',exist_ok=True);F={}
     for t in range(a,b+1):

@@ -139,7 +139,8 @@ def m_bastion(real=False):
     mo=M('MULTIPLY',g.ramp(g.noise(P,1.1,7,.7),.54,.68),M('MAXIMUM',g.ramp(v,1.1,.1),g.ramp(v,9.2,10.6)));c=g.mix(M('MULTIPLY',mo,.7),c,(.050,.056,.026));foot=g.ramp(v,.65,.05,0,.7);c=g.mix(M('MULTIPLY',foot,g.ramp(mid,.3,.6)),c,(.105,.090,.068))
     top=g.ramp(g('SeparateXYZ',Vector=g('NewGeometry').outputs['Normal']).outputs[2],.6,.8);c=g.mix(top,c,g.mix(1.,g.mix(g.ramp(big,.3,.7),(.085,.083,.077),(.170,.163,.146)),g.mix(g.ramp(mid,.3,.65),(1.12,1.1,1.06),(.62,.64,.60)),'MULTIPLY'))
     dirt=M('MULTIPLY',low,M('MULTIPLY',g.ramp(g.noise(g.scale(uv,(1.1,.35,1)),1.,6,.7,.6),.42,.66),.72));c=g.mix(dirt,c,(.105,.098,.084));c=g.mix(M('MULTIPLY',low,M('MULTIPLY',g.ramp(g.noise(P,9.,5,.72),.55,.66),.6)),c,(.075,.072,.064))
-    h=M('ADD',M('MULTIPLY',fm,-.011),M('ADD',M('MULTIPLY',fine,.007),M('MULTIPLY',mid,.010)));b=g('BsdfPrincipled',Base_Color=c,Roughness=.93,Normal=g.bump(h,1.));b.inputs['Specular IOR Level'].default_value=.2;return g.done(b)
+    nn=g('SeparateXYZ',Vector=g('NewGeometry').outputs['Normal']).outputs;vlt=g.ramp(M('ABSOLUTE',M('ADD',M('MULTIPLY',nn[0],float(EX[0])),M('MULTIPLY',nn[1],float(EX[1])))),.25,.6,.22,1.)      # inside the vault light comes in along the wall: hands and carts have worn it smooth
+    h=M('ADD',M('MULTIPLY',fm,-.011),M('MULTIPLY',M('ADD',M('MULTIPLY',fine,.007),M('MULTIPLY',mid,.010)),vlt));b=g('BsdfPrincipled',Base_Color=c,Roughness=.93,Normal=g.bump(h,1.));b.inputs['Specular IOR Level'].default_value=.2;return g.done(b)
 def prism(name,sec,s0f,s1f,mat):
     """a block between two leaning faces: sec = list of (n,z) outlines, counter-clockwise from the east"""
     Q=[];U=[]
@@ -224,7 +225,7 @@ def gate(K):
     body(mb);r=face(m_bastion(True));tablet();merlons(K,q);T0=len(K.tiles);tower(K,q);[K.age.__setitem__(k,((int(q.integers(3,9))+.94)/53.7,float(q.uniform(.25,.6)))) for k in range(T0,len(K.tiles))];K.sagk_age=True;K.gate_tiles=(T0,len(K.tiles));K.par=[]
     # lamps along the passage, floor lights at its foot
     for sd in(-1,1):
-        for s in np.arange(E1+1.6,E0-1.,2.6): K.box('black',s-.11,s+.11,sd*(AW-.16),sd*(AW-.02),3.62+.0*s,3.80);K.box('black',s-.02,s+.02,sd*(AW-.05),sd*AW,3.70,3.74)
+        pass                                                                                 # no lamps along the vault: against the low sun their boxes read as holes in the wall
     for n0,h in((-7.2,1.9),(7.4,1.9)): K.box('redp',E0+.62,E0+.70,n0-.16,n0+.16,.55,h);K.box('gilt',E0+.70,E0+.71,n0-.05,n0+.05,.75,h-.25);K.box('black',E0+.64,E0+.68,n0-.03,n0+.03,.1,.55)
     import street;V,F=[],[];D=E0+.10
     for z0,rad,seed in((9.45,.012,0),(9.38,.009,2)): n=np.arange(-HW0+.3,HW0-.2,.12);p=((n+seed*.37)%1.75)/1.75;gw.tube_(V,F,world(np.full(len(n),D+.03),n,z0-.15*(4*p*(1-p))*(.5+.2*seed)),rad)
@@ -334,7 +335,7 @@ MORE=dict(alu=lambda:bai_p('k_alu',(.27,.275,.28),.5),banner=lambda:bai_p('k_ban
 # ------------------------------------------------------------------ outside
 def paifang(K):
     """the stone and timber archway of the Third Month Street, straight across the trunk road"""
-    q=np.random.default_rng(31);s0=-137.;c=-1.8;hz=float(gs(s0))+.1;K.sg=1;K.org=hz;B=lambda m,a,b,n0,n1,z0,z1:K.box(m,s0+a,s0+b,c+n0,c+n1,z0,z1);N=(-9.6,-3.9,3.9,9.6)
+    q=np.random.default_rng(31);s0=-137.;c=-1.8;from basin import ground;hz=float(ground(*W2(np.array([s0]*3),np.array([c-5.,c,c+5.])).T).min())+.11;K.sg=1;K.org=hz;B=lambda m,a,b,n0,n1,z0,z1:K.box(m,s0+a,s0+b,c+n0,c+n1,z0,z1);N=(-9.6,-3.9,3.9,9.6)
     for i,n in enumerate(N): h=8.6 if i in(1,2) else 5.7;B('lime',-.36,.36,n-.36,n+.36,0,h);B('kerb',-.95,.95,n-.5,n+.5,0,1.15);B('kerb',-.75,.75,n-.42,n+.42,1.15,1.7);LANT.append((s0+.75,c+n,h*.62+hz-Z0()))
     for a,b,z in((-3.9,3.9,6.1),(-9.6,-3.9,4.2),(3.9,9.6,4.2)):
         B('caihua',-.18,.18,a,b,z,z+.55);B('lime',-.13,.13,a,b,z+.55,z+1.45);B('caihua',-.18,.18,a,b,z+1.45,z+1.85);B('redp',.19,.22,a+.4,b-.4,z-.72,z-.08)

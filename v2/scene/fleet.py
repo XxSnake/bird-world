@@ -4,14 +4,14 @@ from basin import oglb
 import zlib
 # key: uid, length (m), half turn needed, name of the paint material, share in traffic, colours it comes in
 FLEET=dict(
- model3=('5ef9b845aaf44203b6d04e2c677e444f',4.7,180,('primary',),.12,('white','white','grey','blue')),
+ model3=('5ef9b845aaf44203b6d04e2c677e444f',4.7,180,('primary',),.12,('white','grey','red','blue')),
  eclass=('119c5e10733142b197aa53b86f6aeb04',4.9,180,('mat_body',),.12,('black','silver','white')),
  mazda=('87208c2766804afea1466d9253d8a2f3',4.6,0,('Clearcoat',),.12,('red','white','grey','silver')),
- logan=('e4f9463f6e004b90bb977d12f6375b9c',4.3,0,('Kuzov',),.10,('silver','white','gold')),
+ logan=('e4f9463f6e004b90bb977d12f6375b9c',4.3,0,('Kuzov',),.10,('silver','white','gold','blue')),
  a45=('9482f251f9c34a6e91d7777db5934cfc',4.3,180,None,.05,(None,)),
- duster=('30bc2e09de66426bb67be72c95fa2476',4.3,0,('varnish',),.10,('white','brown','grey')),
+ duster=('30bc2e09de66426bb67be72c95fa2476',4.3,0,('varnish',),.10,('white','brown','grey','red')),
  q7=('65917c52e0b24f1289126128600ed7aa',4.9,0,('varnish',),.12,('black','white','grey')),
- tucson=('7674a3bd168a451daf73fc0a33d39589',4.45,0,('varnish',),.12,('white','silver','blue')),
+ tucson=('7674a3bd168a451daf73fc0a33d39589',4.45,0,('varnish',),.12,('white','silver','blue','brown')),
  van=('5c0007c0c6ed4d298b8c80646efa09d2',3.7,'pca',('S_Boya',),.07,('white','silver')),
  ducato=('8a651ad182414bb0a8b6c6d8d5bd7c01',5.4,0,('varnish',),.03,('white',)),
  truck=('663a0953c038434a918cb85725c88ffa',5.4,0,('bodycolor',),.03,('white','blue')),

@@ -76,6 +76,9 @@ def buildings(cx,cy,rad,seed=4,skip=None):
     k=(area>9)&(shapely.get_type_id(r)==3);g,x,y,area,r=g[k],x[k],y[k],area[k],r[k];q=shapely.get_coordinates(r).reshape(-1,5,2)[:,:4];rng=np.random.default_rng(seed)
     I=np.load(G+'infill.npy');I=I[np.hypot(I[:,0]-cx,I[:,1]-cy)<rad];ca,sa=np.cos(I[:,4]),np.sin(I[:,4]);u=np.stack([ca,sa],1)*I[:,2:3]/2;v=np.stack([-sa,ca],1)*I[:,3:4]/2;qi=np.stack([I[:,:2]-u-v,I[:,:2]+u-v,I[:,:2]+u+v,I[:,:2]-u+v],1)
     grow=q-q.mean(1,keepdims=True);sz=np.sqrt(area);q=q+grow*(np.clip(.9/sz,0,.09)[:,None,None]);q=np.concatenate([q,qi]);x,y=q[:,:,0].mean(1),q[:,:,1].mean(1);area=np.concatenate([area,I[:,2]*I[:,3]])
+    if MIXED[0]:                                                                                # footprints read off satellite pictures are askew by chance; neighbours in a street stand in line
+        from scipy.spatial import cKDTree
+        a_=q[:,1]-q[:,0];th=np.arctan2(a_[:,1],a_[:,0]);cc=q.mean(1);_,nb=cKDTree(cc).query(cc,17);mz=np.exp(4j*th)[nb[:,1:]].mean(1);df=(th-np.angle(mz)/4+np.pi/4)%(np.pi/2)-np.pi/4;t_=-df*.8*np.clip((abs(mz)-.35)/.25,0,1)*np.clip((420-area)/200,0,1)*(np.abs(df)<.62);R_=np.stack([np.cos(t_),-np.sin(t_),np.sin(t_),np.cos(t_)],1).reshape(-1,2,2);q=cc[:,None]+np.einsum('nij,nkj->nki',R_,q-cc[:,None])
     if skip is not None: tt=np.linspace(0,1,9)[:-1];ed=np.concatenate([q*(1-t)+np.roll(q,-1,1)*t for t in tt],1);kk=~(skip(ed[...,0],ed[...,1]).any(1)|skip(x,y));q,x,y,area=q[kk],x[kk],y[kk],area[kk]
     n=len(q)
     a=q[:,1]-q[:,0];b=q[:,2]-q[:,1];la,lb=np.linalg.norm(a,axis=1),np.linalg.norm(b,axis=1);sw=la<lb;U=np.where(sw[:,None],b,a);V=np.where(sw[:,None],-a,b);L=np.linalg.norm(U,axis=1);W=np.linalg.norm(V,axis=1);U/=L[:,None];V/=W[:,None];o=q.mean(1)
@@ -86,14 +89,14 @@ def buildings(cx,cy,rad,seed=4,skip=None):
     def quad(p,uv,col,m):
         nonlocal nv;k=len(p);vs.append(p.reshape(-1,3));fs.append(nv+np.arange(4*k).reshape(-1,4));uvs.append(uv);cs.append(col if col.shape[1]==4 else np.concatenate([col,np.ones((k,1))],1));ms.append(np.full(k,m));nv+=4*k
     def P(i,u,v,z): return np.concatenate([o[i]+U[i]*u[:,None]+V[i]*v[:,None],z[:,None]],1)
-    wr=rng.random((n,1));wc=np.where(rng.random((n,1))<.72,np.array([[.50,.485,.455]]),np.array([[.30,.25,.20]]))*rng.uniform(.6,1.1,(n,1));wc=np.where(MIXED[0]*(rng.random((n,1))<.45),np.array([(.52,.50,.46),(.46,.41,.31),(.33,.33,.32),(.42,.33,.25),(.55,.54,.52),(.38,.36,.30)])[rng.integers(0,6,n)]*rng.uniform(.7,1.15,(n,1)),wc) if MIXED[0] else wc;wc=np.minimum(wc*WALL,.80);wc=np.concatenate([wc,wr],1);off=rng.uniform(0,40,n)
+    wr=rng.random((n,1));wc=np.where(rng.random((n,1))<.72,np.array([[.50,.485,.455]]),np.array([[.30,.25,.20]]))*rng.uniform(.6,1.1,(n,1));wc=np.where(MIXED[0]*(rng.random((n,1))<.66),np.array([(.52,.50,.46),(.48,.41,.28),(.31,.31,.31),(.42,.31,.22),(.58,.57,.55),(.36,.34,.29),(.52,.40,.21),(.46,.30,.24),(.32,.38,.42),(.27,.145,.10),(.50,.36,.30),(.62,.61,.58)])[rng.integers(0,12,n)]*rng.uniform(.7,1.15,(n,1)),wc) if MIXED[0] else wc;wc=np.minimum(wc*WALL,.80);wc=np.concatenate([wc,wr],1);off=rng.uniform(0,40,n)
     i=np.arange(n);hl,hw=L/2,W/2;top=z0+H
     for s in range(4):
         e=[(-1,-1,1,-1),(1,-1,1,1),(1,1,-1,1),(-1,1,-1,-1)][s];A=P(i,hl*e[0],hw*e[1],base);B=P(i,hl*e[2],hw*e[3],base);C=B.copy();C[:,2]=top;D=A.copy();D[:,2]=top;w=L if s%2==0 else W;b0=base-z0
         quad(np.stack([A,B,C,D],1),np.stack([np.stack([off,b0],1),np.stack([off+w,b0],1),np.stack([off+w,H],1),np.stack([off,H],1)],1),wc,1)
     # pitched roofs
     p=np.where(~flat)[0];ov=np.where(W[p]>4,.62,.35);oe=.42;pit=np.tan(np.radians(rng.uniform(22,28,len(p))));rh=hw[p]*pit;zt=top[p]+.05;ez=zt-ov*pit;hlp=hl[p]+oe;hwp=hw[p]+ov;rc=np.array([[.105,.108,.112]])*rng.uniform(.7,1.35,(len(p),1))*rng.normal(1,.035,(len(p),3));warm=rng.random(len(p))<.07;rc[warm]=np.array([.20,.105,.070])*rng.uniform(.7,1.2,(warm.sum(),1))
-    if MIXED[0]: m_=len(p);rc=np.array([(.100,.106,.114),(.118,.112,.100),(.125,.100,.080),(.088,.096,.096)])[rng.integers(0,4,m_)]*np.exp(rng.normal(0,.42,(m_,1))).clip(.42,2.3);w_=rng.random(m_);k_=w_<.09;rc[k_]=np.array([.21,.095,.060])*rng.uniform(.6,1.15,(k_.sum(),1));k_=(w_>.955)&(W[p]>5);rc[k_]=np.array([.055,.115,.21])*rng.uniform(.7,1.3,(k_.sum(),1));k_=(w_>.90)&(w_<.955);rc[k_]=np.array([.30,.30,.29])*rng.uniform(.6,1.1,(k_.sum(),1))
+    if MIXED[0]: m_=len(p);rc=np.array([(.100,.106,.114),(.118,.112,.100),(.125,.100,.080),(.088,.096,.096)])[rng.integers(0,4,m_)]*np.exp(rng.normal(0,.42,(m_,1))).clip(.42,2.3);w_=rng.random(m_);k_=w_<.13;rc[k_]=np.array([.21,.095,.060])*rng.uniform(.6,1.15,(k_.sum(),1));k_=(w_>.925)&(W[p]>4.2);rc[k_]=np.array([.055,.115,.21])*rng.uniform(.7,1.3,(k_.sum(),1));k_=(w_>.875)&(w_<.925);rc[k_]=np.array([.30,.30,.29])*rng.uniform(.6,1.1,(k_.sum(),1))
     sl=np.hypot(hwp,hwp*pit);sag=np.minimum(L[p]*.004,.12)*rng.uniform(0,1.6,len(p))
     for sg in(-1,1):
         for h0,h1 in((-1,0),(0,1)):                                  # two halves so the ridge can sag in the middle
