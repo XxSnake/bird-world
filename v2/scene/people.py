@@ -55,7 +55,7 @@ def m_coat(st,seed,col,quilt,base):
     """the figure's own cloth below, a coat over it: stitched in channels, or plain wool"""
     k=('coat',st,seed)
     if k in _T: return _T[k]
-    m=base.copy();g=NT.__new__(NT);g.t=m.node_tree;M=g.math;b=next(q for q in g.t.nodes if q.type=='BSDF_PRINCIPLED');a=g('VertexColor',_set={'layer_name':'Coat'}).outputs[0];q=g('SeparateColor',i0=a).outputs;w=g.ramp(q[0],.35,.55);uv=g('TexCoord').outputs['UV'];n=g.noise(uv,34.,5,.62);f=g.noise(uv,160.,3,.6);src=b.inputs['Base Color'].links[0].from_socket;cc=g.mix(1.,tuple(col),g.mix(n,(.78,.78,.78),(1.18,1.18,1.18)),'MULTIPLY')
+    m=base.copy();g=NT.__new__(NT);g.t=m.node_tree;M=g.math;b=next(q for q in g.t.nodes if q.type=='BSDF_PRINCIPLED');a=g('VertexColor',_set={'layer_name':'Coat'}).outputs[0];q=g('SeparateColor',i0=a).outputs;w=g.ramp(q[0],.35,.55);uv=g('TexCoord').outputs['UV'];n=g.noise(uv,34.,5,.62);f=g.noise(uv,160.,3,.6);src=b.inputs['Base Color'].links[0].from_socket;lw=M('MULTIPLY',M('LESS_THAN',q[1],.66),M('GREATER_THAN',q[1],.13));lu=g('RGBToBW',Color=src).outputs[0];src=g.mix(M('MULTIPLY',lw,g.ramp(lu,.06,.16)),src,g.mix(n,(.040,.040,.046),(.075,.074,.078)));cc=g.mix(1.,tuple(col),g.mix(n,(.78,.78,.78),(1.18,1.18,1.18)),'MULTIPLY')
     if quilt: ph=M('MULTIPLY',q[1],math.pi/quilt);s1=M('POWER',M('ABSOLUTE',M('SINE',M('ADD',ph,M('MULTIPLY',n,.5)))),.55);cc=g.mix(g.ramp(s1,.42,.05),cc,tuple(x*.45 for x in col));h=M('ADD',M('MULTIPLY',s1,.020),M('MULTIPLY',n,.012))
     else: h=M('ADD',M('MULTIPLY',n,.012),M('MULTIPLY',f,.002))
     g.put(b.inputs['Base Color'],g.mix(w,src,cc));g.put(b.inputs['Roughness'],g.mix(w,(.78,)*3,(.50,)*3 if quilt else (.92,)*3));old=b.inputs['Normal'].links[0].from_socket if b.inputs['Normal'].is_linked else None;bn=g.bump(h,1.,1.);
@@ -78,6 +78,7 @@ class Person:
             zf=s.v[:,:,2].min(1);kf=np.array([1,2,1.])/4;zf=np.convolve(np.r_[zf[-2],zf,zf[1]],kf,'valid');s.v[:,:,2]-=np.minimum(zf,s.v[:,:,2].min(1)+.004)[:,None].astype('f4')   # one sole is always on the ground
         else: s.v=s.v-np.r_[s.pel[:,:2].mean(0),0].astype('f4');s.dir=np.array([0,-1.]);s.speed=0
         hue=.5+r.choice([0,0,r.uniform(-.5,.5)]);sat=r.uniform(.35,.95);val=r.uniform(.45,1.1);M=[]
+        if COATS[0] and not bai: hue=.5+.012*(hue-.5);sat*=.55;val=.42+.42*(val-.45)          # winter trousers and boots: black, blue, brown
         for m in d['mats']:
             st,k=texname(name,str(m));key=(st,seed if k=='body' else 0,grey if k=='head' else 0)
             if key not in _T: _T[key]=m_person(st,k,hue,sat,val,key[1],bai is not None,grey)
