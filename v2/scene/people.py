@@ -37,7 +37,7 @@ def texname(n,mat):
     return (q0+'w' if WINTER[0] and q0+'w' in st else q0),k
 CN,CL=22,7
 COATS=[0.]                                                                                      # share of the cast in padded winter coats
-CC=[((.012,.012,.014),.28),((.50,.47,.41),.12),((.016,.022,.045),.11),((.20,.135,.075),.08),((.062,.068,.040),.09),((.30,.018,.022),.06),((.36,.20,.22),.05),((.20,.195,.19),.08),((.13,.19,.27),.04),((.045,.10,.12),.04),((.16,.11,.17),.03),((.40,.23,.05),.02)]
+CC=[((.012,.012,.014),.28),((.50,.47,.41),.12),((.016,.022,.045),.11),((.20,.135,.075),.08),((.062,.068,.040),.09),((.30,.018,.022),.06),((.22,.13,.10),.04),((.20,.195,.19),.08),((.13,.19,.27),.04),((.045,.10,.12),.04),((.075,.050,.060),.03),((.40,.23,.05),.02)]
 _K={}
 def zones(n,d):
     """which vertices a coat covers, from the cut of the texture: sleeves and body, not hands, not head; and the heights of a figure standing straight"""
@@ -56,7 +56,7 @@ def m_coat(st,seed,col,quilt,base):
     k=('coat',st,seed)
     if k in _T: return _T[k]
     m=base.copy();g=NT.__new__(NT);g.t=m.node_tree;M=g.math;b=next(q for q in g.t.nodes if q.type=='BSDF_PRINCIPLED');a=g('VertexColor',_set={'layer_name':'Coat'}).outputs[0];q=g('SeparateColor',i0=a).outputs;w=g.ramp(q[0],.35,.55);uv=g('TexCoord').outputs['UV'];n=g.noise(uv,34.,5,.62);f=g.noise(uv,160.,3,.6);src=b.inputs['Base Color'].links[0].from_socket;lw=M('MULTIPLY',M('LESS_THAN',q[1],.66),M('GREATER_THAN',q[1],.13));lu=g('RGBToBW',Color=src).outputs[0];src=g.mix(M('MULTIPLY',lw,g.ramp(lu,.06,.16)),src,g.mix(n,(.040,.040,.046),(.075,.074,.078)));cc=g.mix(1.,tuple(col),g.mix(n,(.78,.78,.78),(1.18,1.18,1.18)),'MULTIPLY')
-    if quilt: ph=M('MULTIPLY',q[1],math.pi/quilt);s1=M('POWER',M('ABSOLUTE',M('SINE',M('ADD',ph,M('MULTIPLY',n,.5)))),.55);cc=g.mix(g.ramp(s1,.42,.05),cc,tuple(x*.45 for x in col));h=M('ADD',M('MULTIPLY',s1,.020),M('MULTIPLY',n,.012))
+    if quilt: ph=M('MULTIPLY',q[1],math.pi/quilt);s1=M('POWER',M('ABSOLUTE',M('SINE',M('ADD',ph,M('MULTIPLY',n,.5)))),.55);cc=g.mix(g.ramp(s1,.30,.02),cc,tuple(x*.70 for x in col));h=M('ADD',M('MULTIPLY',s1,.014),M('MULTIPLY',n,.016))
     else: h=M('ADD',M('MULTIPLY',n,.012),M('MULTIPLY',f,.002))
     g.put(b.inputs['Base Color'],g.mix(w,src,cc));g.put(b.inputs['Roughness'],g.mix(w,(.78,)*3,(.50,)*3 if quilt else (.92,)*3));old=b.inputs['Normal'].links[0].from_socket if b.inputs['Normal'].is_linked else None;bn=g.bump(h,1.,1.);
     if old is None: g.put(b.inputs['Normal'],bn)
@@ -66,6 +66,8 @@ class Person:
     def __init__(s,name,clip,seed,path=None,at=(0,0),yaw=0.,speed=None,h=None,phase=None,bai=None,grey=0.,stoop=0.):
         r=np.random.default_rng(seed);d=data(name);s.v=d['v_'+clip];s.pel=d['p_'+clip];s.rate=1.;s.stoop=stoop
         if 'walk' not in clip and len(s.v)>250: a_=int(r.integers(0,len(s.v)-245));s.v=s.v[a_:a_+245].copy();s.pel=s.pel[a_:a_+245]
+        s.fps=28
+        if 'walk' not in clip and COATS[0]: s.v=s.v[::2].copy();s.pel=s.pel[::2];s.fps=14          # who stands moves slowly: every other pose is enough, and half the memory
         s.nf=len(s.v);ht=np.ptp(s.v[0][:,2]);s.k=(h or ht*r.uniform(.93,1.0))/ht;s.walk='walk' in clip;s.at=np.array(at,float);s.yaw=yaw;s.path=path;s.t0=r.uniform(0,60) if phase is None else phase
         if s.walk:
             tr=s.pel[-1,:2]-s.pel[0,:2];ft=d['f_'+clip];n=s.nf-1
@@ -88,7 +90,7 @@ class Person:
             v=s.v[0];z=(v[:,2]-v[:,2].min())/np.ptp(v[:,2]);q=BAI[bai][seed%3];l=np.array([-s.dir[1],s.dir[0]]);c0=np.median(v[(z>.55)&(z<.62)][:,:2],0);lat=np.abs((v[:,:2]-c0)@l);fr=(v[:,:2]-c0)@s.dir;c=np.where((z<.54)[:,None],q[3],q[1]);c=np.where(((z>.53)&(z<.845)&(lat<.150+.02*(z>.7)))[:,None],q[0],c);c=np.where(((z>.27)&(z<.56)&(fr>-.03)&(lat<.16))[:,None],q[2],c);col=c[d['F']]
         s.coat=None;F_,U_,Mi_=d['F'],d['U'],d['M'];V_=s.v[0]
         if COATS[0] and not bai and np.random.default_rng(seed+9000).random()<COATS[0]:
-            q=np.random.default_rng(seed+9100);m_,z_=zones(name,d);kid='Child' in name;col_=np.array(CC[q.choice(len(CC),p=np.array([x[1] for x in CC])/sum(x[1] for x in CC))][0] if not kid else [(.42,.03,.03),(.50,.32,.03),(.45,.16,.20),(.04,.10,.28),(.30,.40,.42)][int(q.integers(0,5))])*q.uniform(.8,1.25);quilt=0 if q.random()<(.0 if kid else .33) else q.uniform(.060,.105);th=(q.uniform(.020,.036) if quilt else q.uniform(.008,.016))*(.8 if kid else 1);ln=not kid and q.random()<(.40 if 'Female' in name else .22);nv=len(m_);H_=np.ptp(s.v[0][:,2])/1.7
+            q=np.random.default_rng(seed+9100);m_,z_=zones(name,d);kid='Child' in name;col_=np.array(CC[q.choice(len(CC),p=np.array([x[1] for x in CC])/sum(x[1] for x in CC))][0] if not kid else [(.42,.03,.03),(.50,.32,.03),(.45,.16,.20),(.04,.10,.28),(.30,.40,.42)][int(q.integers(0,5))])*q.uniform(.8,1.25);quilt=0 if q.random()<(.2 if kid else .58) else q.uniform(.052,.090);th=(q.uniform(.020,.036) if quilt else q.uniform(.008,.016))*(.8 if kid else 1);ln=not kid and q.random()<(.40 if 'Female' in name else .22);nv=len(m_);H_=np.ptp(s.v[0][:,2])/1.7
             ct=np.zeros((nv+(CN*CL if ln else 0),4),'f4');ct[:nv,0]=m_;ct[:nv,1]=z_*1.7;ct[:,3]=1.
             if ln:
                 ct[nv:,0]=1.;ct[nv:,1]=np.repeat(np.linspace(.54,.54-.17,CL)*1.7,CN);i=np.arange(CN*CL).reshape(CL,CN)+nv;a_=np.stack([i[:-1],np.roll(i[:-1],-1,1),np.roll(i[1:],-1,1),i[1:]],-1).reshape(-1,4);t_=np.concatenate([a_[:,[0,2,1]],a_[:,[0,3,2]]]);bi=next(j for j,m in enumerate(d['mats']) if 'body' in str(m).lower());uu=np.stack([np.tile(np.arange(CN)/CN,CL),np.repeat(np.arange(CL)/CL,CN)],-1)*.3;F_=np.concatenate([F_,t_]);U_=np.concatenate([U_,uu[t_-nv]]);Mi_=np.concatenate([Mi_,np.full(len(t_),bi)])
@@ -115,7 +117,7 @@ class Person:
     def pts(s,t,ground):
         f=((t+s.t0)*30*(s.rate if s.walk else .9))%(s.nf-1);i=int(f);w=f-i
         if not s.walk:                                                                       # stand-still clips run there and back so there is no jump
-            L=2*(s.nf-1);f=((t+s.t0)*28)%L;f=L-f if f>s.nf-1 else f;i=min(int(f),s.nf-2);w=f-i
+            L=2*(s.nf-1);f=((t+s.t0)*s.fps)%L;f=L-f if f>s.nf-1 else f;i=min(int(f),s.nf-2);w=f-i
         v=((s.v[i]*(1-w)+s.v[i+1]*w)*s.q[1]+s.q[0]);v=(s.wear(v) if s.coat else v)*s.k;p,yaw=(s.path(s.speed*t) if s.path else (s.at,s.yaw));
         if s.stoop: v=v.copy();z=v[:,2];h=np.ptp(z);u=np.clip((z-z.min()-.52*h)/(.48*h),0,1);v[:,:2]+=s.dir*(s.stoop*h*.5*u**1.4)[:,None];v[:,2]-=s.stoop*h*.10*u**1.5
         a=yaw-math.atan2(s.dir[1],s.dir[0]);c,q=math.cos(a),math.sin(a);x=v[:,0]*c-v[:,1]*q+p[0];y=v[:,0]*q+v[:,1]*c+p[1];g0=ground(p[0],p[1]);gx=np.clip((ground(p[0]+.4,p[1])-ground(p[0]-.4,p[1]))/.8,-.09,.09);gy=np.clip((ground(p[0],p[1]+.4)-ground(p[0],p[1]-.4))/.8,-.09,.09);w3=np.stack([x,y,v[:,2]+g0+(gx*(x-p[0])+gy*(y-p[1]))*np.clip(1.2-v[:,2],0,1)],1).astype('f4');return w3,p,yaw

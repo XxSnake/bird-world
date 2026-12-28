@@ -46,7 +46,12 @@ class Shot:
             sc.frame_set(f);k=int(os.environ.get('TILES','1'))
             if k==1: sc.cycles.seed=f*7+1;sc.render.filepath=p[:-4]+'_part.exr';bpy.ops.render.render(write_still=True);os.replace(p[:-4]+'_part.exr',p)
             else: strips(sc,f,p,W,H,k)
-            print('frame',f,round(time.time()-t0,1),flush=True)
+            if os.environ.get('COMPACT') and not getattr(s,'freed',False):                   # the renderer holds its own copies of the pictures by now
+                s.freed=True
+                for i_ in bpy.data.images:
+                    if i_.source=='FILE' and i_.has_data and not i_.is_dirty: i_.buffers_free()
+                import gc;gc.collect()
+            rs_=int(open('/proc/self/statm').read().split()[1])*4096/1e9;print('frame',f,round(time.time()-t0,1),f'{rs_:.1f}GB',flush=True)
             for iq,q in enumerate(os.environ.get('PROBE','').split(';')):                                  # trials only: how long the same frame takes with other settings, e.g. "samples=1;samples=1,use_denoising=False"
                 if not q: continue
                 old={}

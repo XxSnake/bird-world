@@ -28,7 +28,8 @@ def sunflare(x,amt=1.,sun=None):
     for q,r,c,g,ring in((.42,.011,(.35,1.,.55),.05,0),(.78,.030,(.55,.75,1.),.018,1),(1.22,.018,(1.,.55,.35),.030,0),(1.55,.055,(.45,1.,.75),.012,1),(1.92,.026,(.75,.5,1.),.022,0)):
         px,py=sx+(cx-sx)*q,sy+(cy-sy)*q;d=np.hypot((xx-px),(yy-py)*1.03)/w/r;m=1/(1+np.exp(np.clip((d-1)*(8 if r<.03 else 4.2),-60,60)));m=m*(.35+.65*np.clip(d,0,1)**4) if ring else m;o+=m[...,None]*np.array(c,'f4')*g*.42*vis
     return x+o*amt
-def shoot(lin,seed=0,exp=1.,wb=(1.02,1,.97),noise=.0022,ca=.0005,vig=.16,bloom=.028,sat=1.0,con=1.05,sharp=.25,veil=0.,fill=.42,flare=0.,sun=None,nr=0.,ev=None,fr=None,soft=0.):
+def shoot(lin,seed=0,exp=1.,bake=0.,wb=(1.02,1,.97),noise=.0022,ca=.0005,vig=.16,bloom=.028,sat=1.0,con=1.05,sharp=.25,veil=0.,fill=.42,flare=0.,sun=None,nr=0.,ev=None,fr=None,soft=0.):
+    c_=lambda q:float(np.interp(fr or 0,*zip(*q))) if isinstance(q,(list,tuple)) else q;fill,sharp,noise=c_(fill),c_(sharp),c_(noise)
     if ev and fr is not None: exp=exp*2**float(np.interp(fr,*zip(*ev)))                      # the iris: [frame, stops] pairs
     h,w=lin.shape[:2];x=np.nan_to_num(lin.astype('f4'));x=(sunflare(x,flare/exp,sun) if flare else x)*exp*np.array(wb,'f4');x=openshade(np.minimum(x,40),fill) if fill else np.minimum(x,40);b=np.minimum(x,9);g=sum(cv2.GaussianBlur(b,(0,0),w*s)*k for s,k in((.0025,.5),(.012,.3),(.07,.2)));x=x*(1-bloom)+g*bloom+veil
     if isinstance(soft,(list,tuple)): soft=float(np.interp(fr or 0,*zip(*soft)))

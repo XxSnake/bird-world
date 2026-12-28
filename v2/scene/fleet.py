@@ -50,6 +50,16 @@ def model(key,most=22000):
             for k in('Base Color','Metallic','Roughness'):
                 for q in list(b.inputs[k].links): m.node_tree.links.remove(q)
             b.inputs['Base Color'].default_value=(.075,.075,.078,1);b.inputs['Metallic'].default_value=0.;b.inputs['Roughness'].default_value=.6
+    for m in o.data.materials:                                                                # rims grey with brake dust, not white; the maker's blank plate goes dark
+        if m is None or not m.use_nodes: continue
+        nm=m.name.split('.')[0];b=next((x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'),None)
+        if b is None or not((key=='model3' and nm in('wheels','platnomor','hub_rb','hub_rf')) or (key=='mazda' and nm=='Alloy') or (key=='van' and nm=='Rims')): continue
+        for k in('Base Color','Metallic','Roughness'):
+            for q in list(b.inputs[k].links):
+                if not(k=='Base Color' and nm=='wheels'): m.node_tree.links.remove(q)
+        if nm=='wheels' and b.inputs['Base Color'].is_linked:
+            src=b.inputs['Base Color'].links[0].from_socket;x=m.node_tree.nodes.new('ShaderNodeHueSaturation');x.inputs['Value'].default_value=.30;x.inputs['Saturation'].default_value=.4;m.node_tree.links.new(src,x.inputs['Color']);m.node_tree.links.new(x.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.42;b.inputs['Metallic'].default_value=.3
+        else: b.inputs['Base Color'].default_value=(.015,.015,.016,1) if nm=='platnomor' else (.20,.20,.205,1);b.inputs['Metallic'].default_value=.0 if nm=='platnomor' else .5;b.inputs['Roughness'].default_value=.45
     for m in o.data.materials:                                                                # windows: dark, and they answer the sky
         if m is None or not m.use_nodes: continue
         b=next((x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'),None)

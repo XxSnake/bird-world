@@ -8,7 +8,7 @@ def reset():
     s.render.use_persistent_data=True;c.debug_use_compact_bvh=bool(int(os.environ.get('COMPACT','0')));s.view_settings.view_transform='Raw';s.render.film_transparent=False;return s
 SUN={};SKY={}
 TILTSIGN=1
-def sky(name='autumn_field_puresky',az=140,strength=1.,tilt=0.):
+def sky(name='autumn_field_puresky',az=140,strength=1.,tilt=0.,sun=None):
     import json;q=json.load(open(R+'scene/skies.json'))[name];u0=q['u'];SUN.update(az=az,el=q['el']-tilt);SKY.update(name=name,u=u0,k=strength)
     w=bpy.data.worlds.new('sky');bpy.context.scene.world=w;w.use_nodes=True;n=w.node_tree.nodes;l=w.node_tree.links
     bg=n.get('Background') or n.new('ShaderNodeBackground');out=n.get('World Output') or n.new('ShaderNodeOutputWorld');l.new(bg.outputs[0],out.inputs[0])
@@ -16,8 +16,15 @@ def sky(name='autumn_field_puresky',az=140,strength=1.,tilt=0.):
     m.inputs['Rotation'].default_value[2]=(.5-u0)*2*math.pi-math.radians(90-az);v=t.outputs['Generated']
     if tilt:                                                                                 # the same afternoon a quarter of an hour later: the whole sky leans over towards the sun
         rt=n.new('ShaderNodeVectorRotate');rt.rotation_type='AXIS_ANGLE';rt.inputs['Axis'].default_value=(math.cos(math.radians(az)),-math.sin(math.radians(az)),0.);rt.inputs['Angle'].default_value=math.radians(tilt)*TILTSIGN;l.new(v,rt.inputs['Vector']);v=rt.outputs[0]
-    l.new(v,m.inputs[0]);l.new(m.outputs[0],e.inputs[0]);l.new(e.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=strength
+    l.new(v,m.inputs[0]);l.new(m.outputs[0],e.inputs[0]);l.new(e.outputs[0],bg.inputs[0]);sun and disc(n,l,e,bg,sun);bg.inputs[1].default_value=strength
     w.cycles.sampling_method='MANUAL';w.cycles.sample_map_resolution=4096;return w
+def disc(n,l,e,bg,sun):
+    """the disc of the photographed sun was clipped: give it back the strength it has on a clear day, colour (r,g,b)"""
+    w=n.new('ShaderNodeRGBToBW');k=n.new('ShaderNodeMath');k.operation='GREATER_THAN';k.inputs[1].default_value=150.;x=n.new('ShaderNodeMix');x.data_type='RGBA';x.blend_type='MULTIPLY';l.new(e.outputs[0],w.inputs[0]);l.new(w.outputs[0],k.inputs[0]);l.new(k.outputs[0],x.inputs[0]);l.new(e.outputs[0],x.inputs[6]);x.inputs[7].default_value=(*sun,1);x.clamp_factor=True;l.new(x.outputs[2],bg.inputs[0])
+def cloudshade(clear,H=5200.,scale=1/2100.,cover=.50,deep=.16,seed=(0.,0.)):
+    """what the clouds throw on the land: a sheet high above that only shadow rays meet, holes where the sun comes through; always open over `clear` = (x, y, metres)"""
+    a,e=math.radians(SUN['az']),math.radians(SUN['el']);o=np.array([math.sin(a),math.cos(a)])*H/math.tan(e);g=NT('cloudshade');M=g.math;P=g('SeparateXYZ',Vector=g('NewGeometry').outputs['Position']).outputs;x=M('SUBTRACT',P[0],float(o[0]));y=M('SUBTRACT',P[1],float(o[1]));q=g('CombineXYZ',X=M('ADD',x,seed[0]),Y=M('ADD',M('MULTIPLY',y,1.35),seed[1]),Z=0.);f=g.ramp(g.noise(q,scale,7,.55),cover,cover+.07);d=M('SQRT',M('ADD',M('POWER',M('SUBTRACT',x,clear[0]),2.),M('POWER',M('SUBTRACT',y,clear[1]),2.)));f=M('MULTIPLY',f,g.ramp(d,clear[2],clear[2]*1.7));c=g.mix(f,(1.,1.,1.),(deep,deep*1.02,deep*1.05));m=g.done(g('BsdfTransparent',Color=c));R_=16000.;ob=mesh('cloudshade',[(o[0]-R_,o[1]-R_,H),(o[0]+R_,o[1]-R_,H),(o[0]+R_,o[1]+R_,H),(o[0]-R_,o[1]+R_,H)],[(0,1,2,3)],m)
+    for k in('visible_camera','visible_diffuse','visible_glossy','visible_transmission','visible_volume_scatter'): setattr(ob,k,False)
 def sunlamp(power,col=(1,.80,.58),el=None):
     """direct sun for skies whose own disc was clipped when photographed"""
     if el is not None: SUN['el']=el

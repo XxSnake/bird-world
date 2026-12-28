@@ -28,4 +28,4 @@ def mere_shot():
     def upd(t): sea.update(cam(t),t);flap(G,v0,t,path)
     apply(vis=E_('LV',28000),H=E_('LH',460),gain=E_('LG',.8),glow=E_('LW',.5))
     town=dict(org=[-7600.,-6000.,16000.],thick=7.,soft=12.,billow=10.,sigma=.0042,sunk=.35,skyk=.7,even=1.35,foot=1.3,plumes=0,base=.00002,near=None,far=15500.,steps=150,belt=[470.,58.,.0050,330.],wind=[2.6,1.])
-    return Shot(cam,look,32,lambda t:.05*noise1(t,7,.45)+.10*math.sin(math.pi*smooth(t,2.6,6.2))-.09*math.sin(math.pi*smooth(t,6.4,9.8)),upd,dur=14,shut=.30,fog=dict(vis=28000.,town=town))
+    return Shot(cam,look,32,lambda t:.05*noise1(t,7,.45)+.10*math.sin(math.pi*smooth(t,2.6,6.2))-.09*math.sin(math.pi*smooth(t,6.4,9.8)),upd,dur=14,shut=.11,fog=dict(vis=28000.,town=town))
