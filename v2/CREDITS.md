@@ -69,7 +69,8 @@
 
 ## 字体
 
-- LiuJianMaoCao-Regular.ttf、MaShanZheng-Regular.ttf、ZCOOLXiaoWei-Regular.ttf（Google Fonts，SIL OFL）
+- LiuJianMaoCao-Regular.ttf、MaShanZheng-Regular.ttf、ZCOOLXiaoWei-Regular.ttf、YujiBoku-Regular.ttf、LXGWWenKaiTC-Bold.ttf（Google Fonts，SIL OFL；许可文本在 `fonts/ofl/`）
+- 制作过程视频的字幕：Noto Serif CJK SC、Noto Sans CJK SC（SIL OFL，许可文本在 `making/font/LICENSE`）
 
 ## 盲审对照片段
 
