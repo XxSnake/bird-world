@@ -21,6 +21,7 @@ def m_tile(island=False):
 def m_glass():
     g=NT('pane');b=g('BsdfPrincipled',Base_Color=(.02,.022,.024),Roughness=.06);return g.done(b)
 def m_wood(name,col,tex='weathered_brown_planks',v=1.6): return scan(name,tex,1.4,tint=col,sat=.55,val=v,wet=.35)
+r_=lambda q,a,b:float(q.uniform(a,b))
 class Kit:
     def __init__(s):
         s.B={};s.tiles=[];s.age={};s.sagk=0.;s.rng=np.random.default_rng(21);s.sg=1.;s.org=0.
@@ -133,6 +134,12 @@ class Kit:
                     P=[[e+d*q,a,H-w0],[e+d*q,c,rz-w0],[e+d*q,c,rz-w1],[e+d*q,a,H-w1]];s.tri(m,P if (d>0)==(c<a) else P[::-1])
             zc=H+(rz-H)*.30;[s.box('gband' if j%2 else 'lime',e,e+d*(.010+.003*j),mid-(.55-.1*j),mid+(.55-.1*j),zc-(.42-.09*j),zc+(.42-.09*j)) for j in range(4)] if depth>4.5 and r.random()<.7 else None
             if r.random()<.35: s.lattice_side(e,d,mid+r.uniform(-1,1)*depth*.2,H-1.5)
+            if s0>14. and s.endvar:                                                              # from the air one looks at the end walls: they were lived in too
+                q=np.random.default_rng(int(abs(s0)*97+(d>0)*7+n0*3+(sg>0)));z=H-r_(q,1.1,1.7)
+                for u in ([-.24,.22] if q.random()<.45 else [q.uniform(-.25,.25)]):
+                    if q.random()<.85: s.lattice_side(e,d,mid+u*depth,z)
+                if fl>1 and q.random()<.5: s.lattice_side(e,d,mid+q.uniform(-.3,.3)*depth,1.75)
+                if q.random()<.6: x=mid+q.uniform(-.42,.42)*depth;s.box('dark',e,e+d*.09,x-.045,x+.045,.2,H-.3)
         if r.random()<.6: s.ac.append((s0+r.uniform(.2,.8)*L,n0-.15,h0+.75+h*.0,sg,s.org))
         x=s0+.12 if r.random()<.5 else s1-.12;s.box('kerb',x-.05,x+.05,n0-.14,n0-.04,0.,H)
         s.tops.append((s0,s1,n0,n1,H,rz,sg,s.org));return H

@@ -29,15 +29,29 @@ if which=='a':
     k=np.array([0,.95,1.7,2.9,4.3,5.8,7.5]);lo=PI(k,[hp+w3(-.55,-1.0,.42),hp+w3(-.42,-.85,.36),hp+w3(-1.2,-2.2,1.0),w3(-6.5,-8.5,8.2),w3(-13,-19,13.5),w3(-12,-24,17.),w3(-8.5,-25.5,17.5)]);to=PI(k,[hp+[0,0,.10],hp+[0,0,.02],hp+w3(.3,.4,.1),w3(0,7.5,4.2),w3(0,2.5,2.4),w3(0,.6,1.6),w3(0,.4,1.7)]);ln=PI(k,[50,50,42,32,32,34,36])
     def pose(t): S.at(t);G.at(t);front(np.interp(t,[5.55,6.9],[-17,19]));return lo(t),to(t),float(ln(t))
 else:
-    street.GATE.update(m='citywall',old=True);import ascent;bai.Kit.endvar=True;bai.Kit.more=dict(citywall=ascent.m_citywall,ashlar=ascent.m_ashlar,caihua=ascent.m_caihua,deck=lambda:scan('k_deck','large_grey_tiles',2.3,sat=.35,val=.44,wet=.5,notile=True),paper=lambda:bai.m_plain_('k_paper',(.30,.245,.165),.9),gilt=lambda:bai.m_plain_('k_gilt',(.20,.125,.042),.6),dgb=lambda:bai.m_plain_('k_dgb',(.055,.115,.17),.7),dgg=lambda:bai.m_plain_('k_dgg',(.05,.13,.085),.7))
-    K=bai.Kit();K.lan=[];K.flats=[];street.gate(K,-31.,-18.);z0=K.org;P,X,Y=[np.concatenate(q) for q in zip(*K.tiles)];T=np.concatenate([K.weather(i,q,np.random.default_rng(77)) for i,q in enumerate(K.tiles)]);c0=w3(-24.5,0,z0)
-    P=P-c0
+    street.GATE.update(m='citywall',old=True,real=True);import ascent,westgate as wg;bai.Kit.endvar=True;before=set(bpy.data.objects);K=bai.Kit();K.lan=[];K.flats=[];K.rng=np.random.default_rng(77);wg.gate(K);z0=K.org;c0=w3(-23.,0,z0);own=[o for o in bpy.data.objects if o not in before and o.type=='MESH']
+    P,X,Y=[np.concatenate(q) for q in zip(*K.tiles)];T=np.concatenate([K.weather(i,q,np.random.default_rng(77)) for i,q in enumerate(K.tiles)]);P=P-c0
     for m,(q,uv,_) in K.B.items(): q[:]=[a-c0 for a in q]
-    r=np.random.default_rng(5);S=Swarm('tiles',P,X,Y,1.35+.115*(P[:,2]-9)+.02*np.abs(P[:,:2]@EN)+r.uniform(0,.35,len(P)),bai.tile_proto(),uv=T,drop=3.4,dur=.8)
-    G=Grow(K,lambda c,lo,hi:.12+.075*lo.clip(0,24)+.012*np.abs(c[:,:2]@EN),dur=.6);clayed(d=(*(EN*.96-EX*.2),.18),width=1.6);lamp('SUN',w3(46,-40,34),w3(0,0,0),5.4,(1.,.82,.60),1.4);lamp('SUN',w3(-30,34,20),w3(0,0,0),.8,(.55,.70,1.),12)
+    r=np.random.default_rng(5);S=Swarm('tiles',P,X,Y,1.95+.115*(P[:,2]-12.5)+.02*np.abs(P[:,:2]@EN)+r.uniform(0,.35,len(P)),bai.tile_proto(),uv=T,drop=3.4,dur=.8)
+    class Lay:
+        """the wall goes up course by course: every brick drops the last hand's breadth into its bed"""
+        def __init__(s,o):
+            n=len(o.data.vertices);v=np.empty(n*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3)-c0.astype('f4');s.o,s.v=o,v;b=o.name.startswith('gw_bricks');k=12 if b else 1;s.k=k;g=v.reshape(-1,k,3);c=g.mean(1);s.b=b;rr=np.random.default_rng(8);s.t=(.10+.165*c[:,2]+.012*np.abs(c[:,:2]@EN)+rr.uniform(0,.16,len(c))) if b else None;s.top=None if b else (.10+.165*v[:,2]+.012*np.abs(v[:,:2]@EN))
+        def at(s,t):
+            if s.b: a=1-out(t,s.t-.0,s.t+.30);w=s.v.reshape(-1,s.k,3).copy();w[:,:,2]+=(a**1.5*.9)[:,None];d=EX[None]*(a*.35)[:,None];w[:,:,:2]+=d[:,None];hid=t<s.t;w[hid]=w[hid][:,:1]*0-[0,0,60.];w=w.reshape(-1,3)
+            else: h=max((t-.22)/.165,0);w=s.v.copy();w[:,2]=np.minimum(w[:,2],np.maximum(h-.07*np.abs(s.v[:,:2]@EN)*0,w[:,2].min()))
+            s.o.data.vertices.foreach_set('co',w.astype('f4').ravel());s.o.data.update()
+    LY=[Lay(o) for o in own]
+    G=Grow(K,lambda c,lo,hi:.30+.150*lo.clip(0,24)*np.where(lo>9,.92,1.)+.012*np.abs(c[:,:2]@EN),dur=.6);clayed(d=(*(EN*.96-EX*.2),.18),width=1.8);lamp('SUN',w3(46,-40,34),w3(0,0,0),5.4,(1.,.82,.60),1.4);lamp('SUN',w3(-30,34,20),w3(0,0,0),.8,(.55,.70,1.),12)
+    L_=[];bpy.context.view_layer.update()
+    q_=np.array(wg.LANT);lt=street.lantern();lt.location=(0,0,-900);LN_=[]
+    for a_,b_,z_ in q_: o_=lt.copy();bpy.context.scene.collection.objects.link(o_);LN_.append((o_,w3(a_,b_,z_-.8)-w3(-23.,0,0),3.05+.02*abs(b_)+r.uniform(0,.25)))
     from scipy.interpolate import PchipInterpolator as PI
-    k=np.array([0,1.4,2.8,4.6]);lo=PI(k,[w3(24,-13,2.2),w3(31,-14,4.2),w3(39,-9,7.5),w3(43,-3.,9.)]);to=PI(k,[w3(0,0,5.),w3(0,0,8.),w3(0,0,9.6),w3(0,0,9.8)]);ln=PI(k,[26,27,29,31])
-    def pose(t): S.at(t);G.at(t);front(np.interp(t,[2.55,3.95],[-24,27]));return lo(t),to(t),float(ln(t))
+    k=np.array([0,1.4,2.9,4.6]);lo=PI(k,[w3(33,-17,2.0),w3(41,-18,4.4),w3(51,-11,8.),w3(56,-3.5,9.6)]);to=PI(k,[w3(8,0,4.),w3(4,0,7.),w3(0,0,9.8),w3(0,0,10.2)]);ln=PI(k,[25,26,28,30])
+    def pose(t):
+        S.at(t);G.at(t);[q.at(t) for q in LY];front(np.interp(t,[2.75,4.05],[-36,40]))
+        for o_,p_,t0_ in LN_: e_=out(t,t0_,t0_+.45);o_.scale=(1.7*e_+1e-4,)*3;o_.location=tuple(p_)
+        return lo(t),to(t),float(ln(t))
 c=camera((0,0,5),(0,1,5),35);os.makedirs(O,exist_ok=True)
 import json
 def note(f,l,q,ln_,**k):

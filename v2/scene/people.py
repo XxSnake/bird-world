@@ -1,6 +1,6 @@
 """people.py - street cast: skinned loops placed per frame; hair darkened, clothes re-dyed per person, cloth weave added so nobody repeats"""
 from lib import *
-import glob,re
+import glob,re,cv2
 PD=R+'people/';_D={}
 class Pack:
     """one body: the first bake plus the extra gaits, read lazily"""
@@ -35,6 +35,33 @@ def texname(n,mat):
     k=re.search(r'(body|head|opacity)',mat.lower());k=k.group(1) if k else 'body';c=re.match(r'([a-z]+\d+)',mat.lower())
     st=[os.path.basename(f)[:-10] for f in glob.glob(PD+'tex/*_color.png')];q=[s for s in st if c and s.startswith(c.group(1)) and s.endswith(k)] or [s for s in st if s.endswith(k)];q0=q[0]
     return (q0+'w' if WINTER[0] and q0+'w' in st else q0),k
+CN,CL=22,7
+COATS=[0.]                                                                                      # share of the cast in padded winter coats
+CC=[((.012,.012,.014),.28),((.50,.47,.41),.12),((.016,.022,.045),.11),((.20,.135,.075),.08),((.062,.068,.040),.09),((.30,.018,.022),.06),((.36,.20,.22),.05),((.20,.195,.19),.08),((.13,.19,.27),.04),((.045,.10,.12),.04),((.16,.11,.17),.03),((.40,.23,.05),.02)]
+_K={}
+def zones(n,d):
+    """which vertices a coat covers, from the cut of the texture: sleeves and body, not hands, not head; and the heights of a figure standing straight"""
+    if n in _K: return _K[n]
+    F,U,Mi=d['F'],d['U'],d['M'];c=next(q for q in d.files if 'walk' in q and q.startswith('v_'));v=d[c][0];nv=len(v);z=(v[:,2]-v[:,2].min())/np.ptp(v[:,2]);body=np.array(['body' in str(m).lower() for m in d['mats']])[Mi];k=np.round(U*4096).astype(np.int64);key=F.astype(np.int64)*(1<<28)+(k[...,0]&16383)*(1<<14)+(k[...,1]&16383);u,inv=np.unique(key.ravel(),return_inverse=True);inv=inv.reshape(-1,3)
+    from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
+    e=np.concatenate([inv[:,[0,1]],inv[:,[1,2]]]);_,lab=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(len(u),len(u))),directed=False);fl=lab[inv[:,0]];st=next(texname(n,str(m))[0] for m in d['mats'] if 'body' in str(m).lower());im=cv2.cvtColor(cv2.imread(PD+f'tex/{st}_color.png'),cv2.COLOR_BGR2HSV).astype('f4');cu=U.mean(1)%1.;px=im[((1-cu[:,1])*(im.shape[0]-1)).astype(int),(cu[:,0]*(im.shape[1]-1)).astype(int)];skin=(np.abs(px[:,0]/180-.045)<.045)&(px[:,1]>50)&(px[:,1]<215)&(px[:,2]>95)
+    zc=z[F].mean(1);m=np.zeros(nv);keep=np.zeros(nv)
+    for i in np.unique(fl[body]):
+        q=(fl==i)&body
+        if skin[q].mean()>.6 and q.sum()<.16*body.sum(): keep[F[q].ravel()]=1;continue
+        w=np.ones(nv) if zc[q].mean()>.56 else np.clip((z-.470)/.035,0,1);a=np.unique(F[q]);m[a]=np.maximum(m[a],w[a])
+    hd=np.unique(F[~body]);m[hd]=0;m[keep>0]=0;_K[n]=(m.astype('f4'),z.astype('f4'));return _K[n]
+def m_coat(st,seed,col,quilt,base):
+    """the figure's own cloth below, a coat over it: stitched in channels, or plain wool"""
+    k=('coat',st,seed)
+    if k in _T: return _T[k]
+    m=base.copy();g=NT.__new__(NT);g.t=m.node_tree;M=g.math;b=next(q for q in g.t.nodes if q.type=='BSDF_PRINCIPLED');a=g('VertexColor',_set={'layer_name':'Coat'}).outputs[0];q=g('SeparateColor',i0=a).outputs;w=g.ramp(q[0],.35,.55);uv=g('TexCoord').outputs['UV'];n=g.noise(uv,34.,5,.62);f=g.noise(uv,160.,3,.6);src=b.inputs['Base Color'].links[0].from_socket;cc=g.mix(1.,tuple(col),g.mix(n,(.78,.78,.78),(1.18,1.18,1.18)),'MULTIPLY')
+    if quilt: ph=M('MULTIPLY',q[1],math.pi/quilt);s1=M('POWER',M('ABSOLUTE',M('SINE',M('ADD',ph,M('MULTIPLY',n,.5)))),.55);cc=g.mix(g.ramp(s1,.42,.05),cc,tuple(x*.45 for x in col));h=M('ADD',M('MULTIPLY',s1,.020),M('MULTIPLY',n,.012))
+    else: h=M('ADD',M('MULTIPLY',n,.012),M('MULTIPLY',f,.002))
+    g.put(b.inputs['Base Color'],g.mix(w,src,cc));g.put(b.inputs['Roughness'],g.mix(w,(.78,)*3,(.50,)*3 if quilt else (.92,)*3));old=b.inputs['Normal'].links[0].from_socket if b.inputs['Normal'].is_linked else None;bn=g.bump(h,1.,1.);
+    if old is None: g.put(b.inputs['Normal'],bn)
+    else: mx=g('Mix',_set={'data_type':'VECTOR'});g.put(mx.inputs[0],w);g.put(mx.inputs[4],old);g.put(mx.inputs[5],bn);g.put(b.inputs['Normal'],mx.outputs[1])
+    _T[k]=m;return m
 class Person:
     def __init__(s,name,clip,seed,path=None,at=(0,0),yaw=0.,speed=None,h=None,phase=None,bai=None,grey=0.,stoop=0.):
         r=np.random.default_rng(seed);d=data(name);s.v=d['v_'+clip];s.pel=d['p_'+clip];s.rate=1.;s.stoop=stoop
@@ -58,12 +85,37 @@ class Person:
         s.n=name;s.bai=bai;col=None
         if bai:
             v=s.v[0];z=(v[:,2]-v[:,2].min())/np.ptp(v[:,2]);q=BAI[bai][seed%3];l=np.array([-s.dir[1],s.dir[0]]);c0=np.median(v[(z>.55)&(z<.62)][:,:2],0);lat=np.abs((v[:,:2]-c0)@l);fr=(v[:,:2]-c0)@s.dir;c=np.where((z<.54)[:,None],q[3],q[1]);c=np.where(((z>.53)&(z<.845)&(lat<.150+.02*(z>.7)))[:,None],q[0],c);c=np.where(((z>.27)&(z<.56)&(fr>-.03)&(lat<.16))[:,None],q[2],c);col=c[d['F']]
-        s.o=mesh(f'{name}_{seed}',s.v[0],d['F'],M,uv=d['U'],fmat=d['M'],smooth=True,**({'col':col} if col is not None else {}))
+        s.coat=None;F_,U_,Mi_=d['F'],d['U'],d['M'];V_=s.v[0]
+        if COATS[0] and not bai and np.random.default_rng(seed+9000).random()<COATS[0]:
+            q=np.random.default_rng(seed+9100);m_,z_=zones(name,d);kid='Child' in name;col_=np.array(CC[q.choice(len(CC),p=np.array([x[1] for x in CC])/sum(x[1] for x in CC))][0] if not kid else [(.42,.03,.03),(.50,.32,.03),(.45,.16,.20),(.04,.10,.28),(.30,.40,.42)][int(q.integers(0,5))])*q.uniform(.8,1.25);quilt=0 if q.random()<(.0 if kid else .33) else q.uniform(.060,.105);th=(q.uniform(.020,.036) if quilt else q.uniform(.008,.016))*(.8 if kid else 1);ln=not kid and q.random()<(.40 if 'Female' in name else .22);nv=len(m_);H_=np.ptp(s.v[0][:,2])/1.7
+            ct=np.zeros((nv+(CN*CL if ln else 0),4),'f4');ct[:nv,0]=m_;ct[:nv,1]=z_*1.7;ct[:,3]=1.
+            if ln:
+                ct[nv:,0]=1.;ct[nv:,1]=np.repeat(np.linspace(.54,.54-.17,CL)*1.7,CN);i=np.arange(CN*CL).reshape(CL,CN)+nv;a_=np.stack([i[:-1],np.roll(i[:-1],-1,1),np.roll(i[1:],-1,1),i[1:]],-1).reshape(-1,4);t_=np.concatenate([a_[:,[0,2,1]],a_[:,[0,3,2]]]);bi=next(j for j,m in enumerate(d['mats']) if 'body' in str(m).lower());uu=np.stack([np.tile(np.arange(CN)/CN,CL),np.repeat(np.arange(CL)/CL,CN)],-1)*.3;F_=np.concatenate([F_,t_]);U_=np.concatenate([U_,uu[t_-nv]]);Mi_=np.concatenate([Mi_,np.full(len(t_),bi)])
+            s.coat=dict(m=m_,F=d['F'],th=th*H_,ln=ln,hood=q.uniform(.03,.055)*H_ if (quilt and q.random()<.75) or kid else 0.,z=z_,lv=(.53-(q.uniform(.12,.21))*np.linspace(0,1,CL)) if ln else None,nv=nv);M=[m_coat(texname(name,str(x))[0],seed,col_,quilt,y) if 'body' in str(x).lower() else y for x,y in zip(d['mats'],M)];V_=s.wear(s.v[0])
+        s.o=mesh(f'{name}_{seed}',V_,F_,M,uv=U_,fmat=Mi_,smooth=True,**({'col':col} if col is not None else {}))
+        if s.coat: a=s.o.data.color_attributes.new('Coat','FLOAT_COLOR','POINT');a.data.foreach_set('color',ct.ravel())
+        lo=float(s.v.min());hi=float(s.v.max());s.q=(lo,(hi-lo)/65535);s.v=np.round((s.v-lo)/s.q[1]).astype(np.uint16)     # a crowd of long clips: two bytes a number instead of four
+    def wear(s,v):
+        """put the padding on: outward along the skin, a hood behind the neck, a skirt to the knee that wraps both legs"""
+        k=s.coat;F=k['F'];n=np.cross(v[F[:,1]]-v[F[:,0]],v[F[:,2]]-v[F[:,0]]);N=np.stack([np.bincount(F.ravel(),np.repeat(n[:,j],3),len(v)) for j in range(3)],1);N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9;w=v+N*(k['m']*k['th'])[:,None]
+        if k['hood']: h=np.exp(-((k['z']-.845)/.022)**2)*k['m']*np.clip(-(N[:,:2]@s.dir)*1.4,0,1)*k['hood'];w[:,:2]-=s.dir[None]*h[:,None];w[:,2]+=h*.25
+        if k['ln']:
+            H=np.ptp(v[:,2]);z0=v[:,2].min();a=np.arange(CN)*2*np.pi/CN;u=np.stack([np.cos(a),np.sin(a)],1);zz=(v[:,2]-z0)/H;leg=k['z']<.56;R=[];C=[]
+            for l in k['lv']:
+                q=w[leg&(np.abs(zz-l)<.035)][:,:2]
+                if len(q)<6: q=w[leg&(np.abs(zz-l)<.09)][:,:2]
+                c=(q.max(0)+q.min(0))/2;C.append(c);R.append(((q-c)@u.T).max(0))
+            R=np.array(R);C=np.array(C);R=(R+np.roll(R,1,1)+np.roll(R,-1,1))/3;R[1:]=np.maximum(R[1:],R[:1]*.92);R=R*np.linspace(1.0,1.05,CL)[:,None]+k['th']*.9
+            # close the ring to its convex outline: distance along u of the support polygon
+            du=np.cos(a[:,None]-a[None]);X=np.stack([np.where(du>.2,R[i][None]/np.maximum(du,.2),9.).min(1) for i in range(CL)]);S=np.concatenate([np.c_[C[i]+u*X[i][:,None],np.full(CN,z0+k['lv'][i]*H)] for i in range(CL)]);w=np.concatenate([w,S])
+        return w.astype('f4')
+    def v_neck(s,v):
+        return np.r_[v[s.ic].mean(0)[:2]*.45+v[s.ih].mean(0)[:2]*.55,v[s.ih][:,2].max()-.265*s.o_h]
     def pts(s,t,ground):
         f=((t+s.t0)*30*(s.rate if s.walk else .9))%(s.nf-1);i=int(f);w=f-i
         if not s.walk:                                                                       # stand-still clips run there and back so there is no jump
             L=2*(s.nf-1);f=((t+s.t0)*28)%L;f=L-f if f>s.nf-1 else f;i=min(int(f),s.nf-2);w=f-i
-        v=(s.v[i]*(1-w)+s.v[i+1]*w)*s.k;p,yaw=(s.path(s.speed*t) if s.path else (s.at,s.yaw));
+        v=((s.v[i]*(1-w)+s.v[i+1]*w)*s.q[1]+s.q[0]);v=(s.wear(v) if s.coat else v)*s.k;p,yaw=(s.path(s.speed*t) if s.path else (s.at,s.yaw));
         if s.stoop: v=v.copy();z=v[:,2];h=np.ptp(z);u=np.clip((z-z.min()-.52*h)/(.48*h),0,1);v[:,:2]+=s.dir*(s.stoop*h*.5*u**1.4)[:,None];v[:,2]-=s.stoop*h*.10*u**1.5
         a=yaw-math.atan2(s.dir[1],s.dir[0]);c,q=math.cos(a),math.sin(a);x=v[:,0]*c-v[:,1]*q+p[0];y=v[:,0]*q+v[:,1]*c+p[1];g0=ground(p[0],p[1]);gx=np.clip((ground(p[0]+.4,p[1])-ground(p[0]-.4,p[1]))/.8,-.09,.09);gy=np.clip((ground(p[0],p[1]+.4)-ground(p[0],p[1]-.4))/.8,-.09,.09);w3=np.stack([x,y,v[:,2]+g0+(gx*(x-p[0])+gy*(y-p[1]))*np.clip(1.2-v[:,2],0,1)],1).astype('f4');return w3,p,yaw
     def update(s,t,ground=lambda x,y:0.):
@@ -100,6 +152,12 @@ def acc_mesh(kind,seed):
         w=NT('baiwhite');pw=w('NewGeometry').outputs['Position'];mw=w.done(w('BsdfPrincipled',Base_Color=(.82,.82,.80),Roughness=.95));u=g('SeparateXYZ',Vector=g('TexCoord').outputs['Object']);fl=g('TexVoronoi',Vector=g('TexCoord').outputs['Object'],Scale=62.);cc=g.mix(g.ramp(fl.outputs['Distance'],.28,.36),g.mix(g('SeparateColor',i0=fl.outputs['Color']).outputs[0],(.62,.05,.10),(.80,.42,.12)),(.72,.05,.08) if seed%2 else (.10,.30,.42));o=mesh('baihat',np.concatenate(V),np.array(F),[g.done(g('BsdfPrincipled',Base_Color=cc,Roughness=.85)),mw],fmat=np.array(FM),smooth=True)
     elif kind=='scarf':                                                                      # an older villager's wound cloth
         n=26;a=np.arange(n)*2*np.pi/n;V=np.concatenate([np.stack([R_*np.cos(a)*1.0*(1+.03*np.sin(3*a+seed)),R_*np.sin(a)*.98,z+.012*np.sin(2*a+seed)],1) for R_,z in((.088,-.036),(.098,-.022),(.102,.006),(.099,.040),(.086,.068),(.054,.090),(0,.098))]);i=np.arange(len(V)).reshape(-1,n);F=np.stack([i[:-1],np.roll(i[:-1],-1,1),np.roll(i[1:],-1,1),i[1:]],-1).reshape(-1,4);hc=[(.035,.05,.12),(.05,.09,.19),(.03,.03,.04)][seed%3];o=mesh('scarf',V,F,[g.done(g('BsdfPrincipled',Base_Color=g.mix(g.noise(p,40.,4),tuple(q*.6 for q in hc),tuple(q*1.3 for q in hc)),Roughness=.95))],smooth=True)
+    elif kind=='beanie':                                                                     # knitted cap, turned up at the edge
+        n=26;a=np.arange(n)*2*np.pi/n;V=np.concatenate([np.stack([R_*np.cos(a)*1.02,R_*np.sin(a)*.97,z+.004*np.sin(2*a+seed)],1) for R_,z in((.094,-.040),(.104,-.036),(.106,-.004),(.100,.004),(.099,.034),(.086,.068),(.060,.094),(.026,.108),(0,.112))]);i=np.arange(len(V)).reshape(-1,n);F=np.stack([i[:-1],np.roll(i[:-1],-1,1),np.roll(i[1:],-1,1),i[1:]],-1).reshape(-1,4);hc=[(.02,.02,.022),(.32,.30,.27),(.28,.03,.03),(.05,.08,.14),(.36,.25,.13),(.12,.12,.12)][seed%6];ob=g('TexCoord').outputs['Object'];z_=g('SeparateXYZ',Vector=ob);rb=g.math('SINE',g.math('MULTIPLY',g.math('ARCTAN2',z_.outputs[1],z_.outputs[0]),40.));o=mesh('beanie',V,F,[g.done(g('BsdfPrincipled',Base_Color=g.mix(g.ramp(rb,-.8,.6),tuple(q*.55 for q in hc),tuple(q*1.1 for q in hc)),Roughness=.97,Normal=g.bump(rb,.0025)))],smooth=True)
+    elif kind=='muffler':                                                                    # a scarf wound once, one end hanging
+        n,m=26,10;a=np.arange(n)*2*np.pi/n;e=np.arange(m)*2*np.pi/m;V=[]
+        for q in a: rr=.030*(1+.18*math.sin(3*q+seed)+.10*math.sin(7*q));V.append(np.stack([(.076+rr*np.cos(e))*math.cos(q),(.084+rr*np.cos(e))*math.sin(q),1.35*rr*np.sin(e)-.018*math.sin(q)],1))
+        V=np.concatenate(V);i=np.arange(n*m).reshape(n,m);F=np.stack([i,np.roll(i,-1,0),np.roll(np.roll(i,-1,0),-1,1),np.roll(i,-1,1)],-1).reshape(-1,4);t=np.linspace(0,1,7);E=np.concatenate([np.stack([np.array([-.03,.045])+.012*math.sin(5*q),np.array([-.112,-.118])-.020*math.sin(2.6*q),np.full(2,-.01-.30*q)],1) for q in t]);j=np.arange(14).reshape(7,2)+n*m;F=np.concatenate([F,np.stack([j[:-1,0],j[:-1,1],j[1:,1],j[1:,0]],-1)]);V=np.concatenate([V,E]);hc=[(.30,.02,.025),(.45,.42,.37),(.05,.05,.055),(.24,.17,.10),(.08,.12,.22),(.38,.26,.05)][seed%6];o=mesh('muffler',V,F,[g.done(g('BsdfPrincipled',Base_Color=g.mix(g.noise(p,55.,4),tuple(q*.6 for q in hc),tuple(q*1.2 for q in hc)),Roughness=.95))],smooth=True)
     elif kind=='basket':                                                                     # split-bamboo back basket, greens on top
         n=30;a=np.arange(n)*2*np.pi/n;V=[];
         for R_,z in((.10,-.22),(.125,-.20),(.150,-.05),(.180,.12),(.198,.215),(.206,.225),(.190,.222),(.150,.14)): V.append(np.stack([R_*np.cos(a),R_*np.sin(a)*.82,np.full(n,z)],1))
@@ -109,7 +167,7 @@ def acc_mesh(kind,seed):
     d=o.data;bpy.data.objects.remove(o);_A[k]=d;return d
 def dress(P,seed):
     """give a walking or standing person things to carry"""
-    r=np.random.default_rng(seed);kid='Child' in P.n;fem='Female' in P.n;P.acc=[];v=P.v[0];z=v[:,2];H=np.ptp(z);c=np.hypot(v[:,0],v[:,1]-0)<.16;P.ic=np.where((z>z.min()+.70*H)&(z<z.min()+.78*H)&c)[0];P.ih=np.where(z>z.min()+.965*H)[0]
+    r=np.random.default_rng(seed);kid='Child' in P.n;fem='Female' in P.n;P.acc=[];v=P.v[0]*P.q[1]+P.q[0];z=v[:,2];H=np.ptp(z);c=np.hypot(v[:,0],v[:,1]-0)<.16;P.ic=np.where((z>z.min()+.70*H)&(z<z.min()+.78*H)&c)[0];P.ih=np.where(z>z.min()+.965*H)[0];P.o_h=H*P.k/1.7
     def put(kind): d=acc_mesh(kind,int(r.integers(0,60)));o=bpy.data.objects.new(kind,d);bpy.context.scene.collection.objects.link(o);P.acc.append((kind,o,r.choice([-1,1]),r.normal(0,1,3)))
     if len(P.ic)<5: return P
     if P.bai=='young': put('baihat');return put('tote') or P if r.random()<.4 else P
@@ -121,7 +179,8 @@ def dress(P,seed):
     elif r.random()<.40 and not kid: put('tote')
     q=r.random()
     if q<(.20 if fem else .03) and not kid: put('parasol')
-    elif q<(.45 if fem else .30): put('hat')
+    elif q<(.45 if fem else .30): put('beanie' if COATS[0] and r.random()<.55 else 'hat')
+    if COATS[0] and r.random()<(.38 if fem else .16): put('muffler')
     return P
 def carry(P,v,a):
     """v: posed body in world metres, a: heading"""
@@ -130,7 +189,8 @@ def carry(P,v,a):
         if kind=='pack': q=np.r_[c[:2]-d*.215,c[2]-.02];e=(.10+.02*j[0],0,a+math.pi/2)
         elif kind in('tote','purse'): q=np.r_[c[:2]+l*sd*.25-d*.02,c[2]-.32];e=(0,.05*j[0],a)
         elif kind=='basket': q=np.r_[c[:2]-d*.29,c[2]-.10];e=(.09+.02*j[0],0,a+math.pi/2)
-        elif kind in('baihat','scarf'): q=np.r_[h[:2]-d*.004,top-.086];e=(0,0,a+math.pi/2)
+        elif kind=='muffler': q=np.r_[P.v_neck(v)];e=(0,0,a+math.pi/2)
+        elif kind in('baihat','scarf','beanie'): q=np.r_[h[:2]-d*.004,top-.086];e=(0,0,a+math.pi/2)
         elif kind=='hat': q=np.r_[h[:2]-d*.005,top-.092];e=(0,0,a+math.pi/2)
         else: q=np.r_[h[:2]+l*sd*.13+d*.04,top+.12+.03*j[0]];e=(.10*j[1],.12*j[2]-.12*sd,a)
         o.location=q;o.rotation_euler=e

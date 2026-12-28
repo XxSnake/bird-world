@@ -32,6 +32,7 @@ def shoot(lin,seed=0,exp=1.,wb=(1.02,1,.97),noise=.0022,ca=.0005,vig=.16,bloom=.
     if ev and fr is not None: exp=exp*2**float(np.interp(fr,*zip(*ev)))                      # the iris: [frame, stops] pairs
     h,w=lin.shape[:2];x=np.nan_to_num(lin.astype('f4'));x=(sunflare(x,flare/exp,sun) if flare else x)*exp*np.array(wb,'f4');x=openshade(np.minimum(x,40),fill) if fill else np.minimum(x,40);b=np.minimum(x,9);g=sum(cv2.GaussianBlur(b,(0,0),w*s)*k for s,k in((.0025,.5),(.012,.3),(.07,.2)));x=x*(1-bloom)+g*bloom+veil
     if isinstance(soft,(list,tuple)): soft=float(np.interp(fr or 0,*zip(*soft)))
+    if isinstance(sat,(list,tuple)): sat=float(np.interp(fr or 0,*zip(*sat)))
     if soft: x=cv2.GaussianBlur(np.minimum(x,6.),(0,0),soft*w/1920)                          # no lens draws the rim of a white opening as a staircase: light bleeds a photosite or so over it
     yy,xx=np.mgrid[0:h,0:w].astype('f4');cx,cy=(w-1)/2,(h-1)/2;r2=((xx-cx)**2+(yy-cy)**2)/(cx*cx+cy*cy);x*=(1/(1+vig*r2)**2)[...,None]
     if ca:
