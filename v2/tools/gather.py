@@ -52,15 +52,29 @@ def stray(x,A=None,D=None,k=2.2,e=.006):
     return np.where(bad[...,None],x*(m*(1.15 if D is None else k*.8)/np.maximum(l,1e-6))[...,None],x)
 def air(y,X,c):
     """kilometres of moving air stand between the lens and a far slope: single sunlit crowns melt into the tone of the wood around them, the outline of the ridge stays"""
-    H,L=y.shape[:2];d=np.linalg.norm(X-np.array(c,'f4'),axis=2);sky=(X==0).all(2);d[sky]=0;w=np.clip((d-900.)/2600.,0,1);w=(w*w*(3-2*w))[...,None].astype('f4');m=(d>900.).astype('f4')
+    H,L=y.shape[:2];d=np.linalg.norm(X-np.array(c,'f4'),axis=2);sky=(X==0).all(2);d[sky]=0;w=np.clip((d-650.)/1150.,0,1);w=(w*w*(3-2*w))[...,None].astype('f4');m=(d>650.).astype('f4')
     if not m.any(): return y
-    med=np.stack([cv2.medianBlur(np.where(m>0,y[...,i],y[...,i]).astype('f4'),5) for i in range(3)],-1);z=np.where(sky[...,None],y,np.minimum(y,med*1.14+.004)*w+y*(1-w));s=.95*L/1600;n=cv2.GaussianBlur(z*m[...,None],(0,0),s);q=cv2.GaussianBlur(m,(0,0),s)[...,None];b=n/np.maximum(q,1e-4)
+    med=np.stack([cv2.medianBlur(np.where(m>0,y[...,i],y[...,i]).astype('f4'),5) for i in range(3)],-1);z=np.where(sky[...,None],y,np.minimum(y,med*1.14+.004)*w+y*(1-w));s=1.2*L/1600;n=cv2.GaussianBlur(z*m[...,None],(0,0),s);q=cv2.GaussianBlur(m,(0,0),s)[...,None];b=n/np.maximum(q,1e-4)
     return np.where(m[...,None]>0,z*(1-.85*w)+b*.85*w,y)
+def flat(X,k=6):
+    """how plain the ground is under a pixel: 1 on roads and walls, 0 among leaves, tiles and railings"""
+    P=cv2.GaussianBlur(np.stack([cv2.medianBlur(X[...,i].astype('f4'),5) for i in range(3)],-1),(0,0),1.5);v=np.zeros(X.shape[:2],'f4')
+    H,L=v.shape
+    for ax in(0,1):
+        a,b=np.roll(P,k,ax),np.roll(P,-k,ax);u=np.linalg.norm(a+b-2*P,axis=2)/(np.linalg.norm(a-b,axis=2)+1e-4)
+        if ax==0: u[:k]=u[k];u[H-k:]=u[H-k-1]                                                # nothing lies beyond the edge of the picture: go by the nearest that has neighbours
+        else: u[:,:k]=u[:,k:k+1];u[:,L-k:]=u[:,L-k-1:L-k]
+        v=np.maximum(v,u)
+    v=cv2.blur(np.minimum(v,1.),(9,9));v[(X==0).all(2)]=1.;f=np.clip((.22-v)/.10,0,1).astype('f4');e=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(27,27));f=cv2.morphologyEx(cv2.copyMakeBorder(f,30,30,30,30,cv2.BORDER_REPLICATE),cv2.MORPH_CLOSE,e)[30:-30,30:-30]      # single leaves on the road belong to the road
+    return cv2.GaussianBlur(f,(0,0),1.5)
 def final(t,F,J,r=4,grain=.12,**k):
-    """the samples of nine frames laid together, a light hand of the denoiser over that, and a little of the bare samples back for grain"""
+    """the samples of nine frames laid together, a light hand of the denoiser over that, and a little of the bare samples back for grain.
+    Where plain ground lies in broken sun the samples are too wild for that (the denoiser would find worms in them): there the nine frames are denoised first and laid together afterwards"""
     from oidn import den
-    D,N,_,A=F[t];M,Q,n=gather(t,F,J,r,**k);w=np.clip((n-1.)/2.,0,1)[...,None];x=stray(N*(1-w)+M*w,A,D,4.,.012);aux=A*(1-w)+Q*w if A.shape[2] else None
-    y=den(x,aux[...,:3],aux[...,3:]) if aux is not None else den(x);y=stray(y,A,None,1.7,.003);y=air(y,F[t][2],J[str(t)]['loc']);x=np.where((F[t][2]==0).all(2)[...,None],x,np.minimum(x,y*1.6+.02));b=np.clip((n-1.2)/2.,0,1)[...,None];z=np.minimum(x,cv2.dilate(y,np.ones((3,3)))*2+.006);return y*(1-grain*(.4+.6*b))+z*grain*(.4+.6*b),n
+    D,N,X,A=F[t];na=A.shape[2];G={q:(a[0],a[1],a[2],np.concatenate([a[3],a[0]],2)) for q,a in F.items() if abs(q-t)<=r};M,Q,n=gather(t,G,J,r,**k);w=np.clip((n-1.)/2.,0,1)[...,None];E=D*(1-w)+Q[...,na:]*w;x=stray(N*(1-w)+M*w,A,D,4.,.012);aux=A*(1-w)+Q[...,:na]*w if na else None
+    y=den(x,aux[...,:3],aux[...,3:]) if na else den(x);sky=(X==0).all(2)[...,None]
+    l,m=x.mean(2),y.mean(2);wild=np.sqrt(cv2.blur((l-m)**2,(9,9)))/(cv2.blur(m,(9,9))+.004);q=(flat(X)*cv2.blur(cv2.dilate(np.clip((wild-.10)/.18,0,1).astype('f4'),np.ones((15,15))),(15,15)))[...,None];lone=cv2.blur(cv2.dilate(np.clip(1.6-(n-1.),0,1).astype('f4')*(~sky[...,0]),np.ones((5,5))),(7,7))[...,None];q=np.maximum(q,lone);y=y*(1-q)+E*q      # behind somebody who walked on there is only this one frame to go by
+    y=stray(y,A,None,1.7,.003);y=air(y,X,J[str(t)]['loc']);x=np.where(sky,x,np.minimum(x,y*1.6+.02));b=np.clip((n-1.2)/2.,0,1)[...,None];g=grain*(.4+.6*b)*(1-.75*q);z=np.minimum(x,cv2.dilate(y,np.ones((3,3)))*2+.006);return y*(1-g)+z*g,n
 if __name__=='__main__':
     import time;d,a,b=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);r=int(sys.argv[4]) if len(sys.argv)>4 else 4;J=json.load(open(d+'/space.json'));os.makedirs(d+'/gathered',exist_ok=True);F={}
     for t in range(a,b+1):
@@ -68,4 +82,4 @@ if __name__=='__main__':
             if k<t-r: del F[k]
         for k in range(t-r,t+r+1):
             if k not in F and os.path.exists(f'{d}/{k:04d}.exr'): F[k]=read(f'{d}/{k:04d}.exr')
-        t0=time.time();o,n=final(t,F,J,r);np.save(f'{d}/gathered/{t:04d}.npy',o.astype('f2'));print(t,'mean frames per pixel',n.mean().round(2),'share over 4:',(n>4).mean().round(2),round(time.time()-t0,1),'s',flush=True)
+        t0=time.time();o,n=final(t,F,J,r);np.save(f'{d}/gathered/{t:04d}.npy',o.clip(0,6e4).astype('f2'));print(t,'mean frames per pixel',n.mean().round(2),'share over 4:',(n>4).mean().round(2),round(time.time()-t0,1),'s',flush=True)

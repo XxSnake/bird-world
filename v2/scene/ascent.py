@@ -334,6 +334,42 @@ def spurs(names,k=13,size=.62,both=.9,seed=6,stalk=True):
         for q in bpy.data.objects:
             if q.type=='MESH' and q.data==old: q.data=me
         old.name=nm+'_old';me.name=nm;bpy.data.meshes.remove(old);print('spurs',nm,n,'->',m)
+def leaftone():
+    """no two sides of a ginkgo turn on the same day: greener where the crown shades itself, paler at the tips, rust in patches; what lies on the ground is browner and lets less light through"""
+    from lib import NT
+    def tint(m,A,old):
+        t=m.node_tree;N=t.nodes;L=t.links;P=N.new('ShaderNodeNewGeometry').outputs['Position']
+        def noise(k,d,o=0.):
+            n=N.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=k;n.inputs['Detail'].default_value=d;v=N.new('ShaderNodeVectorMath');v.operation='ADD';v.inputs[1].default_value=(o,o*1.7,o*.6);L.new(P,v.inputs[0]);L.new(v.outputs[0],n.inputs['Vector']);return n.outputs[0]
+        def ramp(f,stops):
+            r=N.new('ShaderNodeValToRGB');e=r.color_ramp.elements
+            while len(e)<len(stops): e.new(.5)
+            for q,(x,c) in zip(e,stops): q.position=x;q.color=(*c,1)
+            L.new(f,r.inputs[0]);return r.outputs[0]
+        def mul(a,b):
+            q=N.new('ShaderNodeMix');q.data_type='RGBA';q.blend_type='MULTIPLY';q.inputs[0].default_value=1.;L.new(a,q.inputs[6]);L.new(b,q.inputs[7]);return q.outputs[2]
+        w=mul(ramp(noise(.95,3),A[0]),ramp(noise(21.,2,3.),A[1]))
+        for q in list(N):
+            i=q.inputs.get('Base Color') if q.type=='BSDF_PRINCIPLED' else q.inputs.get('Color') if q.type=='BSDF_TRANSLUCENT' else None
+            if i is None: continue
+            c=i.links[0].from_socket if i.links else None
+            if c: L.new(mul(c,w),i)
+            else: i.default_value=tuple(np.array(i.default_value[:3])*.9)+(1,)
+        m['toned']=1
+    crown=[[(.30,(.66,.80,.72)),(.42,(.88,.95,.86)),(.52,(1.02,1.,.95)),(.62,(1.10,1.06,1.10)),(.74,(1.02,.86,.70))],[(.30,(.58,.52,.42)),(.41,(.84,.82,.76)),(.52,(1.,1.,1.)),(.66,(1.14,1.15,1.40))]]
+    earth=[[(.34,(.52,.44,.38)),(.50,(.80,.72,.62)),(.66,(1.,.92,.82))],[(.36,(.34,.24,.22)),(.46,(.62,.50,.42)),(.54,(.92,.84,.76)),(.68,(1.12,1.10,1.20))]]
+    done={}
+    for o in bpy.data.objects:
+        if o.type!='MESH': continue
+        low=o.name.startswith('litter')
+        for k,m in enumerate(o.data.materials):
+            if m is None or not m.name.startswith('ginkgo_leaf') or m.get('toned'): continue
+            if low:
+                if m.name not in done: q=m.copy();q.name='fallen_leaf';tint(q,earth,m);done[m.name]=q
+                o.data.materials[k]=done[m.name]
+    for m in list(bpy.data.materials):
+        if m.name.startswith('ginkgo_leaf') and m.users and not m.get('toned') and m.node_tree: tint(m,crown,m)
+    print('leaf tones',[m.name for m in bpy.data.materials if m.get('toned')])
 def share():
     """the same car bought twice is one mesh in memory"""
     import hashlib;D={};n=0
@@ -411,7 +447,7 @@ def gate_shot(part=0):
     import film as f
     street_().GATE['real']=True                                                              # before anything asks for it: road, yards and trees outside depend on it
     E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK');bai.Kit.endvar=True;DR0[0]=-312 if part==1 else 168;HEDGE[0]=False;__import__('people').WINTER[0]=True;__import__('people').COATS[0]=.92;LAID[0]=1e9
-    sky(os.environ.get('SK','autumn_field_puresky'),E_('LA',228),E_('SS',1.6),tilt=E_('TL',5.6),sun=[.002]*3);sun_E=[4.45*E_('SB',2.3),3.86*E_('SB',2.3),2.80*E_('SB',2.3)];__import__('lib').sunlamp(max(sun_E),[q/max(sun_E) for q in sun_E]);E_('CS',1) and cloudshade((*W2(40.,0.),E_('CR',420.)),cover=E_('CC',.50),seed=(E_('CX',0.),E_('CY',0.)));__import__('basin').GULLY[0]=True;__import__('trees2').VARY[0]=True;__import__('trees2').GLOW[0]=E_('GL',.42);__import__('basin').CV[:]=[(.66,.72,.64),(1.32,1.26,1.18),2.4];f.basin();o=bpy.data.objects['in'];v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);k=corridor(v[:,0],v[:,1],-14,410,33.)|corridor(v[:,0],v[:,1],-82,-10,27.);v[k,2]-=1.6;k=HW(v[:,0],v[:,1],3.);v[k,2]-=1.2;k=corridor(v[:,0],v[:,1],-77.,13.,63.);v[k,2]-=2.6;k=corridor(v[:,0],v[:,1],-168.,-104.,30.);v[k,2]-=1.4;k=corridor(v[:,0],v[:,1],-86.,20.,72.);q_=v[k,:2];v[k,2]=np.minimum(v[k,2],__import__('westgate').zone(q_@EX,q_@EN)-.7);o.data.vertices.foreach_set('co',v.ravel());o.data.update();bpy.context.scene.cycles.diffuse_bounces=4;bpy.context.scene.cycles.max_bounces=9;bpy.context.scene.cycles.use_light_tree=False;bpy.context.scene.cycles.transparent_max_bounces=8
+    sky(os.environ.get('SK','autumn_field_puresky'),E_('LA',228),E_('SS',1.25),tilt=E_('TL',5.6),sun=[.002]*3);sun_E=[4.45*E_('SB',2.3),3.86*E_('SB',2.3),2.80*E_('SB',2.3)];__import__('lib').sunlamp(max(sun_E),[q/max(sun_E) for q in sun_E]);E_('CS',1) and cloudshade((*W2(40.,0.),E_('CR',420.)),cover=E_('CC',.50),seed=(E_('CX',0.),E_('CY',0.)));__import__('basin').GULLY[0]=True;__import__('trees2').VARY[0]=True;__import__('trees2').GLOW[0]=E_('GL',.42);__import__('basin').CV[:]=[(.66,.72,.64),(1.32,1.26,1.18),2.4];f.basin();o=bpy.data.objects['in'];v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);k=corridor(v[:,0],v[:,1],-14,410,33.)|corridor(v[:,0],v[:,1],-82,-10,27.);v[k,2]-=1.6;k=HW(v[:,0],v[:,1],3.);v[k,2]-=1.2;k=corridor(v[:,0],v[:,1],-77.,13.,63.);v[k,2]-=2.6;k=corridor(v[:,0],v[:,1],-168.,-104.,30.);v[k,2]-=1.4;k=corridor(v[:,0],v[:,1],-86.,20.,72.);q_=v[k,:2];v[k,2]=np.minimum(v[k,2],__import__('westgate').zone(q_@EX,q_@EN)-.7);o.data.vertices.foreach_set('co',v.ravel());o.data.update();bpy.context.scene.cycles.diffuse_bounces=4;bpy.context.scene.cycles.max_bounces=9;bpy.context.scene.cycles.use_light_tree=False;bpy.context.scene.cycles.transparent_max_bounces=8
     bs_=__import__('basin');bs_.FLEET[0]=fleet.variants;BX=(-13.,E_('W1',206. if part==1 else 150.),E_('WN',92.));BO=(-172.,-35.,E_('WO',104.));sk=lambda x,y:OUT(x,y)|HW(x,y,5.)|corridor(x,y,BX[0]-4,BX[1]+4,BX[2]+2)|corridor(x,y,BO[0]-4,BO[1]+4,BO[2]+2)|near_(x,y);near_=lambda x,y:np.any([np.hypot(x-a_,y-b_)<c_ for a_,b_,c_ in((-108.,-171.,9.),(-190.,-20.,30.),(-216.,14.,14.))],0) if E_('CLR',1) else x*0>1;import basin as bs;bs.WALL=E_('BW',.90);bs.MIXED[0]=True
     buildings(-500,0,2600,skip=sk);part!=1 and (bs.solar(2300,-600,0,7),bs.heaters(2100,-500,0));trees(-600,0,2300,skip=lambda x,y:corridor(x,y,-40,345,19.)|corridor(x,y,-285,-30,13.)|corridor(x,y,-80,12,47)|sk(x,y));part!=1 and (yard(),__import__('townlife').life(-420.,0.,1150.,skip=lambda x,y:sk(x,y)));forest((-6400,-4200,-180,2600),1/75.,skip=lambda x,y:np.abs((np.arctan2(y-W2(128,0)[1],x-W2(128,0)[0])-(AX+np.pi)+np.pi)%(2*np.pi)-np.pi)>.80)
     if not Q: part==1 or wards(BX);part==1 and wards((-13.,48.,70.),trees=260);part!=1 and (lawn(),__import__('yards').yards(lambda x,y:~(OUT(x,y)|WAY(x,y)|HW(x,y,12.)|corridor(x,y,-330,360,16.)|corridor(x,y,-80,12,52.)),W2=W2,EX=EX,EN=EN,cars=fleet.variants));wards(BO,33,380,'o');outside();highway();roads(-420,-60,620,skip=lambda x,y:HW(x,y,1.)|corridor(x,y,-80,16.,75.)|corridor(x,y,-14,345,14.)|(HW(x,y,30.)&~corridor(x,y,-300,-60,7.)),cskip=lambda x,y:corridor(x,y,-330,-60,8.)|HW(x,y,3.))
@@ -511,7 +547,7 @@ def gate_shot(part=0):
     for nm,cap in[('ground',(.082,.078,.056,1))]+[(m.name,(.15,.146,.14,1)) for m in bpy.data.materials if m.name.startswith('slab')]:                 # bare soil and flat roofs that the satellite saw glaring white are kept to the brightness of soil and old cement; not the snow
         t_=bpy.data.materials[nm].node_tree;g_=NT.__new__(NT);g_.t=t_;c_=next(n for n in t_.nodes if n.type=='BSDF_PRINCIPLED').inputs['Base Color'];x_=g_('MixRGB',_set={'blend_type':'DARKEN'});x_.inputs[2].default_value=cap;src=c_.links[0].from_socket;t_.links.new(src,x_.inputs[1]);t_.links.new(g_.ramp(g_('SeparateXYZ',Vector=g_('NewGeometry').outputs['Position']).outputs[2],650.,1050.,1.,0.),x_.inputs[0]);t_.links.new(x_.outputs[0],c_)
         next(n for n in t_.nodes if n.type=='BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value=.02        # against the sun at a grazing angle a microfacet sheen turns flat earth into a white sheet; earth has none
-    apply(vis=E_('LV',21000),H=E_('LH',1500),gain=E_('LG',.8),glow=E_('LW',.2),patch=E_('LP',.45),belt=(E_('BH',0),E_('BT',95),E_('BD',1.5),E_('BB',.7),2.5) if E_('BH',0) else None)
+    apply(vis=E_('LV',21000),H=E_('LH',1500),gain=E_('LG',.60),glow=E_('LW',.2),patch=E_('LP',.45),belt=(E_('BH',0),E_('BT',95),E_('BD',1.5),E_('BB',.7),2.5) if E_('BH',0) else None)
     if part!=1 and E_('SMK',0):                                                              # supper fires: thin blue smoke over a few courtyards
         eye=W2(120.,0.);sp=[(*W2(a_,b_),float(ground(*[np.array([q_]) for q_ in W2(a_,b_)])[0])+6.2,c_,eye) for a_,b_,c_ in((72,-38,.55),(38,44,.7),(6,-61,.8),(-95,58,.9))]
         roof.smoke(sp,wind=(-.30,.42))
@@ -526,7 +562,7 @@ def gate_shot(part=0):
             birds.flap(PG,pv,t,pig,PS)
     def upd(t): [p.update(t,(lambda x,y,z_=p.zf:z_) if hasattr(p,'zf') else PZ) for p in P];fall.update(t);fly_ and fly_(t);sc and sc.update(t);t<16.3 and flu.update(t,(.9+2.2*ease(t,9.8,11.2))*(1-ease(t,13.,16.2)))      # from forty metres up a leaf's own shiver is smaller than a pixel
     if part!=1 and 'k_road' in bpy.data.materials: [n.inputs['Specular IOR Level'].__setattr__('default_value',.04) for n in bpy.data.materials['k_road'].node_tree.nodes if n.type=='BSDF_PRINCIPLED']      # from the air wet-looking patches of sun on asphalt read as holes
-    strays(True);share();prune();sparse(r'(ever|euc|rust|gold|cyp|pine|fo_|fh_)',.45 if part==1 else .62)
+    strays(True);leaftone();share();prune();sparse(r'(ever|euc|rust|gold|cyp|pine|fo_|fh_)',.45 if part==1 else .62)
     if part!=1:                                                                              # low sun skims every ridge: old unglazed clay is dull, not polished
         for m in bpy.data.materials:
             if m.use_nodes and m.name.startswith(('k_dark','claytile','k_mort')): [setattr(n.inputs['Specular IOR Level'],'default_value',.12) for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED' and not n.inputs['Specular IOR Level'].is_linked]

@@ -2,7 +2,7 @@
 import sys;sys.path[:0]=['/home/user/bird-world/v2/making','/home/user/bird-world/v2/tools']
 from kit import *
 DUR=10.;F0=370                                                                               # the first frame of the film's shot that is shown
-ST=[('wire','几何','等高线与轮廓'),('clay','体块','没有颜色，只有形'),('noisy','光线','每个像素 8 条光路，带噪点'),('light','去噪','同一束斜阳，颜色都来自材质'),('final','镜头','光晕、暗角、颗粒、胶片的颜色')]
+ST=[('wire','几何','等高线与轮廓'),('clay','体块','没有颜色，只有形'),('noisy','光线','每个像素 8 条光路，带噪点'),('light','聚光','前后九帧的光路借来叠在一起，再轻轻去噪'),('final','镜头','光晕、暗角、颗粒、胶片的颜色')]
 AT=[.0,1.9,3.5,4.9,6.5]
 _C={}
 def pic(k,f):

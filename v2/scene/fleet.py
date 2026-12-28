@@ -26,7 +26,7 @@ def paint(o,mat,col,seed=0):
         m=m.copy();d.materials[i]=m;g=NT.__new__(NT);g.t=m.node_tree;b=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED');inp=b.inputs['Base Color'];src=inp.links[0].from_socket if inp.links else None;P=g('TexCoord').outputs['Object'];z=g('SeparateXYZ',Vector=P).outputs[2]
         if src is not None: lum=g('RGBToBW',Color=src).outputs[0];c=g.mix(g.ramp(lum,.01,.07),src,PAINT[col])
         else: c=g.mix(0.,PAINT[col],PAINT[col])
-        du=g.math('MULTIPLY',g.ramp(z,.95,.25,0,.75),g.ramp(g.noise(P,2.2,5,.6),.30,.62));c=g.mix(du,c,(.17,.145,.11));inp.default_value=(*PAINT[col],1);g.put(inp,c);b.inputs['Metallic'].default_value=0. if col in('white','red') else .35;[b.inputs[k].links and g.t.links.remove(b.inputs[k].links[0]) for k in('Metallic','Roughness')];b.inputs['Roughness'].default_value=.38;b.inputs['Coat Weight'].default_value=.8;b.inputs['Coat Roughness'].default_value=.06
+        du=g.math('MULTIPLY',g.ramp(z,.95,.25,0,.75),g.ramp(g.noise(P,2.2,5,.6),.30,.62));du=g.math('MAXIMUM',du,g.ramp(g.noise(P,3.1,6,.7),.34,.70,.05,.24));c=g.mix(du,c,(.17,.145,.11));inp.default_value=(*PAINT[col],1);g.put(inp,c);b.inputs['Metallic'].default_value=0. if col in('white','red') else .35;[b.inputs[k].links and g.t.links.remove(b.inputs[k].links[0]) for k in('Metallic','Roughness')];b.inputs['Roughness'].default_value=.38;b.inputs['Coat Weight'].default_value=.8;b.inputs['Coat Roughness'].default_value=.06
     return n
 def lighten(o,most):
     n=len(o.data.polygons)
@@ -60,6 +60,13 @@ def model(key,most=22000):
         if nm=='wheels' and b.inputs['Base Color'].is_linked:
             src=b.inputs['Base Color'].links[0].from_socket;x=m.node_tree.nodes.new('ShaderNodeHueSaturation');x.inputs['Value'].default_value=.30;x.inputs['Saturation'].default_value=.4;m.node_tree.links.new(src,x.inputs['Color']);m.node_tree.links.new(x.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.42;b.inputs['Metallic'].default_value=.3
         else: b.inputs['Base Color'].default_value=(.015,.015,.016,1) if nm=='platnomor' else (.20,.20,.205,1);b.inputs['Metallic'].default_value=.0 if nm=='platnomor' else .5;b.inputs['Roughness'].default_value=.45
+    METAL={'metal':((.27,.27,.275),.65,.40),'chrome':((.50,.50,.51),1.,.16),'Chrome':((.50,.50,.51),1.,.16),'metal_dark':((.10,.10,.10),.5,.5),'brakes':((.09,.085,.08),.4,.6),'mirror_left':((.4,.4,.41),1.,.06),'mirror_right':((.4,.4,.41),1.,.06),'rearlights_white':((.35,.35,.35),.3,.12),'Rims_Gray':((.16,.16,.16),.5,.45),'front_lamps':((.30,.30,.31),.6,.10)}
+    for m in o.data.materials:                                                                # bright parts came as white plastic: wheels, trim and lamps get their metal back
+        q=METAL.get(m.name.split('.')[0]) if m and m.use_nodes else None;b=next((x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'),None) if q else None
+        if b is None: continue
+        for k,v in(('Base Color',(*q[0],1)),('Metallic',q[1]),('Roughness',q[2])):
+            for l_ in list(b.inputs[k].links): m.node_tree.links.remove(l_)
+            b.inputs[k].default_value=v
     for m in o.data.materials:                                                                # windows: dark, and they answer the sky
         if m is None or not m.use_nodes: continue
         b=next((x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'),None)
@@ -67,7 +74,8 @@ def model(key,most=22000):
             t=m.node_tree
             for k in('Base Color','Alpha','Transmission Weight','Roughness','Metallic'):
                 for q in list(b.inputs[k].links): t.links.remove(q)
-            b.inputs['Base Color'].default_value=(.012,.014,.016,1);b.inputs['Alpha'].default_value=1.;b.inputs['Transmission Weight'].default_value=0.;b.inputs['Metallic'].default_value=0.;b.inputs['Roughness'].default_value=.05
+            b.inputs['Base Color'].default_value=(.012,.014,.016,1);b.inputs['Alpha'].default_value=1.;b.inputs['Transmission Weight'].default_value=0.;b.inputs['Metallic'].default_value=0.
+            g=NT.__new__(NT);g.t=t;w=g.ramp(g.noise(g('TexCoord').outputs['Object'],2.6,6,.72),.36,.68);g.put(b.inputs['Base Color'],g.mix(w,(.014,.015,.017),(.050,.046,.039)));g.put(b.inputs['Roughness'],g.ramp(w,0.,1.,.05,.20))      # nobody has washed these windows since the last rain
     return o
 import re
 _P={}
