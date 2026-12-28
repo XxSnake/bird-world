@@ -17,7 +17,7 @@ def mere_shot():
     m=4200;a_=rr.random(m);px=S+np.outer(58+185*a_,d)+np.outer(-25.5-52*a_+rr.normal(0,1.8,m)*(1+1.2*np.sin(a_*19)),n);h_=rr.uniform(.35,1.5,m)*(.4+.6*(np.sin(a_*31)+1)/2);t_=rr.random(m)*6.28;ln=rr.normal(0,.25,(m,2))*h_[:,None];w_=np.stack([np.cos(t_),np.sin(t_)],1)*.009;V_=np.stack([np.c_[px-w_,np.full(m,LAKE-.3)],np.c_[px+w_,np.full(m,LAKE-.3)],np.c_[px+ln+w_*.3,LAKE+h_],np.c_[px+ln-w_*.3,LAKE+h_]],1).reshape(-1,3);g=NT('sedge');mesh('sedge',V_,np.arange(4*m).reshape(-1,4),g.done(g('BsdfPrincipled',Base_Color=(.20,.15,.07),Roughness=.8)))
     ha=math.atan2(d[1],d[0]);sea=Sea(heading=ha,half=50,na=1150,calm=((*(S+d*108-n*33),ha-.30,62,19,.16),(*(S+d*150-n*52),ha-.30,60,20,.2),(*(S+d*230+n*46),ha+.5,90,24,.35)));r=np.random.default_rng(14)
     # the flock: from behind the trees across the sun's road; two that keep the bird company; a few far ones
-    N=30;G,v0=gulls(N,4);nf=21
+    N=30;import birds;G,v0=birds.flock(N,4,'gull');nf=21
     fl=np.stack([r.normal(0,8.5,nf),r.normal(0,11.,nf),np.abs(r.normal(0,1.6,nf)),r.normal(0,.5,nf),r.normal(0,.6,nf)],1);far=np.stack([r.uniform(190,420,N-nf-2),r.uniform(-120,90,N-nf-2),r.gamma(1.6,2.2,N-nf-2)+1.,r.normal(0,2.,N-nf-2),r.normal(0,2.4,N-nf-2)],1)
     def path(i,t):
         w=lambda k,a,f_: a*noise1(t,k+7*i,f_)
@@ -25,7 +25,7 @@ def mere_shot():
         elif i<nf+2: k=i-nf;q_=C_(min(t,15.4));s=q_[0]+(16.5,23.)[k]+(1.2*(t-11)*(t>8))+w(23,.8,.4);m_=q_[1]+(6.2,-4.4)[k]+(-.9,.5)[k]*(t-11)+w(24,.7,.4);h=q_[2]+(.9,2.2)[k]+w(25,.35,.5)+max(0.,9.2-t)*(1.6,2.)[k]
         else: a,b,c,ra,rb=far[i-nf-2];s=a+ra*(t-6);m_=b+rb*(t-6);h=c+w(26,.6,.4)
         q=S+d*s+n*m_;return (q[0],q[1],LAKE+max(.6,h))
-    def upd(t): sea.update(cam(t),t);flap(G,v0,t,path)
+    def upd(t): sea.update(cam(t),t);birds.flap(G,v0,t,path)
     apply(vis=E_('LV',28000),H=E_('LH',460),gain=E_('LG',.8),glow=E_('LW',.5))
     town=dict(org=[-7600.,-6000.,16000.],thick=7.,soft=12.,billow=10.,sigma=.0042,sunk=.35,skyk=.7,even=1.35,foot=1.3,plumes=0,base=.00002,near=None,far=15500.,steps=150,belt=[470.,58.,.0050,330.],wind=[2.6,1.])
     return Shot(cam,look,32,lambda t:.05*noise1(t,7,.45)+.10*math.sin(math.pi*smooth(t,2.6,6.2))-.09*math.sin(math.pi*smooth(t,6.4,9.8)),upd,dur=14,shut=.11,fog=dict(vis=28000.,town=town))

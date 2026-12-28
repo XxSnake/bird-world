@@ -16,7 +16,10 @@ P
 )
   if [ -z "$job" ]; then rm -f film/busy; sleep 20; continue; fi
   set -- $job; touch film/busy; echo "$(date +%H:%M:%S) $1 $2" >> film/farm.log
-  (cd scene; echo 900 > /proc/self/oom_score_adj; nice -n 3 env ${@:4} python3 film.py $1 $2 ../film/$1 $3 2>&1 | grep -E "^frame|Error|line [0-9]" >> ../film/farm.log)
+  # each long shot is drawn from one frozen copy of the scene code, so that work on other shots cannot shift anything between two batches; the three parts of the finale share theirs
+  C=$1; case $1 in fly|flya|rise) C=fin;; esac
+  [ -d code/$C ] || { mkdir -p code/$C; cp scene/*.py code/$C/; sed -i "s#/home/user/bird-world/v2/scene#/home/user/bird-world/v2/code/$C#" code/$C/*.py; }
+  (cd code/$C; echo 100 > /proc/self/oom_score_adj; nice -n 3 env ${@:4} python3 film.py $1 $2 ../../film/$1 $3 2>&1 | grep -E "^frame|Error|line [0-9]" >> ../../film/farm.log)
   L=$(cd film; for f in $(echo $2 | tr "," " "); do echo $1/$(printf %04d $f).exr; done | xargs -r ls 2>/dev/null)
   if grep -q '"town"' film/$1/fog.json 2>/dev/null; then (cd film; echo $L | xargs -r nice -n 10 python3 ../tools/settle.py) >> film/farm.log 2>&1       # the mist goes in for good, the positions go
   else

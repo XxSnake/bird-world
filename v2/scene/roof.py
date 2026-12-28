@@ -56,7 +56,7 @@ def flat_house(K,s0,s1,n0,n1,H,org,sol):
 def washing(spots,seed=5):
     """lines of drying clothes and quilts: each piece pegged at the top, bellied and creased"""
     r=np.random.default_rng(seed);V,F,C=[],[],[];nv=0;Lw=[]
-    pal=np.array([(.62,.60,.57),(.55,.54,.52),(.08,.12,.26),(.35,.06,.07),(.05,.05,.06),(.50,.36,.10),(.42,.20,.26),(.14,.26,.22),(.30,.36,.46),(.58,.42,.34)])
+    pal=np.array([(.62,.60,.57),(.55,.54,.52),(.08,.12,.26),(.35,.06,.07),(.05,.05,.06),(.50,.36,.10),(.42,.20,.26),(.14,.26,.22),(.30,.36,.46),(.58,.42,.34)]);pal=pal.mean(1,keepdims=True)*.42+pal*np.array([.60,.58,.55])                       # washed a hundred times
     for x,y,z,a,L in spots:
         d=np.array([math.cos(a),math.sin(a),0]);n=np.array([-d[1],d[0],0]);A=np.array([x,y,z])-d*L/2;Lw.append((A,A+d*L));u=.15
         while u<L-.5:
@@ -108,7 +108,7 @@ def lived(K,r,A,d,HM,c0,R0,free):
         Ds.append((*P(s0+r.uniform(.5,l-.5),n0+.3,.9),r.random()))
     frame(EX0)
     for i in r.choice(len(h),24): Ds.append((h[i,0]+r.normal(0,1.),h[i,1]+r.normal(0,1.),h[i,2]-.25,0))
-    if TK and bpy.data.meshes.get('tank'): instances(bpy.data.objects['tank'],np.array(TK),r.random(len(TK)),np.full(len(TK),1.12),'tk2')
+    if TK and bpy.data.meshes.get('tank'): tanks(np.array(TK),r,'tk2',1.08)
     if Wl: washing(Wl,11)
     if PT:
         PT=np.array(PT);pots=[ph_model(p)[0] for p in('potted_plant_01','potted_plant_02','potted_plant_04')];w=r.integers(0,3,len(PT))
@@ -124,7 +124,7 @@ def lived(K,r,A,d,HM,c0,R0,free):
         g=NT('tin');c=g('VertexColor',_set={'layer_name':'Col'}).outputs[0];p=g('NewGeometry').outputs['Position'];ru=g.ramp(g.noise(p,1.6,8,.68),.50,.66);c=g.mix(ru,c,g.mix(g.noise(p,9.,4),(.10,.045,.02),(.20,.10,.05)));mesh('tin',np.concatenate(V),np.concatenate(F),g.done(g('BsdfPrincipled',Base_Color=c,Metallic=g.mix(ru,(.35,.35,.35),(0,0,0)),Roughness=.55)),col=np.concatenate(C),smooth=True);print('tin patches',len(V))
 def smoke(spots,wind=(.55,.18)):
     """blue wood smoke of the morning stove: sheets turned to the camera, sheared by the same wind, torn, never opaque; it moves (material.update)"""
-    g=NT('smoke');uv=g('SeparateXYZ',Vector=g('TexCoord').outputs['UV']);u,v=uv.outputs[0],uv.outputs[1];M=g.math;p=g('NewGeometry').outputs['Position'];mv=g('Mapping',Vector=p);s_.append(mv);nz=g.noise(g.scale(mv.outputs[0],(.30,.30,.15)),1.,6,.58,1.6);big=g.noise(g.scale(mv.outputs[0],(.09,.09,.06)),1.,3,.5,.6);w=M('ADD',.05,M('MULTIPLY',v,.44));mid=M('ADD',.5,M('MULTIPLY',M('MULTIPLY',M('SUBTRACT',big,.5),v),.9));e=M('DIVIDE',M('SUBTRACT',u,mid),w);b=M('EXPONENT',M('MULTIPLY',M('MULTIPLY',e,e),-2.6));al=M('MULTIPLY',M('MULTIPLY',b,g.ramp(nz,.38,.80)),M('MULTIPLY',g.ramp(v,.0,.05),M('SUBTRACT',1.,g.ramp(v,.25,1.))));k_=g('SeparateColor',i0=g('VertexColor',_set={'layer_name':'Col'}).outputs[0]).outputs[0];al=M('MULTIPLY',al,M('MULTIPLY',k_,.42));t=g('BsdfTransparent',Color=(1,1,1));d=g('BsdfTranslucent',Color=(.74,.80,.92));d2=g('BsdfDiffuse',Color=(.55,.62,.74));a_=g('AddShader');g.put(a_.inputs[0],d);g.put(a_.inputs[1],d2);m=g('MixShader');g.put(m.inputs[0],al);g.put(m.inputs[1],t);g.put(m.inputs[2],a_)
+    g=NT('smoke');uv=g('SeparateXYZ',Vector=g('TexCoord').outputs['UV']);u,v=uv.outputs[0],uv.outputs[1];M=g.math;p=g('NewGeometry').outputs['Position'];mv=g('Mapping',Vector=p);s_.append(mv);nz=g.noise(g.scale(mv.outputs[0],(.30,.30,.15)),1.,6,.58,1.6);big=g.noise(g.scale(mv.outputs[0],(.09,.09,.06)),1.,3,.5,.6);w=M('ADD',.085,M('MULTIPLY',v,.44));mid=M('ADD',.5,M('MULTIPLY',M('MULTIPLY',M('SUBTRACT',big,.5),v),.9));e=M('DIVIDE',M('SUBTRACT',u,mid),w);b=M('EXPONENT',M('MULTIPLY',M('MULTIPLY',e,e),-2.6));al=M('MULTIPLY',M('MULTIPLY',b,M('ADD',M('MULTIPLY',M('SUBTRACT',1.,g.ramp(v,.0,.55)),.42),M('MULTIPLY',g.ramp(nz,.26,.80),M('ADD',.58,M('MULTIPLY',g.ramp(v,.0,.55),.42))))),M('MULTIPLY',g.ramp(v,-.10,.08),M('SUBTRACT',1.,g.ramp(v,.25,1.))));k_=g('SeparateColor',i0=g('VertexColor',_set={'layer_name':'Col'}).outputs[0]).outputs[0];al=M('MULTIPLY',al,M('MULTIPLY',k_,.42));t=g('BsdfTransparent',Color=(1,1,1));d=g('BsdfTranslucent',Color=(.74,.80,.92));d2=g('BsdfDiffuse',Color=(.55,.62,.74));a_=g('AddShader');g.put(a_.inputs[0],d);g.put(a_.inputs[1],d2);m=g('MixShader');g.put(m.inputs[0],al);g.put(m.inputs[1],t);g.put(m.inputs[2],a_)
     V,F,U,C=[],[],[],[];nv=0
     for q,(x,y,z,sc,cam) in enumerate(spots):
         dd=np.array([x-cam[0],y-cam[1]]);dd/=np.linalg.norm(dd);sd=np.array([-dd[1],dd[0]]);k=np.linspace(0,1,18);sh=(1.1,.55,1.7,.8,1.35)[q%5];den=(1.,.55,.75,.4,.6)[q%5];hh=(15,21,11,24,17)[q%5]
@@ -148,9 +148,21 @@ def dull(o,sat=.35,val=.55):
         if b is None: continue
         i=b.inputs['Base Color'];src=i.links[0].from_socket if i.links else tuple(i.default_value)[:3];g.put(i,g('HueSaturation',Hue=.5,Saturation=sat,Value=val,Fac=1.,Color=src).outputs[0])
     return o
+def tanks(P,r,name,sc=1.):
+    """water on the roofs, no two families from the same shop: the ribbed steel drum, a taller blue or white plastic one with a domed shoulder, a low black one, a box somebody had welded"""
+    if 'tankb' not in bpy.data.objects:
+        a=np.linspace(0,2*np.pi,29)[:-1];n=28
+        def turn(nm,pr,m): V=np.concatenate([np.stack([q*np.cos(a),q*np.sin(a),0*a+z],1) for q,z in pr]);F=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(len(pr)-1) for i in range(n)];mesh(nm,V,F,m,smooth=True)
+        rib=[(.40+.014*(k%2),.05+.075*k) for k in range(15)]
+        turn('tankb',[(.38,0)]+rib+[(.38,1.20),(.30,1.32),(.17,1.38),(.17,1.45),(.01,1.46)],bai.m_plain_('tkblue',(.10,.17,.27),.62));turn('tankw',[(.46,0),(.47,.1),(.465,.45),(.47,.8),(.42,.92),(.24,1.0),(.20,1.0),(.20,1.06),(.01,1.07)],bai.m_plain_('tkwhite',(.38,.375,.35),.7));turn('tankk',[(.52,0),(.55,.08),(.55,.55),(.47,.70),(.22,.78),(.22,.85),(.01,.86)],bai.m_plain_('tkblack',(.03,.03,.032),.55))
+        x,y,z=.62,.45,.80;mesh('tankq',np.array([(p*x,q*y,e) for e in(0,z) for p,q in((-1,-1),(1,-1),(1,1),(-1,1))]),[(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6,7)],bpy.data.objects['tank'].data.materials[0]);[setattr(bpy.data.objects[q],'hide_render',True) for q in('tankb','tankw','tankk','tankq')]
+    w=r.choice(5,len(P),p=[.34,.22,.18,.12,.14])
+    for j,nm in enumerate(('tank','tankb','tankw','tankk','tankq')):
+        i=w==j
+        if i.any(): instances(bpy.data.objects[nm],P[i],r.random(i.sum())*6.28 if j<4 else AX+r.normal(0,.12,i.sum()),r.uniform(.82,1.22,i.sum())*sc,name+nm,.012,r)
 def clutter(K,o,U,L,W,HM,free,c0,R0,r):
     """what people put on and between houses: solar heaters, steel tanks, pots, stools, washing"""
-    h=np.array(HM);k=r.choice(len(h),26,replace=False);sl=np.array([[*h[i,:2],h[i,2]-.45] for i in k]);so=dull(oglb('6d80a5',h=1.45));instances(so,sl[:14],np.full(14,AX-np.pi/2)+r.normal(0,.2,14),np.ones(14),'sol2',.02,r);a=np.linspace(0,2*np.pi,25)[:-1];V=np.concatenate([np.stack([.42*np.cos(a),.42*np.sin(a),0*a+z],1) for z in(0,.35,.37,.7,.72,1.05,1.15)]+[[[0,0,1.25]]]);n=24;F=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(6) for i in range(n)]+[(6*n+i,6*n+(i+1)%n,7*n,7*n) for i in range(n)];g=NT('steel');tank=mesh('tank',V,F,g.done(g('BsdfPrincipled',Base_Color=g.mix(g.noise(g('NewGeometry').outputs['Position'],5.,4,.6),(.24,.235,.22),(.46,.46,.45)),Metallic=1.,Roughness=.46)),smooth=True);instances(tank,sl[14:26],r.random(12),np.ones(12),'tanks',.0,r)
+    h=np.array(HM);k=r.choice(len(h),26,replace=False);sl=np.array([[*h[i,:2],h[i,2]-.45] for i in k]);so=dull(oglb('6d80a5',h=1.45));instances(so,sl[:14],np.full(14,AX-np.pi/2)+r.normal(0,.2,14),np.ones(14),'sol2',.02,r);a=np.linspace(0,2*np.pi,25)[:-1];V=np.concatenate([np.stack([.42*np.cos(a),.42*np.sin(a),0*a+z],1) for z in(0,.35,.37,.7,.72,1.05,1.15)]+[[[0,0,1.25]]]);n=24;F=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(6) for i in range(n)]+[(6*n+i,6*n+(i+1)%n,7*n,7*n) for i in range(n)];g=NT('steel');tank=mesh('tank',V,F,g.done(g('BsdfPrincipled',Base_Color=g.mix(g.noise(g('NewGeometry').outputs['Position'],5.,4,.6),(.24,.235,.22),(.46,.46,.45)),Metallic=1.,Roughness=.46)),smooth=True);tanks(sl[14:26],r,'tanks',1.)
     m=5000;a=r.random(m)*6.283;q=(R0-6)*np.sqrt(r.random(m));x,y=c0[0]+q*np.cos(a),c0[1]+q*np.sin(a);k=free(x,y,.35)&~free(x,y,1.1);x,y=x[k][:420],y[k][:420];z=ground(x,y)+.34;pots=[ph_model(p)[0] for p in('potted_plant_01','potted_plant_02','potted_plant_04','planter_box_02')];w=r.integers(0,4,len(x))
     for j,p in enumerate(pots): i=w==j;instances(p,np.stack([x[i],y[i],z[i]],1),r.random(i.sum())*6.28,r.uniform(.8,1.5,i.sum()),f'pot{j}',.0,r)
     m=1500;a=r.random(m)*6.283;q=(R0-6)*np.sqrt(r.random(m));x,y=c0[0]+q*np.cos(a),c0[1]+q*np.sin(a);k=free(x,y,1.4);x,y=x[k][:34],y[k][:34];washing([(a_,b_,float(ground(a_,b_))+r.uniform(2.1,2.6),AX+r.choice([0,1.571])+r.normal(0,.1),r.uniform(2.6,4.6)) for a_,b_ in zip(x,y)])
@@ -193,7 +205,7 @@ def flue(K,A,dp,dn,spots,seed=8):
     frame(EX0);return O
 def skyline(A,dp,dn,seed=19):
     """the edge of the old town is not a row of bare blocks: big trees between them, and on every flat roof a stair hut, a tank, a heater"""
-    r=np.random.default_rng(seed);n=900;a=r.uniform(170,470,n);b=a*np.tan(np.radians(r.uniform(-19,19,n)));p=A+a[:,None]*dp+b[:,None]*dn;k=(np.sin(b/17+2*np.sin(a/41))+np.sin(b/7+a/29)+r.normal(0,.35,n))>.30;p=p[k];g=shapely.from_wkb(np.load(G+'b_wkb.npy',allow_pickle=True));tr=shapely.STRtree(g);hit=np.unique(tr.query(shapely.points(p[:,0],p[:,1]),predicate='dwithin',distance=1.2)[0]);k=np.ones(len(p),bool);k[hit]=False;p=p[k][:170];plant(p[:,0],p[:,1],r.lognormal(2.0,.34,len(p)).clip(4,14.5),dict(ever0=.24,ever1=.15,ever2=.18,ever3=.12,euc0=.10,cyp1=.05,gold0=.10,rust0=.06),seed,'edge');print('edge trees',len(p))
+    r=np.random.default_rng(seed);n=900;a=r.uniform(170,470,n);b=a*np.tan(np.radians(r.uniform(-19,19,n)));p=A+a[:,None]*dp+b[:,None]*dn;k=(np.sin(b/17+2*np.sin(a/41))+np.sin(b/7+a/29)+r.normal(0,.35,n))>.30;p=p[k];g=shapely.from_wkb(np.load(G+'b_wkb.npy',allow_pickle=True));tr=shapely.STRtree(g);hit=np.unique(tr.query(shapely.points(p[:,0],p[:,1]),predicate='dwithin',distance=1.2)[0]);k=np.ones(len(p),bool);k[hit]=False;p=p[k][:170];plant(p[:,0],p[:,1],r.lognormal(2.0,.34,len(p)).clip(4,14.5),dict(ever0=.28,ever1=.16,ever2=.22,ever3=.16,euc0=.05,gold0=.08,rust0=.05),seed,'edge');print('edge trees',len(p))
     q=np.load(G+'tex/slabs.npy');u=q[:,:2]-A;k=(u@dp>120)&(u@dp<620)&(np.abs(u@dn)<.42*(u@dp))&(q[:,4]>2.4)&(q[:,5]>2.);q=q[k];V,F=[],[];T=[];Hx=[];nv=0
     for x,y,z,th,l,w in q[:,:6]:
         c,s=math.cos(th),math.sin(th);W=lambda i,j:(x+i*c-j*s,y+i*s+j*c)
@@ -202,7 +214,7 @@ def skyline(A,dp,dn,seed=19):
         for _ in range(int(r.integers(0,3))): T.append((*W(r.uniform(-.8,.8)*l,r.uniform(-.8,.8)*w),z+r.uniform(0,.9)))
         if r.random()<.5: Hx.append((*W(r.uniform(-.6,.6)*l,r.uniform(-.5,.5)*w),z))
     if V: mesh('huts',np.array(V),F,bai.m_plain_('hutc',(.27,.265,.25),.95));print('huts',len(V)//8,'tanks',len(T))
-    if T and 'tank' in bpy.data.objects: instances(bpy.data.objects['tank'],np.array(T),r.random(len(T)),r.uniform(.9,1.3,len(T)),'tk3')
+    if T and 'tank' in bpy.data.objects: tanks(np.array(T),r,'tk3',1.05)
     if Hx: instances(dull(oglb('6d80a5',h=1.45)),np.array(Hx),AX-np.pi/2+r.normal(0,.2,len(Hx)),np.ones(len(Hx)),'sol3',.02,r)
 def roof_shot():
     import film as f
@@ -246,7 +258,7 @@ def roof_shot():
         q=np.ones(len(px),bool)
         for c_,u_,l_,w_ in zip(ce,Ux,Lx,Wx): d_=np.stack([px-c_[0],py-c_[1]],1);q&=(np.abs(d_@u_)>l_/2+m)|(np.abs(d_@np.array([-u_[1],u_[0]]))>w_/2+m)
         return q
-    n_=2600;a_=r.random(n_)*6.283;q_=(R0+4)*np.sqrt(r.random(n_));px,py=c0[0]+q_*np.cos(a_),c0[1]+q_*np.sin(a_);k_=free(px,py,.9)&(np.hypot(px-554,py+363)>17);px,py=px[k_][:330],py[k_][:330];plant(px,py,r.lognormal(1.55,.42,len(px)).clip(1.4,9.5),dict(ever0=.24,ever1=.12,ever2=.26,ever3=.16,cyp2=.05,gold0=.08,rust0=.05,pine1=.04),14,'yard');print('yard trees',len(px));clutter(K,o,U,L,W,HM,free,c0,R0,r)
+    n_=2600;a_=r.random(n_)*6.283;q_=(R0+4)*np.sqrt(r.random(n_));px,py=c0[0]+q_*np.cos(a_),c0[1]+q_*np.sin(a_);k_=free(px,py,.9)&(np.hypot(px-554,py+363)>17);px,py=px[k_][:330],py[k_][:330];plant(px,py,r.lognormal(1.55,.42,len(px)).clip(1.4,9.5),dict(ever0=.26,ever1=.13,ever2=.28,ever3=.16,gold0=.08,rust0=.05,pine1=.04),14,'yard');print('yard trees',len(px));clutter(K,o,U,L,W,HM,free,c0,R0,r)
     dp=(B_-A)/np.linalg.norm(B_-A);lived(K,r,A,dp,HM,c0,R0,free);K.B and K.flush2()
     if K.acw:
         q=np.array(K.acw);h_=np.array(HM);kk=np.ones(len(q),bool)
@@ -264,7 +276,7 @@ def roof_shot():
         if not 12<(c_((s0+s1)/2,(n0+n1)/2)-A)@dp<150: continue
         ok_+=1
         for k_ in range(1+(ok_%3==0)):
-            a_,b_=c_(s0+(s1-s0)*r.uniform(.3,.6),n0+(n1-n0)*r.uniform(.25,.6));nm=['Female_Adult_14','Male_Adult_07','Female_Adult_09','Female_Adult_05','Male_Adult_12'][(ok_+2*k_)%5];sx='f' if 'Female' in nm else 'm';q_=dress(Person(nm,f"{sx}_{'gestic_talk_neutral_02' if k_ else 'idle_look_around_01'}",640+ok_+20*k_,at=(a_,b_),yaw=r.random()*6.28,h=1.58 if sx=='f' else 1.7),860+ok_+20*k_);q_.zf=org_+H_+.03;PP.append(q_)
+            a_,b_=c_(s0+(s1-s0)*r.uniform(.3,.6),n0+(n1-n0)*r.uniform(.25,.6));nm=['Female_Adult_14','Male_Adult_07','Female_Adult_09','Female_Adult_05','Male_Adult_12'][(ok_+2*k_)%5];sx='f' if 'Female' in nm else 'm';q_=dress(Person(nm,f"{sx}_{'gestic_talk_neutral_02' if k_ else 'idle_look_around_01'}",640+ok_+20*k_,at=(a_,b_),yaw=r.random()*6.28,h=1.58 if sx=='f' else 1.7),860+ok_+20*k_);q_.zf=org_+H_+.03;[bpy.data.objects.remove(x[1]) for x in getattr(q_,'acc',None) or [] if x[0]=='parasol'];q_.acc=[x for x in getattr(q_,'acc',None) or [] if x[0]!='parasol'];PP.append(q_)      # nobody sits under a parasol up there
     print('on the flat roofs',ok_)
     Lw=[];h=np.array(HM)
     for _ in range(46): i,j=r.integers(0,len(h),2);d=np.hypot(*(h[i,:2]-h[j,:2])); d<48 and d>9 and Lw.append((h[i,:3]-[0,0,1.2],h[j,:3]-[0,0,1.2]))
@@ -276,9 +288,7 @@ def roof_shot():
     # the long version goes on where the first four seconds ended: slower, a flock of pigeons goes up from a ridge ahead and wheels through the light, the head follows it round
     from scipy.interpolate import PchipInterpolator;VK=PchipInterpolator((4.3,6.,8.,10.,13.4),(17.8,14.2,10.6,12.4,14.6));IK=VK.antiderivative();run=lambda t:13.5*t+.5*t*t if t<=4.3 else 13.5*4.3+.5*4.3**2+float(IK(min(t,13.4))-IK(4.3))+max(t-13.4,0)*14.6
     HK=PchipInterpolator((4.6,5.35,5.55,6.2,7.0,8.6,8.85,9.5,11.0,11.25,12.6,13.6),np.array([(0,0),(0,0),(-5.5,1.2),(-3.,2.2),(4.5,3.2),(11.,3.6),(10.5,2.8),(1.5,.6),(-1.,.2),(-6.5,-.8),(-5.,-1.),(-3.,-3.)]));turn=lambda t:HK(min(max(t,4.6),13.6))
-    f.GULLFLIP=False;NP=24;PG,pv=f.gulls(NP,31);w_=np.abs(pv[:,0]);pv[:,1]=np.where(w_>.045,pv[:,1]*(1.+.55*np.clip((w_-.045)/.1,0,1)*np.clip((.52-w_)/.2,.35,1)),pv[:,1]*.95);g=NT('pigeon');dk=g.done(g('BsdfPrincipled',Base_Color=(.085,.09,.10),Roughness=.6));rp=np.random.default_rng(8);PS=rp.uniform(.62,.72,NP);PF=np.c_[rp.normal(0,2.6,NP),rp.normal(0,2.2,NP),rp.normal(0,1.1,NP),rp.uniform(0,.55,NP),rp.random(NP)*6.28]
-    for q in PG: q[0].data.materials.clear();q[0].data.materials.append(dk);q[0]
-    PG=[(q[0],rp.uniform(4.6,5.6),q[2],q[3]) for q in PG]
+    import birds;NP=24;PG,pv=birds.flock(NP,31,'pigeon');rp=np.random.default_rng(8);PS=rp.uniform(.62,.72,NP);PF=np.c_[rp.normal(0,2.6,NP),rp.normal(0,2.2,NP),rp.normal(0,1.1,NP),rp.uniform(0,.55,NP),rp.random(NP)*6.28]
     # seconds, metres along the course, to the left, over the roofs: up from the ridge, across the sun, round behind the left shoulder
     FK=np.array([(4.9,133,-9.,-3.),(5.4,132.5,-9.4,-.6),(6.0,131.,-10.5,3.2),(6.8,131.,-6.,6.4),(7.8,135.,3.5,8.6),(8.8,143.,13.,10.4),(9.8,150.,16.,11.6),(10.8,151.,6.,11.),(11.8,158.,-9.,10.2),(13.6,172.,-26.,11.)],float);FP=PchipInterpolator(FK[:,0],FK[:,1:])
     def pig(i,t):
@@ -287,7 +297,6 @@ def roof_shot():
     def look(t):
         c=cam(t);k=np.clip(t/6,0,1);y_,p_=turn(t);e=d*math.cos(math.radians(y_))+nn*math.sin(math.radians(y_));e_=np.array([-e[1],e[0]]);return (*(np.array(c[:2])+e*60+e_*(5*n1(t,5,.45)-2)),c[2]-E_('P0',9.)+E_('P1',8.)*k**.8+.9*n1(t,6,.5)+60*math.tan(math.radians(p_)))
     def upd(t):
-        folk(t);f.flap(PG,pv,t,pig)
-        for i,q in enumerate(PG): q[0].scale=(PS[i],)*3
+        folk(t);birds.flap(PG,pv,t,pig,PS)
     folk=lambda t:[p.update(t,(lambda x,y,z_=p.zf:z_) if hasattr(p,'zf') else (lambda x,y:float(ground(x,y))+.34)) for p in PP]
     return f.Shot(cam,look,E_('LN',52),lambda t:.05*n1(t,7,.5)-.04*math.cos(.9*t)+(0. if t<4.6 else -.07*math.sin(math.pi*f.smooth(t,6.4,9.4))+.06*math.sin(math.pi*f.smooth(t,9.6,12.4))),upd,dof=(lambda t:E_('FD',34.),E_('FN',2.0)),dur=7,shut=E_('SH',.12))

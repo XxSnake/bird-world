@@ -499,14 +499,12 @@ def gate_shot(part=0):
     sc=gatewall.Scurry() if part==1 else None
     fly_=None
     if part==1 and not os.environ.get('NOBIRDS'):                                            # pigeons go up out of the crowns ahead, wheel across the sun and round the tower
-        f.GULLFLIP=False;NP=int(E_('NP',9));PG,pv=f.gulls(NP,31);w_=np.abs(pv[:,0]);pv[:,1]=np.where(w_>.045,pv[:,1]*(1.+.55*np.clip((w_-.045)/.1,0,1)*np.clip((.52-w_)/.2,.35,1)),pv[:,1]*.95);g=NT('pigeon');dk=g.done(g('BsdfPrincipled',Base_Color=(.085,.09,.10),Roughness=.6));rp=np.random.default_rng(12);PS=rp.uniform(.58,.70,NP);PF=np.c_[rp.normal(0,6.2,NP),rp.normal(0,4.6,NP),rp.normal(0,2.3,NP),rp.gamma(1.4,.42,NP),rp.random(NP)*6.28]
-        for q in PG: q[0].data.materials.clear();q[0].data.materials.append(dk)
-        PG=[(q[0],rp.uniform(4.6,5.8),q[2],q[3]) for q in PG];FK=np.array([(-8.0,136,-6.5,5.),(-7.5,135.5,-6.3,8.5),(-6.8,134.5,-5.2,13.),(-5.8,122,-.5,17.2),(-4.6,101,5.5,22.),(-3.3,76,11.,27.),(-2.,56,8.,31.),(-.7,41,-5.,31.5),(.6,33,-12.,31.),(1.9,24,-9.,29.),(3.2,12,1.,28.),(4.6,1,8.,27.),(6.2,-24,14.,27.)],float);FP=PchipInterpolator(FK[:,0]*TW,FK[:,1:])
+        import birds;NP=int(E_('NP',9));PG,pv=birds.flock(NP,31,'pigeon');rp=np.random.default_rng(12);PS=rp.uniform(.58,.70,NP);PF=np.c_[rp.normal(0,6.2,NP),rp.normal(0,4.6,NP),rp.normal(0,2.3,NP),rp.gamma(1.4,.42,NP),rp.random(NP)*6.28]
+        FK=np.array([(-8.0,136,-6.5,5.),(-7.5,135.5,-6.3,8.5),(-6.8,134.5,-5.2,13.),(-5.8,122,-.5,17.2),(-4.6,101,5.5,22.),(-3.3,76,11.,27.),(-2.,56,8.,31.),(-.7,41,-5.,31.5),(.6,33,-12.,31.),(1.9,24,-9.,29.),(3.2,12,1.,28.),(4.6,1,8.,27.),(6.2,-24,14.,27.)],float);FP=PchipInterpolator(FK[:,0]*TW,FK[:,1:])
         def pig(i,t):
             a_,b_,c_,dl,ph=PF[i];u=min(max(t-dl,FK[0,0]*TW),FK[-1,0]*TW);s_,m_,h_=FP(u);k_=f.smooth(u,-7.9*TW,-6.4*TW);sw=1.+.35*math.sin(.8*t+ph);q=P3(s_+a_*(.5+.8*k_)*sw+k_*.8*n1(t,60+i,.6),m_+b_*(.7+k_)*sw+k_*.8*n1(t,90+i,.6),h_+c_*k_*sw-(40. if t<-8.*TW else 0.));return tuple(q)
         def fly_(t):
-            f.flap(PG,pv,t,pig)
-            for i,q in enumerate(PG): q[0].scale=(PS[i],)*3
+            birds.flap(PG,pv,t,pig,PS)
     def upd(t): [p.update(t,(lambda x,y,z_=p.zf:z_) if hasattr(p,'zf') else PZ) for p in P];fall.update(t);fly_ and fly_(t);sc and sc.update(t);t<16.3 and flu.update(t,(.9+2.2*ease(t,9.8,11.2))*(1-ease(t,13.,16.2)))      # from forty metres up a leaf's own shiver is smaller than a pixel
     if part!=1 and 'k_road' in bpy.data.materials: [n.inputs['Specular IOR Level'].__setattr__('default_value',.04) for n in bpy.data.materials['k_road'].node_tree.nodes if n.type=='BSDF_PRINCIPLED']      # from the air wet-looking patches of sun on asphalt read as holes
     strays();share();prune();sparse(r'(ever|euc|rust|gold|cyp|pine|fo_|fh_)',.45 if part==1 else .62)
