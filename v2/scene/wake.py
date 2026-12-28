@@ -27,7 +27,9 @@ def wake_shot(home=False):
     for q in P:
         if max(float(np.dot(q.path(q.speed*t_)[0] if q.path else q.at,EX)) for t_ in(0.,3.,6.))<S0-24: far.append(q);continue
         [bpy.data.objects.remove(x[1]) for x in getattr(q,'acc',None) or []];bpy.data.objects.remove(q.o)
-    P=far
+    P=far;r_=np.random.default_rng(61)
+    for q in P:                                                                              # nobody stands about in the carriageway in front of the bird: they have their picture taken from the kerb
+        if not q.path and float(np.dot(q.at,EX))>20 and abs(float(np.dot(q.at,EN)))<4.6: m_=float(np.dot(q.at,EN));q.at=q.at+EN*((5.9 if m_>-1 else -6.0)+r_.uniform(-.5,.5)-m_)
     for q in P:
         for x in q.acc:
             if x[0]=='parasol': bpy.data.objects.remove(x[1])

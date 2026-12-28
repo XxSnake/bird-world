@@ -269,9 +269,8 @@ def ground_real(K,grime=None):
         for q in np.arange(n0,n1-.1,1.8): at(E0+1.6,q);e=min(q+1.8,n1);B('kerb',E0+2.15,E0+2.30,q,e-.01,-.1,.15);B('pave',E0-.2,E0+2.15,q,e,-.1,.145)
     # raised beds under the trees outside, edged with pale stone
     for sd in(-1,1):
-        for s in np.arange(-66.,-38.1,2.):
-            at(s+1.,sd*4.8);B('kerb',s,s+1.985,sd*4.45,sd*4.75,-.2,.42);at(s+1.,sd*13.6);B('kerb',s,s+1.985,sd*13.45,sd*13.75,-.2,.42)
-            at(s+1.,sd*9.);B('bed',s,s+2.0,sd*4.75,sd*13.45,-.2,.36)
+        for ref,a_,b_ in((4.8,4.45,4.75),(13.6,13.75,13.45)): slope('bedkerb',-66.,-38.,sd*ref,[(sd*q_,h_) for q_,h_ in((a_,-.2),(a_,.40),(a_+(b_-a_)*.07,.42),(b_,.42),(b_,.30))],K.M['kerb'],1.)
+        slope('bedtop',-66.,-38.,sd*9.,[(sd*q_,.36) for q_ in np.linspace(4.74,13.46,8)],K.M['bed'])
         for e in(-66.3,-38.0):
             for q in np.arange(4.45,13.7,1.55): at(e,sd*q);B('kerb',e,e+.3,sd*q,sd*(q+1.53),-.2,.42)
     from basin import ground                                                                 # the paved mouth of the Third Month Street round the archway
@@ -357,12 +356,24 @@ def kiosk(K,s,n,ls,ln,q):
     B('brown',s-ls+.03,s+ls-.03,n-ln+.03,n+ln-.03,.95,2.2) if q.random()<.6 else B('black',s-ls+.25,s+ls-.25,n-ln+.25,n+ln-.25,.95,2.3);B('dark',s-ls-.05,s+ls+.05,n-ln-.05,n+ln+.05,2.35,2.5)
     for e in(-1,1): side(K,(s-ls-.6,n+e*(ln+.6),2.45),(s+ls+.6,n+e*(ln+.6),2.45),(s-ls-.6,n,3.45),(s+ls+.6,n,3.45),.12,.0,bow=.05)
     bar(K,'gband',np.array([(s-ls-.6,n,3.5),(s,n,3.44),(s+ls+.6,n,3.5)]),.10,.20);K.org=0.
+def pits(K,T,q):
+    """an old tree in a paved bed stands in a square of its own earth, edged with stone, swept into it what fell"""
+    V,F,U=[],[],[];k=0
+    for s,n,h in T:
+        w=q.uniform(.80,1.05);g=np.linspace(-1,1,13);X,Y=np.meshgrid(g,g);r_=np.hypot(X,Y);x,y=s+X*w,n+Y*w;z=zone(x,y)+.372+.11*np.exp(-(r_/.42)**2)+.012*np.sin(9*X+s)*np.sin(8*Y+n);V.append(np.c_[W2(x.ravel(),y.ravel()),z.ravel()]);i=np.arange(169).reshape(13,13);F.append(np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4)+k);U.append(np.c_[x.ravel(),y.ravel()]);k+=169;K.org=float(zone(np.array([s]),np.array([n]))[0])
+        for e in(-1,1): K.box('kerb',s-w-.12,s+w+.12,n+e*(w+.06)-.06,n+e*(w+.06)+.06,.2,.405);K.box('kerb',s+e*(w+.06)-.06,s+e*(w+.06)+.06,n-w,n+w,.2,.405)
+    F=np.concatenate(F);V=np.concatenate(V);F=F if np.cross(V[F[0,1]]-V[F[0,0]],V[F[0,2]]-V[F[0,0]])[2]>0 else F[:,::-1];mesh('pits',V,F,scan('pitsoil','rocky_terrain_02',1.7,sat=.75,val=.42,tint=(1.,.90,.76),notile=True),uv=np.concatenate(U)[F],smooth=True);K.org=0.
+def slope(name,s0,s1,ref,prof,mat,joint=0.):
+    """a long stone or slab that follows the fall of the ground instead of going down in steps: prof = (n, height) across, ref = where the ground is read"""
+    s=np.arange(s0,s1+.01,.5);d=np.zeros(len(s))
+    if joint: j=np.arange(s0+joint,s1-.1,joint);s=np.r_[s,j-.009,j,j+.009];d=np.r_[d,0*j,0*j+.016,0*j];o=np.argsort(s,kind='stable');s,d=s[o],d[o]
+    z=zone(s,0*s+ref);P=np.array(prof,float);S,N=np.meshgrid(s,P[:,0],indexing='ij');H=z[:,None]+P[None,:,1]-d[:,None];V=np.c_[W2(S.ravel(),N.ravel()),H.ravel()];i=np.arange(S.size).reshape(S.shape);F=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4);k=np.argmin(np.ptp(V[F][...,2],axis=1));F=F if np.cross(V[F[k,1]]-V[F[k,0]],V[F[k,2]]-V[F[k,0]])[2]>0 else F[:,::-1];a=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))];A=np.repeat(a[None],len(s),0);mesh(name,V,F,mat,uv=np.stack([S.ravel(),A.ravel()],1)[F])
 def square(K):
     """the paved square outside: old elms and evergreens with limed trunks, booths, parked cars, lamps"""
     from basin import plant;import fleet;q=np.random.default_rng(63)
     for s,n,a,b in((-63.,8.2,1.9,1.3),(-62.5,-8.6,2.4,1.4),(-46.5,11.2,1.5,1.1),(-44.,-11.4,1.7,1.2)): kiosk(K,s,n,a,b,q)
     T=[(-41.,6.4,11.5),(-49.5,7.0,12.6),(-57.,6.6,10.8),(-42.5,-6.7,12.2),(-51.,-7.2,13.5),(-59.5,-6.4,11.),(-45.,12.4,9.5),(-54.,12.,10.5),(-47.,-12.2,10.),(-56.,-12.3,11.6)];T=np.array(T);p=W2(T[:,0],T[:,1]);z=zone(T[:,0],T[:,1])+.36
-    plant(p[:,0],p[:,1],T[:,2],dict(euc0=.35,ever1=.30,ever3=.20,ever0=.15),5,'sq',z=z,tilt=.03)
+    plant(p[:,0],p[:,1],T[:,2],dict(near0=.5,near1=.5),5,'sq',z=z,tilt=.03);pits(K,T,q)
     m=[];
     for sd in(-1,1):
         for s in np.arange(-70.,-36.,7.4): m.append((s+q.normal(0,.6),sd*(23.8+q.normal(0,.3)),q.uniform(5.5,9.5)))

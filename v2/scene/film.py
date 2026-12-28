@@ -42,6 +42,10 @@ class Shot:
             from lib import SUN;v.use_pass_position=True;q=f'{out}/cams.json';C=json.load(open(q)) if os.path.exists(q) else {};C['sun']=dict(SUN);C['range']=[int(x_) for x_ in os.environ['LAYERS'].split('-')]
             for f in fr: sc.frame_set(f);C[str(f)]=list(o.location)
             json.dump(C,open(q,'w'))
+        if os.environ.get('SPACE'):                                                          # tools/gather.py lays the raw samples of neighbouring frames over one another: it needs where every pixel lies and where the eye was
+            v.cycles.denoising_store_passes=True;v.use_pass_position=True;q=f'{out}/space.json';C=json.load(open(q)) if os.path.exists(q) else {}
+            for f in range(a,b+1): sc.frame_set(f);C[str(f)]=dict(loc=list(o.location),rot=[list(r_) for r_ in o.rotation_quaternion.to_matrix()])
+            C['lens']=s.lens;json.dump(C,open(q,'w'))
         for f in fr:
             p=f'{out}/{f:04d}.exr'
             if os.path.exists(p): continue
@@ -198,4 +202,4 @@ def leaf_shot():
     import wake;return wake.wake_shot()
 SHOTS={'mere':mere_shot,'flya':flya_shot,'fly':fly_shot,'rise':rise_shot,'gate':gate_shot,'tower':tower_shot,'reed':reed_shot,'weed':weed_shot,'feet':feet_shot,'shade':shade_shot,'coda':coda_shot,'roof':roof_shot,'crest':crest_shot,'leaf':leaf_shot,'cloth':cloth_shot,'street':street_shot,'lake':lake_shot,'town':town_shot,'pagoda':pagoda_shot}
 if __name__=='__main__':
-    n,fr,out=sys.argv[1:4];fr=[int(q) for q in fr.split(',') if q] if ',' in fr else list(range(int(fr.split('-')[0]),int(fr.split('-')[-1])+1));W,H,N=[int(q) for q in (sys.argv[4] if len(sys.argv)>4 else '960x540x32').split('x')];t=time.time();reset();S=SHOTS[n]();print('built',round(time.time()-t,1),flush=True);S.run(fr,out,W,H,N)
+    n,fr,out=sys.argv[1:4];fr=[int(q) for q in fr.split(',') if q] if ',' in fr else list(range(int(fr.split('-')[0]),int(fr.split('-')[-1])+1));W,H,N=[int(q) for q in (sys.argv[4] if len(sys.argv)>4 else '960x540x32').split('x')];t=time.time();reset();__import__('lib').CENTRE[0]=n not in('crest','feet');S=SHOTS[n]();print('built',round(time.time()-t,1),flush=True);S.run(fr,out,W,H,N)

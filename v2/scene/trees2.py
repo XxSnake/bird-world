@@ -58,7 +58,7 @@ def matte(m):
 def grab(names):
     need=[n for n in names if n not in _L]
     if need:
-        for lib in('trees3','trees2'):                                                        # scan-based crowns first, conifers from the older library
+        for lib in('neartree','trees3','trees2'):                                                        # scan-based crowns first, conifers from the older library
             if not os.path.exists(R+f'lib/{lib}.blend') or not need: continue
             with bpy.data.libraries.load(R+f'lib/{lib}.blend') as (a,b): got=[n for n in need if n in a.objects];b.objects=list(got)
             for n,o in zip(got,b.objects): _L[n]=o.data;[matte(m) for m in o.data.materials if m]

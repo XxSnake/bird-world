@@ -87,10 +87,14 @@ def ph_model(name):
     r=[]
     for d in _C[name]: o=bpy.data.objects.new(d.name,d);bpy.context.scene.collection.objects.link(o);r.append(o)
     return r
+CENTRE=[True]
 def ph_load(name):
     """load a Poly Haven scan, join it into one object standing at the origin; returns list of variants"""
     old=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=R+f'ph/model/{name}/{name}.gltf');new=[o for o in bpy.data.objects if o not in old];ms=[o for o in new if o.type=='MESH']
-    for o in ms: mw=o.matrix_world.copy();o.parent=None;o.data.transform(mw);o.matrix_world.identity();o.data.name=o.name
+    for o in ms:
+        mw=o.matrix_world.copy();o.parent=None
+        if CENTRE[0] and name in('grass_medium_01','searsia_lucida'): mw.translation=(0,0,0)      # the variants are laid out in a row in the file: planted as they are, every tuft stood a metre or two beside its place
+        o.data.transform(mw);o.matrix_world.identity();o.data.name=o.name
     for o in new:
         if o.type!='MESH': bpy.data.objects.remove(o)
     return ms

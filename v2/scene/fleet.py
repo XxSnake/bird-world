@@ -16,7 +16,7 @@ FLEET=dict(
  ducato=('8a651ad182414bb0a8b6c6d8d5bd7c01',5.4,0,('varnish',),.03,('white',)),
  truck=('663a0953c038434a918cb85725c88ffa',5.4,0,('bodycolor',),.03,('white','blue')),
  truck2=('3be03b6a43aa41898c9ca806b8787052',5.6,180,('BODY',),.02,('white',)),
- bus=('14fe03d792914d51b6c6250b393c44fd',9.6,0,None,.015,(None,)))
+ bus=('14fe03d792914d51b6c6250b393c44fd',9.6,0,None,.0,(None,)))                # the only bus there is carries the lettering of another continent: it stays in the depot
 PAINT=dict(white=(.62,.62,.60),silver=(.34,.35,.36),grey=(.12,.125,.13),black=(.012,.012,.014),blue=(.022,.055,.13),red=(.23,.018,.015),brown=(.085,.055,.035),gold=(.30,.25,.17),green=(.03,.07,.05))
 def paint(o,mat,col,seed=0):
     """the same model in another colour, with a clear coat and road dust along the sills"""
