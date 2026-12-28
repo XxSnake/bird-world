@@ -13,21 +13,21 @@ def heights(x,y,sp,lam,ax,ay,w,ph,amp,t,gu):
             q=ax[j]*x[i]+ay[j]*y[i]-w[j]*t+ph[j];s=np.sin(q);k=amp[j]*f*m_;a+=k*s;l=np.cos(q)*k*.8;h=np.sqrt(ax[j]**2+ay[j]**2);b+=l*ax[j]/h;c+=l*ay[j]/h
         z[i]=a;dx[i]=b;dy[i]=c;un[i]=u
     return z,dx,dy,un
-def gusts(x,y,wind,t,calm,con=(.72,.30,.16,1.55)):
+def gusts(x,y,wind,t,calm,con=(.72,.30,.16,1.55),slick=.72):
     """wind is never even: cat's paws darken the water in patches, slicks lie as long smooth streaks down the wind, and there is a lee behind anything that stands in it"""
     c,q=math.cos(wind),math.sin(wind);a=(x*c+y*q)-1.6*t;b=-x*q+y*c;w1=26*np.sin(a/90.+1.7*np.sin(b/61.));g=np.sin((b+w1)/19.+1.1*np.sin(a/57.))+np.sin(a/43.+1.9*np.sin((b+.5*w1)/37.)+2.)+.6*np.sin((b-.4*w1)/8.3+a/31.)+.45*np.sin(a/11.+2.2*np.sin(b/9.));o=con[0]+con[1]*g
-    sl=np.sin((b+w1*.8+5*np.sin(a/23.))/7.7)*np.sin((b-w1*.3)/29.+1.);o=o*(1-.72*np.clip((sl-.72)/.18,0,1));o=np.clip(o,con[2],con[3])
+    sl=np.sin((b+w1*.8+5*np.sin(a/23.))/7.7)*np.sin((b-w1*.3)/29.+1.);o=o*(1-slick*np.clip((sl-.72)/.18,0,1));o=np.clip(o,con[2],con[3])
     for px,py,al,l,w,k in calm: ca,sa=math.cos(al),math.sin(al);u=((x-px)*ca+(y-py)*sa)/l;v=(-(x-px)*sa+(y-py)*ca)/w;o=o*(1-(1-k)*np.exp(-(u*u+v*v)**1.5))
     return o.astype('f4')
 class Sea:
-    def __init__(s,wind=(math.radians(35)),mss=.019,seed=5,heading=None,half=40,na=960,nr=2500,r0=.35,far=15000.,level=LAKE,lam=(.09,14.),calm=(),con=(.72,.30,.16,1.55)):
-        s.wind,s.calm,s.con=wind,calm,con
+    def __init__(s,wind=(math.radians(35)),mss=.019,seed=5,heading=None,half=40,na=960,nr=2500,r0=.35,far=15000.,level=LAKE,lam=(.09,14.),calm=(),con=(.72,.30,.16,1.55),slick=.72):
+        s.wind,s.calm,s.con,s.slick=wind,calm,con,slick
         rng=np.random.default_rng(seed);n=150;s.lam=np.exp(np.linspace(np.log(lam[0]),np.log(lam[1]),n))*rng.uniform(.97,1.03,n);th=wind+rng.normal(0,.85,n)+np.where(rng.random(n)<.22,1.9,0.);k=2*np.pi/s.lam;s.ax,s.ay=k*np.cos(th),k*np.sin(th);s.w=np.sqrt(9.81*k+7.3e-5*k**3);s.ph=rng.random(n)*6.28
         sl=np.exp(-.5*((np.log(s.lam)-np.log(.26))/.95)**2)+.17;sl=sl/np.sqrt((sl**2).sum()/2)*math.sqrt(mss);s.amp=sl/k*rng.uniform(.6,1.4,n);s.level=level
         r=r0*(far/r0)**(np.linspace(0,1,nr)**1.12);a=np.linspace(-math.radians(half),math.radians(half),na)+(heading if heading is not None else 0.);R_,A=np.meshgrid(r,a,indexing='ij');s.R,s.X,s.Y=R_.ravel(),(R_*np.cos(A)).ravel(),(R_*np.sin(A)).ravel();s.sp=np.maximum(np.gradient(r)[:,None]*np.ones(na),R_*(a[1]-a[0])).ravel()
         i=np.arange(nr*na).reshape(nr,na);f=np.stack([i[:-1,:-1],i[1:,:-1],i[1:,1:],i[:-1,1:]],-1).reshape(-1,4);s.o=mesh('sea',np.zeros((nr*na,3)),f,bpy.data.materials.get('water') or m_water(),smooth=True)
     def update(s,c,t):
-        x,y=s.X+c[0],s.Y+c[1];gu=gusts(x,y,s.wind,t,s.calm,s.con);z,dx,dy,un=heights(x,y,s.sp,s.lam,s.ax,s.ay,s.w,s.ph,s.amp,t,gu);v=np.stack([x-dx,y-dy,s.level+z],1).astype('f4');s.o.data.vertices.foreach_set('co',v.ravel());A=s.o.data.attributes.get('un') or s.o.data.attributes.new('un','FLOAT','POINT');A.data.foreach_set('value',un);A=s.o.data.attributes.get('gu') or s.o.data.attributes.new('gu','FLOAT','POINT');A.data.foreach_set('value',gu);s.o.data.update()
+        x,y=s.X+c[0],s.Y+c[1];gu=gusts(x,y,s.wind,t,s.calm,s.con,s.slick);z,dx,dy,un=heights(x,y,s.sp,s.lam,s.ax,s.ay,s.w,s.ph,s.amp,t,gu);v=np.stack([x-dx,y-dy,s.level+z],1).astype('f4');s.o.data.vertices.foreach_set('co',v.ravel());A=s.o.data.attributes.get('un') or s.o.data.attributes.new('un','FLOAT','POINT');A.data.foreach_set('value',un);A=s.o.data.attributes.get('gu') or s.o.data.attributes.new('gu','FLOAT','POINT');A.data.foreach_set('value',gu);s.o.data.update()
         for n in bpy.data.materials['water'].node_tree.nodes:
             if n.name.startswith('W4'): n.inputs['W'].default_value=t*.55
             if n.name.startswith('GL'): n.inputs['W'].default_value=t*13.

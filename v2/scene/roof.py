@@ -184,7 +184,7 @@ def backs(K,seed=31):
             elif u<.65: put('brown',at+.02,at+w*r.uniform(.45,.98),.02,.045,z+.02,z+h-.02)
             else: put(k,at+w/2-.025,at+w/2+.025,0,.045,z,z+h)
         back=lambda m,a,b,e,f,z0,z1:K.box(m,a,b,n1+e,n1+f,z0,z1)
-        if L>3.6 and r.random()<.62:
+        if L>3.6 and r.random()<(.62 if H<4.2 else .95):
             for x in(np.sort(r.uniform(s0+.6,s1-1.6,int(r.integers(1,4))))): window(x,r.uniform(.42,.85),r.uniform(.5,1.0),H-r.uniform(1.35,1.9),back)
         def cable(put,a,b,z):
             x=np.linspace(a,b,13);y=z-.05*np.abs(np.sin(np.linspace(0,math.pi*r.integers(2,5),13)))+np.cumsum(r.normal(0,.012,13));[put('black',x[i],x[i+1],.0,.028,y[i]-.012,y[i]+.012) for i in range(12)]
@@ -195,6 +195,8 @@ def backs(K,seed=31):
         for e,d in((s0,-1),(s1,1)):
             side=lambda m,a,b,p,q,z0,z1:K.box(m,e+d*p,e+d*q,a,b,z0,z1)
             if D>3.2 and r.random()<.34: window(r.uniform(n0+.5,n1-1.3),r.uniform(.4,.75),r.uniform(.45,.85),H-r.uniform(1.2,2.0),side)
+            elif D>3.2 and H>4.2:                                                             # a house of two storeys that stands above its neighbours is never blind on the side they see
+                for z_ in (H-1.75,H-4.35)[:2 if r.random()<.5 else 1]: window(r.uniform(n0+.5,n1-1.5),r.uniform(.6,1.0),r.uniform(.8,1.15),max(z_,.9),side)
             if r.random()<.36: cable(side,n0+.1,n1-.1,H-r.uniform(.2,.9))
     frame(EX0)
 def flue(K,A,dp,dn,spots,seed=8):

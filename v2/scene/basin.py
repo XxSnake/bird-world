@@ -83,7 +83,7 @@ def buildings(cx,cy,rad,seed=4,skip=None):
     n=len(q)
     a=q[:,1]-q[:,0];b=q[:,2]-q[:,1];la,lb=np.linalg.norm(a,axis=1),np.linalg.norm(b,axis=1);sw=la<lb;U=np.where(sw[:,None],b,a);V=np.where(sw[:,None],-a,b);L=np.linalg.norm(U,axis=1);W=np.linalg.norm(V,axis=1);U/=L[:,None];V/=W[:,None];o=q.mean(1)
     sat=bil(alb,x,y,10.);lum=sat.mean(1);blue=sat[:,2]/(sat[:,0]+1e-3);old=(x>60)&(x<1750)&(y>-420)&(y<1150)
-    fl=np.where(area<28,1,np.where(old,rng.choice([1,2,2,2],n),rng.choice([1,2,2,3,3,4],n)));fl=np.where(W<3.6,1,fl);H=np.where(old,fl*2.45,fl*2.75)+rng.uniform(-.3,.5,n)
+    fl=np.where(area<28,1,np.where(old,rng.choice([1,2,2,2],n),rng.choice([1,2,2,3,3,4],n)));fl=np.where(W<3.6,1,fl);fl=np.where((area<110)|(W<5.),np.minimum(fl,2),fl);H=np.where(old,fl*2.45,fl*2.75)+rng.uniform(-.3,.5,n)
     flat=(rng.random(n)<np.where(old,.07,.30))|(W>15)|((blue>1.12)&(area>160));flat&=W>3.2;fl=np.where((W>15)|quiet(x,y),1,fl);H=np.where(quiet(x,y),3.2,H);z0=ground(x,y);cor=[ground(q[:,i,0],q[:,i,1]) for i in range(4)];base=np.minimum.reduce(cor)-.6;z0=np.maximum(z0,np.median(cor,0))
     vs,fs,uvs,cs,ms=[],[],[],[],[];nv=0
     def quad(p,uv,col,m):

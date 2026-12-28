@@ -725,7 +725,8 @@
   "noise": 0.0026,
   "nr": 0.5,
   "sharp": 0.35,
-  "speck": true
+  "speck": true,
+  "knee": 0.45
  },
  "fly2": {
   "exp": 0.86,
