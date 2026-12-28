@@ -57,20 +57,20 @@ wings(X('leaf',8.72),0,-25);wings(X('roof',2.7),1,-31);wings(X('feet',.02),1,-28
 q_=np.random.default_rng(8)
 for k in range(34):
     t_=4.4+7.6*q_.random()**.9;i_=int(q_.integers(0,3));a_,e_=W[i_];x_=rec('467294',a_,e_,hp=260,lp=5200,depth=14,q=25,fi=.05,fo=.3);z_=int(q_.integers(0,x_.shape[1]//3));put(X('roof',t_),x_[:,z_:],-45+4.*math_(t_)-3*q_.random(),float(np.clip(-.7+1.5*(t_-4.4)/7.6+q_.normal(0,.2),-1,1)),.55)
-wings(X('fly',.35),0,-26);wings(X('fly',3.3),2,-31);wings(X('fly',6.2),1,-32);wings(X('rise',10.1),0,-28);wings(X('rise',15.2),2,-34)
+wings(X('fly',.35),0,-26);wings(X('fly',3.3),2,-31);wings(X('fly',6.2),1,-32);wings(X('rise',10.9),0,-28);wings(X('rise',16.),2,-34)
 # ---- 4. on the ground: shoes in dry leaves, close by
 for t,a,e,g,p in((.15,8.15,8.95,-33,-.6),(.62,11.25,12.,-35,.5),(1.05,6.5,7.4,-29,.55),(1.62,15.5,16.4,-33,-.7)): put(X('feet',t),rec('420390',a,e,hp=160,lp=9000,depth=12,q=20,fi=.02,fo=.12),g,p)
 # ---- 5. people: a real pedestrian street in China, at the distance of a bird
 C1=rec('728743',262.,296.,hp=230,lp=3600,depth=12,q=30,fi=.6,fo=.8);C2=rec('728743',330.,352.,hp=230,lp=3600,depth=12,q=30,fi=.6,fo=.8)
 bed('feet',C1[:,:6*SR],-34,far=.2);bed('cloth',C1[:,8*SR:20*SR],-42,far=.6);bed('street',C2[:,:12*SR],-33,far=.25);bed('flya',loop(C1[:,15*SR:33*SR],16),-33,far=.25)
-near=np.interp(tt,[X('flya',0),X('flya',3.),X('fly',1.6),X('fly',7.),X('fly',8.),X('rise',9.4),X('rise',10.6),X('rise',13.)],[.55,1.,1.,1.,.55,.7,.4,.0]);bed('fly',C1[:,18*SR:30*SR],-33,far=.25,env=near);bed('rise',C2[:,11*SR:17*SR],-34,far=.5,env=near)
+near=np.interp(tt,[X('flya',0),X('flya',3.),X('fly',1.6),X('fly',7.),X('fly',8.),X('rise',10.2),X('rise',11.5),X('rise',13.9)],[.55,1.,1.,1.,.55,.7,.4,.0]);bed('fly',C1[:,18*SR:30*SR],-33,far=.25,env=near);bed('rise',C2[:,11*SR:17*SR],-34,far=.5,env=near)
 BELL=[(1.55,3.9),(12.55,15.4),(19.35,22.)]
 def bike(t,i,g,p): a,e=BELL[i];put(t,rec('688055',a,e,hp=900,depth=20,q=50,fi=.004,fo=.8),g,p,.35)
 bike(X('street',2.6),0,-36,.5);bike(X('street',8.1),2,-38,-.5);bike(X('flya',6.4),2,-37,.5);bike(X('flya',11.2),0,-38,-.4);bike(X('fly',2.05),1,-37,-.55)
 # ---- 6. cloth on the line
 FL=rec('643531',14.,24.,hp=90,lp=1900,depth=10,q=25,fi=.4,fo=.5);bed('cloth',FL,-32,env=1-ss(X('cloth',8.6),X('cloth',9.6),tt))
 # ---- 7. wind, only where we are really high, dark and slow
-G=rec('454092',138.,166.,hp=70,lp=1100,depth=0,fi=1.,fo=1.5,o=2);bed('crest',G,-38,fi=.8,fo=.6,env=.7+.6*ss(X('crest',9.5),X('crest',12.8),tt));bed('weed',rec('454092',60.,78.,hp=70,lp=1100,depth=0,fi=1.,fo=1.5),-40,env=ss(X('weed',7.),X('weed',9.),tt));k=np.interp(tt,[X('rise',9.8),X('rise',11.),X('rise',13.),X('rise',17.),X('rise',22.)],[0,1.,.8,.35,.0]);bed('rise',rec('454092',2.,22.,hp=70,lp=1100,depth=0,fi=1.,fo=1.5),-38,env=k)
+G=rec('454092',138.,166.,hp=70,lp=1100,depth=0,fi=1.,fo=1.5,o=2);bed('crest',G,-38,fi=.8,fo=.6,env=.7+.6*ss(X('crest',9.5),X('crest',12.8),tt));bed('weed',rec('454092',60.,78.,hp=70,lp=1100,depth=0,fi=1.,fo=1.5),-40,env=ss(X('weed',7.),X('weed',9.),tt));k=np.interp(tt,[X('rise',10.4),X('rise',11.9),X('rise',13.9),X('rise',17.8),X('rise',22.5)],[0,1.,.8,.35,.0]);bed('rise',rec('454092',2.,22.,hp=70,lp=1100,depth=0,fi=1.,fo=1.5),-38,env=k)
 # ---- 8. the lake: black-headed gulls (the winter guests of Erhai) and water at the edge
 for t,a,e,g,p in((1.5,20.1,21.6,-37,-.5),(3.6,24.6,26.,-36,.4),(5.0,29.,30.6,-34,.6),(6.6,20.1,21.6,-34,-.3),(8.3,24.6,26.,-36,-.7),(11.2,29.,30.6,-39,.2)): put(X('mere',t),rec('848876',a,e,hp=500,lp=5200,depth=18,q=45,fi=.02,fo=.2),g,p,.75)
 put(X('reed',2.9),rec('848876',24.6,26.,hp=500,lp=5200,depth=18,q=45,fi=.02,fo=.2),-40,.5,.8)
@@ -78,7 +78,7 @@ bed('mere',loop(rec('568819',16.,27.,hp=220,lp=7000,depth=12,q=30,fi=.4,fo=.5),1
 # ---- 9. small chimes under the eaves of the gate, as we pass below
 CH=[(3.3,5.2),(8.0,9.7),(18.45,20.5)]
 def chime(t,i,g,p): a,e=CH[i];put(t,rec('525052',a,e,hp=1500,depth=16,q=40,fi=.003,fo=.9),g,p,.6)
-chime(X('fly',6.9),0,-36,.35);chime(X('rise',12.2),2,-35,-.4);chime(X('weed',2.3),1,-40,.4)
+chime(X('fly',6.9),0,-36,.35);chime(X('rise',18.),2,-35,-.4);chime(X('weed',2.3),1,-40,.4)
 # ---- the air around it all: early reflections and a short tail from decaying noise, only for what is far away
 r=np.random.default_rng(5);n=int(1.9*SR);e=np.arange(n)/SR;ir=np.stack([signal.sosfilt(sos('low',4200),r.standard_normal(n))*np.exp(-e/.42)*ss(0,.02,e) for _ in range(2)]);ir/=np.sqrt((ir**2).sum(1,keepdims=True));wet=np.stack([signal.fftconvolve(BUS['far'][c],ir[c])[:M] for c in(0,1)]);fx=BUS['dry']+.75*wet
 # ---- eyelids: with closed eyes the world is a little farther away

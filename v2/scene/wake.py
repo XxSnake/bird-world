@@ -18,10 +18,11 @@ def autumn_stages(one=False):
 def wake_shot(home=False):
     import film as f
     E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK');sky('syferfontein_18d_clear_puresky',E_('LA',226));f.basin();o=bpy.data.objects['in'];v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);k=corridor(v[:,0],v[:,1],-14,410,33.)|corridor(v[:,0],v[:,1],-165,-10,8.4);v[k,2]-=1.6;o.data.vertices.foreach_set('co',v.ravel());o.data.update();bpy.context.scene.cycles.diffuse_bounces=5;bpy.context.scene.cycles.max_bounces=10
+    import ascent;after=ascent.true_gate(o)
     S0,M0,H0=82.,2.2,6.1;P=[]
     if not Q:
-        buildings(0,0,3000,skip=lambda x,y:corridor(x,y,-34,345,20.)|corridor(x,y,-170,-30,12.));trees(-300,0,2000,skip=lambda x,y:corridor(x,y,-40,345,19.)|corridor(x,y,-170,-30,8.));forest((-5600,-3300,-180,3300),1/75.)
-        K,P=build(s1=170.,tree_to=150.,gk=5,tskip=lambda s,n:(n>0 and 62<s<92) or (n<0 and 66<s<80));autumn_stages()
+        buildings(0,0,3000,skip=lambda x,y:corridor(x,y,-34,345,20.)|corridor(x,y,-86,20,60.)|corridor(x,y,-170,-30,12.));trees(-300,0,2000,skip=lambda x,y:corridor(x,y,-40,345,19.)|corridor(x,y,-86,20,47.)|corridor(x,y,-170,-30,8.));forest((-5600,-3300,-180,3300),1/75.)
+        K,P=build(s1=170.,tree_to=150.,gk=5,tskip=lambda s,n:(n>0 and 62<s<92) or (n<0 and 66<s<80));after(K);autumn_stages()
     far=[]
     for q in P:
         if max(float(np.dot(q.path(q.speed*t_)[0] if q.path else q.at,EX)) for t_ in(0.,3.,6.))<S0-24: far.append(q);continue
@@ -37,7 +38,7 @@ def wake_shot(home=False):
     close.FINE=True;close.CURL=E_('CU',.62);close.SWAY=1.5;import litter;litter.VE,litter.RO,litter.LIFE,litter.EDGE=E_('VE',1.5),E_('RO',.18),E_('LF',1.),E_('ED',.16)
     H=Hero([(A(.95,.52,.40),A(.66,-.34,-.09),.0065,.95),(A(1.15,-.62,.46),A(.84,.12,.03),.006,.9),(A(1.5,.9,-.15),A(1.05,-.1,-.32),.007,.85),(A(2.1,-1.1,.2),A(1.7,.6,.45),.009,.8),
             (G(.95,-.72,.40),G(.76,-.13,.16),.006,.92),(G(.92,.66,-.34),G(.74,.17,-.15),.0055,.85),(G(1.3,.95,.55),G(1.05,.27,.30),.007,.85),(G(3.3,-1.5,.35),G(2.8,-.42,-.02),.009,.85),(G(3.6,1.5,.9),G(3.1,.55,.50),.009,.8)]);H.L[[610,612,613]]=0.      # these three hung in the glare without a visible stalk
-    gust=lambda t:(.7*t+1.1*max(t-6.35,0)**2,.7+.3*math.sin(1.3*t)+2.2*max(t-6.35,0));q=np.array([W2(a_,b_) for a_ in(S0-42,S0+2) for b_ in(-7.,8.)]);z0=C[2]-6.1;fall=Fall((*q.min(0),z0-.2),(*q.max(0),z0+10.),int(E_('NF',150)),wind=EX,gust=gust,size=.034);flu=Flutter([f'gn{i}_lv' for i in range(5)]);apply(vis=E_('LV',11500),H=E_('LH',200),gain=E_('LG',.8),glow=E_('LW',1.1))
+    gust=lambda t:(.7*t+1.1*max(t-6.35,0)**2,.7+.3*math.sin(1.3*t)+2.2*max(t-6.35,0));q=np.array([W2(a_,b_) for a_ in(S0-42,S0+2) for b_ in(-7.,8.)]);z0=C[2]-6.1;fall=Fall((*q.min(0),z0-.2),(*q.max(0),z0+10.),int(E_('NF',150)),wind=EX,gust=gust,size=.034);__import__('ascent').spurs([f'gn{i}_lv' for i in range(5)],size=.70);flu=Flutter([f'gn{i}_lv' for i in range(5)]);apply(vis=E_('LV',18000),H=E_('LH',900),gain=E_('LG',.8),glow=E_('LW',.6))
     foc=lambda t:.70+.055*ease(t,3.12,3.4)+2.15*ease(t,4.62,5.05)+9.*ease(t,6.62,6.95)
     # past 6.3 s: a gust comes down the street, the head drops to the people under the trees, cocks, then goes up to the snow line where it is about to fly
     glance=lambda t:(-.55*ease(t,6.52,6.70)+.95*ease(t,7.36,7.50)+.35*ease(t,8.02,8.20),-1.75*ease(t,6.52,6.70)+.35*ease(t,7.36,7.50)+2.35*ease(t,8.02,8.20))

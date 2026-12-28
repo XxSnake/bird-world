@@ -98,6 +98,8 @@ def weed_shot():
     E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK')
     if Q: sky('table_mountain_2_puresky',121.5);basin();three()
     else: f.CLR=clear;S0=f.pagoda_shot()
+    if not Q:                                                                                # the pines of the temple garden come close on the way up
+        import npine,trees2;pm=next(o.data for o in bpy.data.objects if o.type=='MESH' and o.data.name.split('.')[0]=='pine0');mt_=list(pm.materials);np_=npine.make('npine',15.,4.3,3,mt_);npine.swap('pine0',np_.data);bpy.data.objects.remove(np_)
     z=gz(*EYE)+3.2;r=np.random.default_rng(5);C0=np.r_[EYE,z];O=C0+np.r_[FW*.55+RT*E_('WX',-.03),-E_('WY',.052)];A=coping(O,r);D=lambda deg:math.radians(90)-VH+math.radians(deg)     # azimuth in the plane: 0 = away from the bird, -90 = to its right
     rows=[]
     def st(a,b,h,az,lean,nod,hl,kind='fox'): rows.append((A(a,b,-.012-.03*abs(b)/.05*.5),h,D(az),lean,nod,hl,kind))

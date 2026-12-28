@@ -39,13 +39,13 @@ else:
             n=len(o.data.vertices);v=np.empty(n*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3)-c0.astype('f4');s.o,s.v=o,v;b=o.name.startswith('gw_bricks');k=12 if b else 1;s.k=k;g=v.reshape(-1,k,3);c=g.mean(1);s.b=b;rr=np.random.default_rng(8);s.t=(.10+.165*c[:,2]+.012*np.abs(c[:,:2]@EN)+rr.uniform(0,.16,len(c))) if b else None;s.top=None if b else (.10+.165*v[:,2]+.012*np.abs(v[:,:2]@EN))
         def at(s,t):
             if s.b: a=1-out(t,s.t-.0,s.t+.30);w=s.v.reshape(-1,s.k,3).copy();w[:,:,2]+=(a**1.5*.9)[:,None];d=EX[None]*(a*.35)[:,None];w[:,:,:2]+=d[:,None];hid=t<s.t;w[hid]=w[hid][:,:1]*0-[0,0,60.];w=w.reshape(-1,3)
-            else: h=max((t-.22)/.165,0);w=s.v.copy();w[:,2]=np.minimum(w[:,2],np.maximum(h-.07*np.abs(s.v[:,:2]@EN)*0,w[:,2].min()))
+            else: h=max((t-.22)/.165,0);w=s.v.copy();w[:,2]=np.minimum(w[:,2],h) if h>w[:,2].min()+.02 else -60.
             s.o.data.vertices.foreach_set('co',w.astype('f4').ravel());s.o.data.update()
     LY=[Lay(o) for o in own]
     G=Grow(K,lambda c,lo,hi:.30+.150*lo.clip(0,24)*np.where(lo>9,.92,1.)+.012*np.abs(c[:,:2]@EN),dur=.6);clayed(d=(*(EN*.96-EX*.2),.18),width=1.8);lamp('SUN',w3(46,-40,34),w3(0,0,0),5.4,(1.,.82,.60),1.4);lamp('SUN',w3(-30,34,20),w3(0,0,0),.8,(.55,.70,1.),12)
     L_=[];bpy.context.view_layer.update()
     q_=np.array(wg.LANT);lt=street.lantern();lt.location=(0,0,-900);LN_=[]
-    for a_,b_,z_ in q_: o_=lt.copy();bpy.context.scene.collection.objects.link(o_);LN_.append((o_,w3(a_,b_,z_-.8)-w3(-23.,0,0),3.05+.02*abs(b_)+r.uniform(0,.25)))
+    for a_,b_,z_ in q_: o_=lt.copy();bpy.context.scene.collection.objects.link(o_);LN_.append((o_,w3(a_,b_,z_-.8)-w3(-23.,0,0),2.75+1.3*(float((w3(a_,b_,z_-.8)-w3(-23.,0,0))@np.array([*(EN*.96-EX*.2),.18]))+36)/76+.06+r.uniform(0,.12)))
     from scipy.interpolate import PchipInterpolator as PI
     k=np.array([0,1.4,2.9,4.6]);lo=PI(k,[w3(33,-17,2.0),w3(41,-18,4.4),w3(51,-11,8.),w3(56,-3.5,9.6)]);to=PI(k,[w3(8,0,4.),w3(4,0,7.),w3(0,0,9.8),w3(0,0,10.2)]);ln=PI(k,[25,26,28,30])
     def pose(t):

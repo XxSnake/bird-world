@@ -393,13 +393,14 @@ BANN=[]
 def banners():
     """the cloths on the lamp posts: four prints, each hanging in folds of its own"""
     if not BANN: return
+    from fontTools.ttLib import TTFont;GL_=set(TTFont(R+'fonts/YujiBoku-Regular.ttf').getBestCmap())
     r=np.random.default_rng(61);W_,H_=300,780;A=Image.new('RGB',(4*W_,H_));f1=lambda k:ImageFont.truetype(R+'fonts/YujiBoku-Regular.ttf',k);f2=lambda k:ImageFont.truetype(R+'fonts/LXGWWenKaiTC-Bold.ttf',k)
     for i,(bg,fg,t,sub) in enumerate((((112,28,38),(232,208,160),'大理古城','DALI OLD TOWN'),((112,28,38),(232,208,160),'風花雪月','下关风 上关花'),((24,66,104),(236,238,232),'蒼山洱海','苍山雪 洱海月'),((112,28,38),(232,208,160),'玉洱銀杏','2026 银杏季'))):
         im=Image.new('RGB',(W_,H_),bg);d=ImageDraw.Draw(im);d.rectangle([14,14,W_-15,H_-15],outline=fg,width=3);y=np.arange(0,W_-60,3)
         d.ellipse([95,42,205,152],outline=fg,width=4);[d.line([(105+12*q,128-abs(4-q)*9),(111+12*q,140)],fill=fg,width=4) for q in range(8)];d.arc([112,60,190,140],200,340,fill=fg,width=5)
+        brush=all(ord(c) in GL_ for c in t)                                                  # a cloth is written in one hand: no brush glyph for one of its characters, then none for any
         for k,c in enumerate(t):
-            try: ft=f1(118);assert ft.getmask(c).getbbox()
-            except Exception: ft=f2(110)
+            ft=f1(118) if brush else f2(110)
             d.text((W_/2,232+122*k),c,font=ft,fill=fg,anchor='mm')
         d.text((W_/2,698),sub,font=f2(30),fill=fg,anchor='mm');d.line([(40,668),(W_-40,668)],fill=fg,width=2);d.line([(40,728),(W_-40,728)],fill=fg,width=2);A.paste(im,(i*W_,0))
     p=R+'geo/tex/banners.png';A.save(p);g=NT('banners');P_=g('NewGeometry').outputs['Position'];c=g('TexImage',_set={'image':bpy.data.images.load(p)},Vector=g('TexCoord').outputs['UV']).outputs[0];c=g.mix(1.,c,g.mix(g.ramp(g.noise(P_,2.3,5,.6),.35,.68),(1.05,1.05,1.05),(.72,.72,.74)),'MULTIPLY');a=g('BsdfPrincipled',Base_Color=c,Roughness=.8);b=g('BsdfTranslucent',Color=c);m=g('MixShader');m.inputs[0].default_value=.28;g.put(m.inputs[1],a);g.put(m.inputs[2],b);m=g.done(m);V,F,U=[],[],[];nv=0;nu,nz=7,12

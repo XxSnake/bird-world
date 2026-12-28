@@ -62,6 +62,7 @@ def dye_shot():
         for e in('','_lv'): c_=bpy.data.objects.new(f'yc{i}{e}',p[f'gn{k}{e}'].data);bpy.context.scene.collection.objects.link(c_);x_=instances(c_,np.array([[*q,gz_+.05]]),np.array([a_]),np.array([s_]),f'yt{i}{e}',.02,np.random.default_rng(i));TR.append((x_,np.array([*q,gz_+.05]),i))
     for o in p.values(): o.hide_render=True
     q=np.array([W2(S0-21.,N0+1.6),W2(S0-23.,N0-.8),W2(S0-19.5,N0-5.2),W2(S0-24.,N0+5.)]);plant(q[:,0],q[:,1],np.array([6.8,7.5,5.6,8.5]),dict(ever0=.4,rust0=.3,ever2=.3),4,'yardback')
+    if E_('SPUR',1): import ascent;ascent.spurs([f'gn{i}_lv' for i in range(5)],size=.66)       # the crowns are seen from inside later on: fans two to a shoot, at their real size
     flu=Flutter([f'gn{i}_lv' for i in range(5)])
     for nm,pp in(('wicker_basket_01',[(S0-4.4,N0-1.2),(S0-9.,N0+1.2)]),('chinese_stool',[(S0-7.4,N0-1.8)]),('potted_plant_04',[(S0-14.2,N0-1.),(S0-14.3,N0+1.6),(S0-13.9,N0-4.4)]),('potted_plant_02',[(S0-14.4,N0+.4)])): o=ph_model(nm)[0];q=np.array(pp);instances(o,np.c_[W2(q[:,0],q[:,1]),np.full(len(q),gz_+.12)],np.arange(len(q))*2.1,np.ones(len(q)),'pr_'+nm)
     A=W2(S0-5.0,N0-3.1);P=[dress(Person('Female_Adult_09','f_walk_stroll_02',13,path=line(A,W2(S0-5.1,N0+3.6),.04,8),h=1.62,bai='young',speed=.85),26),dress(Person('Female_Adult_14','f_gestic_talk_relaxed_01',5,at=W2(S0-12.9,N0-1.2),yaw=AX+.9,h=1.5,bai='old',grey=.6,stoop=.22),21)]

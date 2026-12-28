@@ -63,14 +63,17 @@ def march(D,far,cam,T,H,S,g,t,p,sun,E,A0,A1,air,vis,blob,jit,ztop,N):
         for x in range(w):
             dx,dy,dz=D[y,x,0],D[y,x,1],D[y,x,2];f=far[y,x];mu=dx*sun[0]+dy*sun[1]+dz*sun[2];tr=1.;c0=c1=c2=0.;j=jit[y&63,x&63]
             # the cloud the bird starts in, and rags of it that go by
-            m=min(f,170.);n=34;a0=.35;r=(m/a0)**(1./n);l=a0
+            m=min(f,170.);n=96;a0=.35;r=(m/a0)**(1./n);l=a0
             for q in range(n):
                 l2=l*r;s=l+(l2-l)*j;px=cam[0]+dx*s;py=cam[1]+dy*s;pz=cam[2]+dz*s;d=0.
                 for b in range(blob.shape[0]):
                     ux=px-blob[b,0]-p[6]*0-blob[b,5]*t;uy=py-blob[b,1]-blob[b,6]*t;uz=pz-blob[b,2]-blob[b,7]*t;v=1-math.sqrt(ux*ux+uy*uy+uz*uz*1.5)/blob[b,3]
                     if v>-.7:
                         e=.60*s3(T,ux/95.+b*.37,uy/95.+.1,uz/70.)+.30*s3(T,ux/31.+.3,uy/31.+b*.21,uz/24.+.02*t)+.12*s3(T,ux/11.,uy/11.+.6,uz/9.+.05*t);v=(v+.42*e)*1.7
-                        if v>0: v=min(v,1.);d+=blob[b,4]*v*v*(3-2*v)
+                        if v>0:
+                            v=min(v,1.);k=blob[b,4]
+                            if k<0: k=-k*math.exp(-(s/52.)**2)                                  # a cloud that is only just forming: not to be seen from far
+                            d+=k*v*v*(3-2*v)
                 if d>0:
                     a=1-math.exp(-d*(l2-l));k=tr*a;so=sun_in(1.1,mu);c0+=k*(E[0]*so+A1[0]*.95);c1+=k*(E[1]*so+A1[1]*.95);c2+=k*(E[2]*so+A1[2]*.95);tr*=1-a
                 l=l2

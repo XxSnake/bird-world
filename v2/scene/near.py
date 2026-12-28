@@ -28,7 +28,7 @@ class Near:
     """wraps a Person: call update instead of the person's own"""
     def __init__(s,p,shoe='96baa4',seed=3,n=6,denim=None,top=9.,sock=(.20,.20,.21),wear={},dust=(.055,.55,.10)):
         from basin import oglb
-        s.p=p;d=data(p.n);F,U,M=d['F'],d['U'],d['M'];v=p.v*p.k;zm=v[:,:,2].min(0);H=np.ptp(v[0][:,2]);r=np.random.default_rng(seed);isl=_isl(F,U);low=np.where((M==0)&(zm[F].max(1)<.5*H))[0];sole,pants=[],[]
+        s.p=p;d=data(p.n);F,U,M=d['F'],d['U'],d['M'];v=(p.v*p.q[1]+p.q[0])*p.k;zm=v[:,:,2].min(0);H=np.ptp(v[0][:,2]);r=np.random.default_rng(seed);isl=_isl(F,U);low=np.where((M==0)&(zm[F].max(1)<.5*H))[0];sole,pants=[],[]
         for i in np.unique(isl[low]):
             f=np.where((isl==i)&(M==0))[0];z=zm[F[f]].max()
             if z<.12*H: sole.append(f)

@@ -38,6 +38,10 @@ class Shot:
             for f in range(a,b+1): sc.frame_set(f);C[str(f)]=dict(loc=list(o.location),rot=[list(r_) for r_ in o.rotation_quaternion.to_matrix()])
             q=f'{out}/fog.json';old=json.load(open(q)) if os.path.exists(q) else {};C={**old.get('cam',{}),**C}
             json.dump(dict(**(s.fog if isinstance(s.fog,dict) else {}),cam=C,lens=s.lens,shut=s.shut,sun=dict(SUN),sky=SKY['name'],k=SKY['k'],hz=[[float(x) for x in c] for c in horizon(SKY['name'],SKY['u'])]),open(f'{out}/fog.json','w'))
+        if os.environ.get('LAYERS'):                                                         # the making-of shows some frames taken apart (making/layers.py): positions and the eye's place are kept for those
+            from lib import SUN;v.use_pass_position=True;q=f'{out}/cams.json';C=json.load(open(q)) if os.path.exists(q) else {};C['sun']=dict(SUN);C['range']=[int(x_) for x_ in os.environ['LAYERS'].split('-')]
+            for f in fr: sc.frame_set(f);C[str(f)]=list(o.location)
+            json.dump(C,open(q,'w'))
         for f in fr:
             p=f'{out}/{f:04d}.exr'
             if os.path.exists(p): continue
@@ -187,7 +191,7 @@ def fly_shot():
     import ascent;return ascent.gate_shot(1)
 def flya_shot():
     """the hundred metres of Yu'er Road before fly_shot: the same scene thirteen seconds earlier"""
-    import lib,ascent;lib.FO[0]=312;q=ascent.gate_shot(1);d=lambda g:(lambda t:g(t-13.));return Shot(d(q.cam),d(q.look),q.lens,d(q.roll),d(q.upd),(d(q.dof[0]),q.dof[1]),dur=13.,shut=q.shut,fog=dict(vis=q.fog['vis'],town={**q.fog['town'],'clk':-312}))
+    import lib,ascent;lib.FO[0]=312;q=ascent.gate_shot(1);d=lambda g:(lambda t:g(t-13.));return Shot(d(q.cam),d(q.look),q.lens,d(q.roll),d(q.upd),(d(q.dof[0]),q.dof[1]),dur=13.,shut=q.shut,fog=dict(vis=q.fog['vis'],town={**q.fog['town'],'clk':-312}) if q.fog else q.fog)
 def rise_shot():
     import ascent;return ascent.gate_shot(2)
 def leaf_shot():

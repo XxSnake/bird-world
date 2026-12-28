@@ -1,4 +1,4 @@
-"""layers.py - the same frame five times: lines of the geometry, clay in the sun, the first grains of light, the finished light without mist, the mist, the grade. Called by tools/settle.py while a frame still has everything"""
+"""layers.py - the same frame five times: lines of the geometry, clay in the sun, the first grains of light, the finished light, the grade. Called by tools/pack.py while a frame still has everything"""
 import sys,os;sys.path[:0]=['/home/user/bird-world/v2/tools']
 import numpy as np,cv2,math
 M='/home/user/bird-world/v2/making/layers/';INK=np.array([.0085,.010,.0135],'f4');GOLD=np.array([1.,.70,.34],'f4')

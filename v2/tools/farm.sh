@@ -10,7 +10,7 @@ import os
 for l in open('/home/user/bird-world/v2/film/queue.txt'):
     q=l.split()
     if len(q)<4 or q[0][0]=='#': continue
-    s,a,b,r=q[0],int(q[1]),int(q[2]),q[3];n=48 if s in('flya','fly','rise') else 24;m=[f for f in range(a,b+1) if not os.path.exists(f'/home/user/bird-world/v2/film/{s}/{f:04d}.exr')]
+    s,a,b,r=q[0],int(q[1]),int(q[2]),q[3];n=96 if s in('flya','fly','rise') else 24;m=[f for f in range(a,b+1) if not os.path.exists(f'/home/user/bird-world/v2/film/{s}/{f:04d}.exr')]
     if m: print(s,','.join(str(f) for f in m[:n] if f<m[0]+n)+',',r,*q[4:]);break
 P
 )

@@ -1,8 +1,8 @@
-"""m06.py frames - part 06: one shot of the film, taken apart. The same frames in five states, each drawn over the one before by a line of light: geometry, clay, first light, mist, grade. Pictures: making/layers (tools/settle.py writes them while the film is rendered) and the finished frames"""
+"""m06.py frames - part 06: one shot of the film, taken apart. The same frames in five states, each drawn over the one before by a line of light: geometry, clay, first light, finished light, grade. Pictures: making/layers (tools/pack.py writes them while the film is rendered) and the finished frames"""
 import sys;sys.path[:0]=['/home/user/bird-world/v2/making','/home/user/bird-world/v2/tools']
 from kit import *
 DUR=10.;F0=370                                                                               # the first frame of the film's shot that is shown
-ST=[('wire','几何','等高线与轮廓'),('clay','体块','没有颜色，只有形'),('noisy','光线','每个像素 14 条光路，带噪点'),('light','去噪','同一束斜阳，颜色都来自材质'),('final','雾与镜头','体积雾、玉带云、光晕、胶片的颜色')]
+ST=[('wire','几何','等高线与轮廓'),('clay','体块','没有颜色，只有形'),('noisy','光线','每个像素 8 条光路，带噪点'),('light','去噪','同一束斜阳，颜色都来自材质'),('final','镜头','光晕、暗角、颗粒、胶片的颜色')]
 AT=[.0,1.9,3.5,4.9,6.5]
 _C={}
 def pic(k,f):
@@ -18,7 +18,7 @@ def frame(f):
     # which state it is: five marks, the present one bright
     for j,(k,a,b) in enumerate(ST):
         on=j==i;al=(1. if on else .42)*ease(t,.4,1.)*(1-ease(t,DUR-.4,DUR));x=W-96-5*132+j*132;yb=74;img[yb:yb+2,x:x+112]=img[yb:yb+2,x:x+112]*(1-al)+np.array((236,184,104) if on else (200,196,188),'f4')/255*al;q=text(a,'sans',22);put(img,q*1.,x+1,yb+13,(0,0,0),al*.55);put(img,q,x,yb+12,BONE,al)
-    return caption(img,'06','光、雾与镜头',[(ST[j][2],AT[j]+(.6 if j==0 else .45),AT[j+1]+.25 if j<4 else DUR) for j in range(5)],t,DUR)
+    return caption(img,'06','光与镜头',[(ST[j][2],AT[j]+(.6 if j==0 else .45),AT[j+1]+.25 if j<4 else DUR) for j in range(5)],t,DUR)
 if __name__=='__main__':
     F=sys.argv[1];F=list(range(int(F.split('-')[0]),int(F.split('-')[1])+1)) if '-' in F else [int(q) for q in F.split(',')];o=sys.argv[2] if len(sys.argv)>2 else 'm06'
     if len(sys.argv)>3: pic_=pic;pic=lambda k,f:pic_(k,int(sys.argv[3]))                      # one frame stands for all: a look before the film is there

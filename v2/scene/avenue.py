@@ -7,10 +7,10 @@ def avenue_shot():
     import film as f
     E_=lambda k,d:float(os.environ.get(k,d));sky('syferfontein_18d_clear_puresky',E_('LA',226));f.basin();o=bpy.data.objects['in'];v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);k=corridor(v[:,0],v[:,1],-14,410,33.)|corridor(v[:,0],v[:,1],-165,-10,8.4);v[k,2]-=1.6;o.data.vertices.foreach_set('co',v.ravel());o.data.update();bpy.context.scene.cycles.diffuse_bounces=5;bpy.context.scene.cycles.max_bounces=10
     S0,M0,H0=E_('CS',116),E_('CM',1.2),E_('CH',3.9)
-    Q=os.environ.get('QUICK');K,P=None,[]
+    import ascent;after=ascent.true_gate(o);Q=os.environ.get('QUICK');K,P=None,[]
     if not Q:
-        buildings(0,0,3000,skip=lambda x,y:corridor(x,y,-34,345,20.)|corridor(x,y,-170,-30,12.));trees(-300,0,2200,skip=lambda x,y:corridor(x,y,-40,345,19.)|corridor(x,y,-170,-30,8.));forest((-5600,-3300,-180,3300),1/75.,skip=lambda x,y:np.abs((np.arctan2(y-W2(128,0)[1],x-W2(128,0)[0])-(AX+np.pi)+np.pi)%(2*np.pi)-np.pi)>.5)
-        K,P=build(s1=190.,tree_to=175.,gk=5,tskip=lambda s,n:(n>0 and S0-E_('TR',17)<s<S0+7) or (n<0 and 94.5<s<102.5))
+        buildings(0,0,3000,skip=lambda x,y:corridor(x,y,-34,345,20.)|corridor(x,y,-86,20,60.)|corridor(x,y,-170,-30,12.));trees(-300,0,2200,skip=lambda x,y:corridor(x,y,-40,345,19.)|corridor(x,y,-86,20,47.)|corridor(x,y,-170,-30,8.));forest((-5600,-3300,-180,3300),1/75.,skip=lambda x,y:np.abs((np.arctan2(y-W2(128,0)[1],x-W2(128,0)[0])-(AX+np.pi)+np.pi)%(2*np.pi)-np.pi)>.5)
+        K,P=build(s1=190.,tree_to=175.,gk=5,tskip=lambda s,n:(n>0 and S0-E_('TR',17)<s<S0+7) or (n<0 and 94.5<s<102.5));after(K)
     for i in range(5):                                                                       # every tree of the row at its own point of autumn
         for m in {m for o in bpy.data.objects if o.name.startswith(f'gn{i}_lv') and o.type=='MESH' for m in o.data.materials if m}:
             if m.get('own'): continue
@@ -42,7 +42,7 @@ def avenue_shot():
         u=min(max((t-2.7)/1.3,0),1);return .4*t+6.5*(1.3*(u**3-.5*u**4)+max(t-4.0,0)),.4+6.5*u*u*(3-2*u)
     def shed(p):
         s_=p[:,0]*EX[0]+p[:,1]*EX[1];n_=p[:,0]*EN[0]+p[:,1]*EN[1];h_=p[:,2]-gs(s_);puff=np.clip(.5+.9*np.sin(s_*.31+1.7*np.sin(s_*.11))*np.sin(s_*.17+n_*.5+h_*.35),.05,1);return np.clip(.12+np.exp(-((np.abs(n_)-4.8)/1.9)**2),0,1)*puff*np.where(h_>8.,np.exp(-(h_-8.)/1.2),1.)*(h_>-.2)
-    q=np.array([W2(a_,b_) for a_ in(70.,S0+3) for b_ in(-7.,8.)]);z0=float(gs(np.array([70.,S0])).min());fall=Fall((*q.min(0),z0-.2),(*q.max(0),z0+12.),int(E_('NF',330)),wind=EX,gust=gust,dens=shed,size=.034);close.thin([f'gn{i}_lv' for i in range(5)],E_('KP',.42));flu=Flutter([f'gn{i}_lv' for i in range(5)]);apply(vis=E_('LV',5500),H=E_('LH',200),gain=E_('LG',1.35),glow=E_('LW',1.1))
+    q=np.array([W2(a_,b_) for a_ in(70.,S0+3) for b_ in(-7.,8.)]);z0=float(gs(np.array([70.,S0])).min());fall=Fall((*q.min(0),z0-.2),(*q.max(0),z0+12.),int(E_('NF',330)),wind=EX,gust=gust,dens=shed,size=.034);close.thin([f'gn{i}_lv' for i in range(5)],E_('KP',.50));__import__('ascent').spurs([f'gn{i}_lv' for i in range(5)],size=.70);flu=Flutter([f'gn{i}_lv' for i in range(5)]);apply(vis=E_('LV',15000),H=E_('LH',900),gain=E_('LG',.8),glow=E_('LW',.5))
     # a perch, two hops along the twig, a look back into the wind; then up
     hop=lambda t,a,h=.035:h*max(0.,1-((t-a-.09)/.09)**2);go=lambda t:max(t-4.35-DL,0.);lk=lambda t:DL and ease(t,4.62,4.80)*(1-ease(t,7.02,7.18))
     def cam(t):

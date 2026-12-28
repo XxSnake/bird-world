@@ -289,6 +289,14 @@ def leafy(prefix,seed=8,keep=.80):
                 P=np.stack([p0,p0+d_*sl*.36+w_*wd*.95,p0+d_*sl*1.02+cu*1.6,p0+d_*sl*.44-w_*wd*.95+cu*.4],1);i=nv+np.arange(m)[:,None]*4;V.append(P.reshape(-1,3));FF.append(np.concatenate([i+[0,1,2],i+[0,2,3]],1).reshape(-1,3));CC.append(np.repeat(cc*r.uniform(.78,1.25,(m,1)),2,0));nv+=4*m
             wd=~lf;V.append(v);FF.append(F[wd]+nv);CC.append(C[wd]);fm=np.r_[np.zeros(sum(len(q) for q in FF[:3])),np.ones(int(wd.sum()))];n=mesh('leafy',np.concatenate(V),np.concatenate(FF),[d.materials[0],bk],col=np.clip(np.concatenate(CC),0,1),fmat=fm);done[d.name]=n.data;bpy.data.objects.remove(n);print('leafy',d.name,m)
         o.data=done[d.name]
+def fan(V,r,k=13):
+    """the library leaf is a crescent five times as wide as it is high; a ginkgo leaf is a fan about 1.7 times as wide as high on a stalk of its own length, and it hangs. Same area, right shape"""
+    b=V[:,9];u=lambda q:q/(np.linalg.norm(q,axis=1,keepdims=True)+1e-9);m=len(V);c=V[:,0];rim=V[:,5:9].mean(1);H=np.linalg.norm(rim-b,axis=1,keepdims=True);y0=u(c-b);y=u(rim-c+1e-6);x=V[:,8]-V[:,5];z=np.array([0,0,1.])
+    y0=u(y0-z*r.uniform(0,.45,(m,1)));y=u(y*.6+y0*.6-z*r.uniform(.05,.85,(m,1)));x=u(x-y*(x*y).sum(1,keepdims=True));n=np.cross(x,y);ln=H*r.uniform(1.0,2.0,(m,1));c=b+y0*ln;R_=np.minimum(1.13*H,.050)
+    al=np.radians(r.uniform(46,84,(m,1)));cup=r.normal(.10,.13,(m,1));tw=r.normal(0,.10,(m,1));nt=r.uniform(.90,1.04,(m,1));o=np.empty((m,k,3),'f4')
+    for i,(f,q) in {1:(-1.10,.60),5:(-1.,1.),6:(-.33,None),7:(.33,None),8:(1.,1.),4:(1.10,.60)}.items():
+        a=al*f*(1+r.normal(0,.05,(m,1)));q=nt*r.uniform(.97,1.05,(m,1)) if q is None else q*r.uniform(.90,1.06,(m,1));o[:,i]=c+R_*q*(x*np.sin(a)+y*np.cos(a)-n*(cup*f*f-tw*f+r.normal(0,.035,(m,1))))
+    o[:,0]=o[:,12]=c;q=r.uniform(.58,1.0,(m,1));a=al*r.normal(0,.10,(m,1));o[:,2]=c+R_*nt*q*(x*np.sin(a)+y*np.cos(a)-n*r.normal(0,.05,(m,1)));o[:,3]=o[:,2];o[:,9]=b;o[:,10]=b+x*H*.045;o[:,11]=c+x*H*.022;return o
 def spurs(names,k=13,size=.62,both=.9,seed=6,stalk=True):
     """fans at the size a botanist measures (6-7 cm across), two to a short shoot; the vertices thin() has collapsed are left behind"""
     for i,nm in enumerate(names):
@@ -297,10 +305,12 @@ def spurs(names,k=13,size=.62,both=.9,seed=6,stalk=True):
         r=np.random.default_rng(seed+i);g=lambda c,a,n,t:(lambda q:(c.foreach_get(a,q),q)[1])(np.empty(n,t));v=g(old.vertices,'co',len(old.vertices)*3,'f4').reshape(-1,k,3);n=len(v);ls=g(old.loops,'vertex_index',len(old.loops),'i4');nl=len(ls)//n;od=(np.argsort(ls[::3]//k,kind='stable')[:,None]*3+np.arange(3)).ravel();ls=ls[od];assert len(ls)%n==0 and (ls.reshape(n,nl)//k==np.arange(n)[:,None]).all()
         uv=g(old.uv_layers[0].data,'uv',len(ls)*2,'f4').reshape(-1,2)[od].reshape(n,nl,2);co=g(old.color_attributes[0].data,'color',len(ls)*4,'f4').reshape(-1,4)[od].reshape(n,nl,4) if old.color_attributes else None;ls=ls.reshape(n,nl)%k
         live=np.where(np.ptp(v,axis=1).max(1)>1e-4)[0];b=v[:,k-4:k-3];d=v-b;two=live[r.random(len(live))<both];ax=r.normal(size=(len(two),3));ax/=np.linalg.norm(ax,axis=1,keepdims=True);a=r.uniform(.7,2.2,len(two))[:,None,None];x=d[two];kx=np.cross(ax[:,None],x);kk=(x*ax[:,None]).sum(2,keepdims=True)*ax[:,None];y=x*np.cos(a)+kx*np.sin(a)+kk*(1-np.cos(a))
-        V=np.concatenate([b[live]+d[live]*size*r.uniform(.8,1.15,len(live))[:,None,None],b[two]+y*size*r.uniform(.65,1.1,len(two))[:,None,None]]);sel=np.r_[live,two];m=len(V);L=(ls[sel]+np.arange(m)[:,None]*k).reshape(-1,3)
-        T_=[tuple(q) for q in ls[0].reshape(-1,3)];F_=[(0,1,5),(0,5,6),(0,6,7),(0,7,8),(0,8,4)]+([(9,10,11)] if stalk else [])            # a fan needs five facets, not nine
+        V=np.concatenate([b[live]+d[live]*size*r.uniform(.8,1.15,len(live))[:,None,None],b[two]+y*size*r.uniform(.65,1.1,len(two))[:,None,None]]);sel=np.r_[live,two];m=len(V);V=fan(V,r,k) if k==13 else V;L=(ls[sel]+np.arange(m)[:,None]*k).reshape(-1,3)
+        T_=[tuple(q) for q in ls[0].reshape(-1,3)];F_=[(0,1,5),(0,5,6),(0,6,2),(0,2,7),(0,7,8),(0,8,4)]+([(9,10,11)] if stalk else [])            # a fan with the notch in its middle needs six facets, not nine
         cu={int(q):uv[:,int(np.where(ls[0]==q)[0][0])] for q in range(k) if (ls[0]==q).any()};cc={q:co[:,int(np.where(ls[0]==q)[0][0])] for q in cu} if co is not None else None
-        W_=np.array(F_).ravel();ls=np.tile(W_,(n,1));uv=np.stack([cu[q] for q in W_],1);co=np.stack([cc[q] for q in W_],1) if co is not None else None;L=(ls[sel]+np.arange(m)[:,None]*k).reshape(-1,3)
+        W_=np.array(F_).ravel();ls=np.tile(W_,(n,1));uv=np.stack([cu[q] for q in W_],1);fc=np.array(F_[:6]);uu={1:-1.,5:-1.,6:-.33,2:0.,7:.33,8:1.,4:1.};vv={1:.6,5:1.,6:1.,2:.85,7:1.,8:1.,4:.6}
+        for j,(o_,p_,q_) in enumerate(fc if k==13 else []): uv[:,3*j]=((uu[p_]+uu[q_])/2,0.);uv[:,3*j+1]=(uu[p_],vv[p_]);uv[:,3*j+2]=(uu[q_],vv[q_])      # ribs run out from the stalk
+        co=np.stack([cc[q] for q in W_],1) if co is not None else None;L=(ls[sel]+np.arange(m)[:,None]*k).reshape(-1,3)
         o=mesh(nm+'_spur',V.reshape(-1,3),L,list(old.materials),uv=uv[sel].reshape(-1,3,2),col=co[sel].reshape(-1,3,4) if co is not None else None,smooth=False);me=o.data;bpy.data.objects.remove(o);me['spur']=1;me['thin']=1
         for q in bpy.data.objects:
             if q.type=='MESH' and q.data==old: q.data=me
@@ -371,6 +381,12 @@ SEA=dict(sigma=.036,thick=16.,inn=.45,soft=7.,billow=7.,plumes=0,sea=.065,rise=[
 def yard():
     """the stone yard and building ground west of the town, bare on the satellite picture: sheds, scrub and young trees stand about on it"""
     from basin import plant,bil,ndv;r=np.random.default_rng(64);x,y=r.uniform(-1330,-820,5200),r.uniform(-1400,-890,5200);k=(bil(ndv,x,y,10.)<.34)&(np.sin(x/31+1.7*np.sin(y/47))+np.sin(y/27+x/83)+r.normal(0,.5,len(x))>.35);x,y=x[k],y[k];plant(x,y,np.clip(r.lognormal(1.45,.4,len(x)),1.6,10),dict(ever0=.3,ever1=.25,ever3=.25,rust0=.2),65,'yrd',z=ground(x,y));print('yard',len(x))
+def true_gate(o):
+    """for the shots that see the gate from far down the street: the bastion, tower and paving after photographs in place of the first draft. o: the ground sheet, already lowered along the street"""
+    import street,westgate,roof;street.GATE.update(m='citywall',old=True,real=True,ring=False);bai.Kit.more=dict(citywall=m_citywall,ashlar=m_ashlar,caihua=m_caihua,deck=lambda:scan('k_deck','large_grey_tiles',2.3,sat=.35,val=.44,wet=.5,notile=True,extra=roof.aged),paper=lambda:bai.m_plain_('k_paper',(.30,.245,.165),.9),gilt=lambda:bai.m_plain_('k_gilt',(.20,.125,.042),.6),dgb=lambda:bai.m_plain_('k_dgb',(.055,.115,.17),.7),dgg=lambda:bai.m_plain_('k_dgg',(.05,.13,.085),.7))
+    v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);k=corridor(v[:,0],v[:,1],-86.,20.,72.);q_=v[k,:2];v[k,2]=np.minimum(v[k,2],westgate.zone(q_@EX,q_@EN)-.7);o.data.vertices.foreach_set('co',v.ravel());o.data.update()
+    def after(K): TN=len(K.tiles);westgate.ground_real(K,grime);westgate.beside(K,1);westgate.lanterns();westgate.flush_more(K,TN)
+    return after
 def gate_shot(part=0):
     """part 1: down the street into the arch; part 2: out of it and up. The seam lies in the dark of the vault, where neither half can see what the other leaves out"""
     import film as f

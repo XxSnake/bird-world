@@ -47,12 +47,12 @@
   "noise": 0.0044
  },
  "roof": {
-  "exp": 0.52,
-  "fill": 0.06,
+  "exp": 0.27,
+  "fill": 0.5,
   "bloom": 0.035,
   "flare": 0.8,
   "speck": true,
-  "con": 1.12,
+  "con": 1.18,
   "raw": 0.12,
   "nr": 1.2,
   "sharp": 0.38
