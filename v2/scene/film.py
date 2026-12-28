@@ -37,7 +37,7 @@ class Shot:
             from lib import SUN,SKY;from air import horizon;C={}
             for f in range(a,b+1): sc.frame_set(f);C[str(f)]=dict(loc=list(o.location),rot=[list(r_) for r_ in o.rotation_quaternion.to_matrix()])
             q=f'{out}/fog.json';old=json.load(open(q)) if os.path.exists(q) else {};C={**old.get('cam',{}),**C}
-            json.dump(dict(**(s.fog if isinstance(s.fog,dict) else {}),cam=C,lens=s.lens,sun=dict(SUN),sky=SKY['name'],k=SKY['k'],hz=[[float(x) for x in c] for c in horizon(SKY['name'],SKY['u'])]),open(f'{out}/fog.json','w'))
+            json.dump(dict(**(s.fog if isinstance(s.fog,dict) else {}),cam=C,lens=s.lens,shut=s.shut,sun=dict(SUN),sky=SKY['name'],k=SKY['k'],hz=[[float(x) for x in c] for c in horizon(SKY['name'],SKY['u'])]),open(f'{out}/fog.json','w'))
         for f in fr:
             p=f'{out}/{f:04d}.exr'
             if os.path.exists(p): continue

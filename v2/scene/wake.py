@@ -3,7 +3,7 @@ the Cangshan gate and the snow line stay what they are to an eye that is still f
 from street import *
 import close
 from close import Hero,Fall,Flutter,P3,ease
-def autumn_stages():
+def autumn_stages(one=False):
     """every tree of the row at its own point of autumn"""
     for i in range(5):
         for m in {m for o in bpy.data.objects if o.name.startswith(f'gn{i}_lv') and o.type=='MESH' for m in o.data.materials if m}:
@@ -12,7 +12,9 @@ def autumn_stages():
             for n in list(g.t.nodes):
                 if n.type in('BSDF_PRINCIPLED','BSDF_TRANSLUCENT'):
                     c=n.inputs['Base Color' if n.type=='BSDF_PRINCIPLED' else 'Color']
-                    if c.is_linked: src=c.links[0].from_socket;g.put(c,g.mix(g.ramp(f_(7.3),.55,1.,0.,.55),g.mix(1.,src,g.mix(f_(3.1),(.72,.62,.60),(1.08,1.06,1.)),'MULTIPLY'),g.mix(1.,src,(.52,.92,.55),'MULTIPLY')))
+                    if c.is_linked and one:                                                       # planted in one winter from one nursery: the whole avenue turns in the same week; the shaded side of a crown lags, one tree in nine is late
+                        src=g.mix(.42,c.links[0].from_socket,(.60,.385,.05));Pw=g('NewGeometry').outputs['Position'];late=g.ramp(f_(7.3),.90,.96);no=g.noise(Pw,.30,4,.6);c1=g.mix(1.,src,g.mix(g.ramp(no,.36,.66),(1.14,1.02,.70),(.90,1.0,.74)),'MULTIPLY');c1=g.mix(M_('MULTIPLY',late,.7),c1,g.mix(1.,src,(.72,.96,.60),'MULTIPLY'));g.put(c,g.mix(1.,c1,g.mix(f_(3.1),(.88,.87,.86),(1.08,1.07,1.05)),'MULTIPLY'))
+                    elif c.is_linked: src=c.links[0].from_socket;g.put(c,g.mix(g.ramp(f_(7.3),.55,1.,0.,.55),g.mix(1.,src,g.mix(f_(3.1),(.72,.62,.60),(1.08,1.06,1.)),'MULTIPLY'),g.mix(1.,src,(.52,.92,.55),'MULTIPLY')))
 def wake_shot(home=False):
     import film as f
     E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK');sky('syferfontein_18d_clear_puresky',E_('LA',226));f.basin();o=bpy.data.objects['in'];v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);k=corridor(v[:,0],v[:,1],-14,410,33.)|corridor(v[:,0],v[:,1],-165,-10,8.4);v[k,2]-=1.6;o.data.vertices.foreach_set('co',v.ravel());o.data.update();bpy.context.scene.cycles.diffuse_bounces=5;bpy.context.scene.cycles.max_bounces=10

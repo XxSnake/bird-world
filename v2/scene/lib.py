@@ -7,12 +7,16 @@ def reset():
     c.max_bounces=8;c.diffuse_bounces=3;c.glossy_bounces=3;c.transmission_bounces=6;c.transparent_max_bounces=24;c.caustics_reflective=False;c.caustics_refractive=False;c.sample_clamp_indirect=6
     s.render.use_persistent_data=True;c.debug_use_compact_bvh=bool(int(os.environ.get('COMPACT','0')));s.view_settings.view_transform='Raw';s.render.film_transparent=False;return s
 SUN={};SKY={}
-def sky(name='autumn_field_puresky',az=140,strength=1.):
-    import json;q=json.load(open(R+'scene/skies.json'))[name];u0=q['u'];SUN.update(az=az,el=q['el']);SKY.update(name=name,u=u0,k=strength)
+TILTSIGN=1
+def sky(name='autumn_field_puresky',az=140,strength=1.,tilt=0.):
+    import json;q=json.load(open(R+'scene/skies.json'))[name];u0=q['u'];SUN.update(az=az,el=q['el']-tilt);SKY.update(name=name,u=u0,k=strength)
     w=bpy.data.worlds.new('sky');bpy.context.scene.world=w;w.use_nodes=True;n=w.node_tree.nodes;l=w.node_tree.links
     bg=n.get('Background') or n.new('ShaderNodeBackground');out=n.get('World Output') or n.new('ShaderNodeOutputWorld');l.new(bg.outputs[0],out.inputs[0])
     e=n.new('ShaderNodeTexEnvironment');e.image=bpy.data.images.load(next(q for q in(R+f'ph/hdri/{name}_8k.hdr',R+f'ph/hdri/{name}.hdr')[bool(int(os.environ.get('BYTECOL','0'))):] if os.path.exists(q)));e.interpolation='Cubic';m=n.new('ShaderNodeMapping');t=n.new('ShaderNodeTexCoord')
-    m.inputs['Rotation'].default_value[2]=(.5-u0)*2*math.pi-math.radians(90-az);l.new(t.outputs['Generated'],m.inputs[0]);l.new(m.outputs[0],e.inputs[0]);l.new(e.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=strength
+    m.inputs['Rotation'].default_value[2]=(.5-u0)*2*math.pi-math.radians(90-az);v=t.outputs['Generated']
+    if tilt:                                                                                 # the same afternoon a quarter of an hour later: the whole sky leans over towards the sun
+        rt=n.new('ShaderNodeVectorRotate');rt.rotation_type='AXIS_ANGLE';rt.inputs['Axis'].default_value=(math.cos(math.radians(az)),-math.sin(math.radians(az)),0.);rt.inputs['Angle'].default_value=math.radians(tilt)*TILTSIGN;l.new(v,rt.inputs['Vector']);v=rt.outputs[0]
+    l.new(v,m.inputs[0]);l.new(m.outputs[0],e.inputs[0]);l.new(e.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=strength
     w.cycles.sampling_method='MANUAL';w.cycles.sample_map_resolution=4096;return w
 def sunlamp(power,col=(1,.80,.58),el=None):
     """direct sun for skies whose own disc was clipped when photographed"""

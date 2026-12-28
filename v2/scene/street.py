@@ -48,21 +48,22 @@ def sweep(K,P,w,h,m):
     Q+=list(R[0][::-1])+list(R[-1]);q=np.array(Q,float)[::-1];w_=q.copy();w_[:,:2]=W2(q[:,0],q[:,1]*K.sg);w_[:,2]+=K.org;K.add(m,w_,q[:,1:])
 FRONT=[False];WEST=[-168.]
 HEDGE=[True]                                                 # low shrubs between the trunks; from the air, a few of them standing on bare paving look forgotten there
-GATE=dict(m='brick',old=False)                                                                 # old: merlons of a wall that has been mended for centuries, a proper ring of cut stones round the arch
+GATE=dict(m='brick',old=False,ring=True)                                                                 # old: merlons of a wall that has been mended for centuries, a proper ring of cut stones round the arch
 def gate(K,s0=-31.,s1=-18.):
     K.sg=1;K.org=float(gs(-18))-.2;H=8.8;W=19.;aw=2.7;ah=3.3;B_=GATE['m'];old=GATE['old'];q_=np.random.default_rng(404)
     for sd in(-1,1): K.box(B_,s0,s1,sd*aw,sd*W,-2,H)
     x=np.linspace(-aw,aw,29)
     for a,b in zip(x[:-1],x[1:]):
-        c=(a+b)/2;K.box(B_,s0,s1,a,b,ah+math.sqrt(max(0,aw*aw-c*c)),H);z=ah+math.sqrt(max(0,(aw)**2-c*c))
+        c=(a+b)/2;K.box(B_,s0,s1,a,b,ah+math.sqrt(max(0,aw*aw-(min(abs(a),abs(b)) if old else c)**2)),H);z=ah+math.sqrt(max(0,(aw)**2-c*c))
         if not old: K.box('kerb',s1-.02,s1+.10,a,b,z-.02,z+.42)
     for sd in(-1,1): old or K.box('kerb',s1-.02,s1+.10,sd*aw,sd*(aw+.45),0,ah+.2)
-    if old: ring(K,s1,aw,ah,q_)
+    if old and GATE['ring']: ring(K,s1,aw,ah,q_)
+    K.par=[]
     for e in(s0,s1-.5):
         K.box(B_,e,e+.5,-W,W,H,H+.55)
         for n in np.arange(-W,W-.5,1.5):
             if not old: K.box(B_,e,e+.5,n,n+.9,H+.55,H+1.3);continue
-            a,b=n+q_.normal(0,.03),n+.9+q_.normal(0,.03);t=H+1.3+q_.normal(0,.018);K.box(B_,e+q_.normal(0,.012),e+.5,a,b,H+.55,t if q_.random()>.16 else t-q_.uniform(.09,.3))
+            a,b=n+q_.normal(0,.03),n+.9+q_.normal(0,.03);t=H+1.3+q_.normal(0,.018);t=t if q_.random()>.16 else t-q_.uniform(.09,.3);K.box(B_,e+q_.normal(0,.012),e+.5,a,b,H+.55,t);e>s0 and K.par.append((a,b,t))
             if q_.random()<.8: K.box('kerb',e-.04,e+.54,a-.03,b+.03,t,t+.07)                    # capping slab, some are gone
     K.box('kerb',s1,s1+.12,-W,W,H-.35,H-.15);r=K.rng;T0=len(K.tiles);old and (K.box('deck',s0+.5,s1-.5,-W+.02,W-.02,H,H+.03),[K.box(B_,s0,s1,sd*(W-.35),sd*W,H,H+.9) for sd in(-1,1)],[K.box('kerb',s0-.03,s1+.03,sd*(W-.40),sd*(W+.05),H+.9,H+.98) for sd in(-1,1)]);a0,a1,b0,b1=s0+2.6,s1-2.6,-8.2,8.2;z=H+.3;K.box('kerb',a0-1,a1+1,b0-1,b1+1,H,z)
     def storey(a0,a1,b0,b1,z,h,nb):
@@ -121,13 +122,26 @@ def plaque(s1=-18.):
 def ground_strip(K,s0,s1):
     K.sg=1;ss=np.arange(s0,s1+.1,2.);prof=[(-8.6,.17,'pave'),(-4.62,.15,'kerb'),(-4.45,.15,'kerbf'),(-4.45,0,'road'),(-2.2,.045,'road'),(0,.07,'road'),(2.2,.045,'road'),(4.45,0,'kerbf'),(4.45,.15,'kerb'),(4.62,.15,'pave'),(8.6,.17,None)];z=gs(ss)
     def ex(g,c,sz,P):
-        u,v=sz.outputs[0],sz.outputs[1];M=g.math;w=g.ramp(g.noise(P,1.6,6,.72),.30,.56);d=M('MULTIPLY',M('LESS_THAN',M('ABSOLUTE',v),.07),M('LESS_THAN',M('FRACT',M('MULTIPLY',u,1/6.)),.42));e=M('MULTIPLY',M('LESS_THAN',M('ABSOLUTE',M('SUBTRACT',M('ABSOLUTE',v),4.1)),.05),1.);c=g.mix(M('MULTIPLY',M('MAXIMUM',d,e),M('MULTIPLY',w,.85)),c,(.50,.50,.47))
+        u,v=sz.outputs[0],sz.outputs[1];M=g.math;w=g.ramp(g.noise(P,1.6,6,.72),.30,.56) if WORN[0]==1. else M('MULTIPLY',g.ramp(M('ADD',M('MULTIPLY',g.noise(P,2.6,8,.78),.62),M('MULTIPLY',g.noise(P,.23,4,.6),.38)),.44,.60),WORN[0]);d=M('MULTIPLY',M('LESS_THAN',M('ABSOLUTE',v),.07),M('LESS_THAN',M('FRACT',M('MULTIPLY',u,1/6.)),.42));e=M('MULTIPLY',M('LESS_THAN',M('ABSOLUTE',M('SUBTRACT',M('ABSOLUTE',v),4.1)),.05),1.);c=g.mix(M('MULTIPLY',M('MAXIMUM',d,e),M('MULTIPLY',w,.85)),c,(.50,.50,.47))
         pt=g('TexVoronoi',_set={'feature':'DISTANCE_TO_EDGE'},Vector=g.scale(P,(.16,.24,1)),Scale=1.).outputs[0];c=g.mix(g.ramp(pt,.012,.0,0,.7),c,(.035,.035,.035));tr=g.ramp(M('ABSOLUTE',M('SUBTRACT',M('ABSOLUTE',M('SUBTRACT',M('ABSOLUTE',v),2.2)),.78)),.42,.05,0,.42);c=g.mix(tr,c,(.085,.085,.087));bx=g('TexVoronoi',_set={'feature':'F1','distance':'CHEBYCHEV'},Vector=g.scale(P,(.055,.085,1)) if not SQUARE[0] else g('CombineXYZ',X=M('MULTIPLY',u,.062),Y=M('MULTIPLY',v,.12),Z=0.),Scale=1.,Randomness=.9 if not SQUARE[0] else .5);pd=g.ramp(bx.outputs[0],.215,.20);pr=g('SeparateColor',i0=bx.outputs[1]).outputs[0];pk=M('MULTIPLY',pd,M('GREATER_THAN',pr,.60));c=g.mix(M('MULTIPLY',pk,.72),c,g.mix(pr,(.030,.030,.031),(.115,.112,.108)));rim=M('MULTIPLY',M('MULTIPLY',g.ramp(bx.outputs[0],.228,.217),g.ramp(bx.outputs[0],.200,.211)),M('GREATER_THAN',pr,.60));c=g.mix(M('MULTIPLY',rim,.8),c,(.018,.018,.018))
-        oil=M('MULTIPLY',g.ramp(M('ABSOLUTE',M('SUBTRACT',M('ABSOLUTE',v),2.3)),.55,.05),g.ramp(g.noise(g.scale(P,(1.,1.,1.)),2.6,5,.7),.56,.68));c=g.mix(M('MULTIPLY',oil,.6),c,(.022,.021,.020));dirt=g.ramp(M('ABSOLUTE',v),3.5,4.45,0,.6);c=g.mix(M('MULTIPLY',dirt,g.noise(P,2.,5,.6)),c,(.105,.085,.060));big=g.noise(P,.11,5,.6);c=g.mix(1.,c,g.mix(big,(.70,.71,.73),(1.22,1.20,1.16)),'MULTIPLY');return g.mix(g.ramp(g.noise(P,.9,5,.65),.60,.72,0,.62),c,(.042,.041,.040))
+        oil=M('MULTIPLY',g.ramp(M('ABSOLUTE',M('SUBTRACT',M('ABSOLUTE',v),2.3)),.55,.05),g.ramp(g.noise(g.scale(P,(1.,1.,1.)),2.6,5,.7),.56,.68));c=g.mix(M('MULTIPLY',oil,.6),c,(.022,.021,.020));dirt=g.ramp(M('ABSOLUTE',v),3.5,4.45,0,.6);c=g.mix(M('MULTIPLY',dirt,g.noise(P,2.,5,.6)),c,(.105,.085,.060));big=g.noise(P,.11,5,.6);c=g.mix(1.,c,g.mix(big,(.70,.71,.73),(1.22,1.20,1.16)),'MULTIPLY');c=g.mix(g.ramp(g.noise(P,.9,5,.65),.60,.72,0,.62),c,(.042,.041,.040));return trodden(g,c,sz,P) if CARPET[0] else c
+    if CARPET[0]: K.M['pave']=scan('k_pave','large_grey_tiles',3.,sat=.5,val=.62,wet=.35,extra=lambda g,c,sz,P:trodden(g,g.mix(g.ramp(g.noise(P,1.3,6,.7),.46,.66,0,.7),c,(.075,.072,.066)),sz,P,False))
     K.M['road']=scan('k_road','asphalt_02',3.4,sat=.35,val=.92 if K.dark is None else K.dark,notile=True,extra=ex);[n.inputs['Specular IOR Level'].__setattr__('default_value',.16) for n in K.M['road'].node_tree.nodes if n.type=='BSDF_PRINCIPLED'];K.M['kerbf']=K.M['kerb']
     for (n0,h0,m),(n1,h1,_) in zip(prof[:-1],prof[1:]):
         w0,w1=W2(ss,n0+0*ss),W2(ss,n1+0*ss);a=np.c_[w0,z+h0];b=np.c_[w1,z+h1];q=np.stack([a[:-1],a[1:],b[1:],b[:-1]],1).reshape(-1,3);u=np.stack([np.stack([ss[:-1],0*ss[1:]+n0],1),np.stack([ss[1:],0*ss[1:]+n0],1),np.stack([ss[1:],0*ss[1:]+n1+(.15 if h0!=h1 and n0==n1 else 0)],1),np.stack([ss[:-1],0*ss[1:]+n1+(.15 if n0==n1 else 0)],1)],1).reshape(-1,2);K.add(m,q,u)
 def profile_z(s,n): a=np.abs(n);return gs(s)+np.where(a>4.45,.155,.07-.0158*a)
+def carpet(s0,s1,n,seed=6):
+    """a week nobody has swept: every tree has let its own ring of gold fall, the wind has pushed it into drifts along the kerbs and the traffic has combed it into streaks"""
+    import assets;r=np.random.default_rng(seed);T=np.array(ROW[0]) if len(ROW) else np.zeros((0,5));N=n*9;s=np.where(r.random(N)<.40,r.uniform(s0,min(48.,s1),N),r.uniform(s0,s1,N));k=r.random(N);m=np.where(k<.34,np.sign(r.random(N)-.5)*(4.36-r.gamma(1.25,.22,N)),np.where(k<.70,np.sign(r.random(N)-.5)*(5.45+r.normal(0,.75,N)),r.uniform(-8.35,8.35,N)));a=np.abs(m);D=np.zeros(N)
+    for t in T[(T[:,0]>s0-8)&(T[:,0]<s1+8)]: d2=(s-t[0]+.8)**2+((m-t[1]*.86)*1.15)**2;D+=(.35+.65*r.random())*np.exp(-d2/(2*(1.55*t[3])**2))*(1.2 if int(t[4])!=3 else .5)
+    g=np.sin(s*.9+2.6*np.sin(s*.19+m*.4))*np.sin(m*1.7+s*.33)+.7*np.sin(s*.31+m*.9+1.)+.5*np.sin(s*2.9+m*3.1)*np.sin(s*1.3-m*2.2);dr=np.clip(.45+.62*(np.sin(s*.62+1.8*np.sin(s*.17))+.5*np.sin(s*1.9+m)),.06,1.5);road=a<4.45;wheel=1-.88*np.exp(-((a-1.45)/.36)**2)-.80*np.exp(-((a-3.0)/.34)**2);mid=.22+.55*np.exp(-(a/.33)**2)
+    w=np.where(road,np.clip(.9*D+.06,0,1)*np.clip(wheel,.05,1)*np.clip(.55+.5*g,.05,1.2)*np.where(a<3.4,mid+.5,1.)+1.5*dr*np.exp(-((4.42-a)/.26)**2),np.clip(D+.05,0,1.1)*np.clip(.62+.45*g,.08,1.3)+.7*dr*np.exp(-((a-8.3)/.22)**2))
+    q=np.where(r.random(N)*1.15<w)[0][:n];s,m=s[q],m[q];w=w[q];n=len(s);P=np.c_[W2(s,m),profile_z(s,m)+r.gamma(1.4,.0045,n)*(1+2.2*np.clip(w-.5,0,1))+.004];th=r.random(n)*6.28;tl=r.normal(0,.30,(n,2));Z=np.c_[tl,np.ones(n)];Z/=np.linalg.norm(Z,axis=1,keepdims=True);Y=np.c_[np.cos(th),np.sin(th),np.zeros(n)];Y-=Z*(Y*Z).sum(1,keepdims=True);Y/=np.linalg.norm(Y,axis=1,keepdims=True);X=np.cross(Y,Z)
+    V,F,UV,C=assets.fan(P,X,Y,Z,r.normal(.046,.009,n).clip(.02,.066),assets.palette(n,r,.02,.16)*r.uniform(.72,1.1,(n,1)),r,seg=2);mesh('litter',V,F,bpy.data.materials.get('ginkgo_leaf') or assets.m_leaf(),uv=UV,col=C);print('carpet',n)
+CARPET=[False];WORN=[1.]
+def trodden(g,c,sz,P,road=True):
+    M=g.math;v=M('ABSOLUTE',sz.outputs[1]);w=g('TexVoronoi',_set={'feature':'F1'},Vector=P,Scale=24.);k=g('SeparateColor',i0=w.outputs[1]);ra,rb=k.outputs[0],k.outputs[1];cl=g.noise(P,.62,4,.62);cm=g.noise(P,3.1,4,.6)
+    band=g.ramp(v,3.75,4.45,0.,.85) if road else M('ADD',g.ramp(v,6.6,5.2,0.,.42),g.ramp(v,7.7,8.4,0.,.55));d=M('MULTIPLY',M('ADD',M('MULTIPLY',band,1.),M('MULTIPLY',g.ramp(cl,.50,.68),.22 if road else .55)),g.ramp(cm,.32,.62,.25,1.15));on=M('MULTIPLY',M('LESS_THAN',ra,d),g.ramp(w.outputs[0],.030,.018));return g.mix(M('MULTIPLY',on,.9),c,g.mix(rb,(.40,.27,.055),(.16,.085,.03)))
 def litter(s0,s1,n,seed=6):
     """fallen fans: thick against kerbs and round trunks, thin on the wheel tracks, a few curled brown ones"""
     import assets;r=np.random.default_rng(seed);s=r.uniform(s0,s1,n*4);m=r.uniform(-8.3,8.3,n*4);a=np.abs(m);d=.10+2.9*np.exp(-((a-4.30)/.15)**2)+.75*np.exp(-((a-4.0)/.45)**2)+.85*np.exp(-((a-5.45)/.55)**2)+.9*np.exp(-((a-8.05)/.22)**2)+.20*np.exp(-(a/.35)**2)-.095*np.exp(-((a-1.75)/.55)**2);g=np.sin(s*.7+3*np.sin(s*.13))*np.sin(m*1.1+s*.21)+.6*np.sin(s*.23+m*.5);k=r.random(n*4)<d*np.clip(.55+.55*g,.08,1.3)*.8;s,m=s[k][:n],m[k][:n];n=len(s)
@@ -142,7 +156,9 @@ def wires(L,z,sag=.5,rad=.011,seed=1):
         t=np.linspace(0,1,19);sg=sag*r.uniform(.5,1.5);p=np.array(a)*(1-t[:,None])+np.array(b)*t[:,None];p[:,2]-=sg*4*t*(1-t);d=p[-1]-p[0];x=np.array([-d[1],d[0],0]);x/=np.linalg.norm(x);k=[(rad,0),(0,rad),(-rad,0),(0,-rad)];q=np.stack([p+x*u+np.array([0,0,1.])*w for u,w in k],1);i=nv+np.arange(19*4).reshape(19,4);F.append(np.stack([i[:-1],np.roll(i[:-1],-1,1),np.roll(i[1:],-1,1),i[1:]],-1).reshape(-1,4));V.append(q.reshape(-1,3));nv+=76
     mesh('wires',np.concatenate(V),np.concatenate(F),m_plain_('wire',(.012,.012,.013),.6))
 LITTER=[230000]
+ROW=[]                                                                                          # where the trees of the street stand: along, across, turn, size, kind
 SQUARE=[False]                                                                                 # repairs in the asphalt cut square to the road (from the air their outline is seen)
+BUILD=((1.,1.,1.),(1.42,1.30,.84),(-.92,1.10,1.02),(1.20,1.36,.94),(-1.30,1.05,.76))
 GK=[.66,1.08,.88,4.6,8.6]                                                                   # the row: smallest and largest tree, share of full-grown ones, spacing
 def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
     K=Kit();K.lan=[];K.tops=[];K.dark=None if gk==3 else .52;r=np.random.default_rng(77);K.rng=r;gate(K)
@@ -150,9 +166,9 @@ def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
         s=-8. if sd>0 else -10.
         while s<s1:
             if FRONT[0]:                                                                     # each family with its own width, depth, height, decade and repairs
-                L=float(r.choice([r.uniform(4.6,7.5),r.uniform(7.5,11.),r.uniform(11.,15.)],p=[.38,.42,.20]));K.sagk=float(np.clip(r.gamma(1.8,.085),0,.42)) if L>6 else .03;t0=len(K.tiles);K.alias=[{},{},{'plaster':'plaster2'},{'stone':'brick'}][int(r.integers(0,4))];K.house(s,s+L,8.35+r.uniform(0,.9),r.uniform(5.2,8.8),int(r.choice([1,2,2,3],p=[.22,.3,.3,.18])),sd,skirt=r.random()<.75,low=r.uniform(.84,1.1),ov=r.uniform(.6,1.1));ag=(float(np.clip([r.normal(.05,.05),r.normal(.9,.09),r.beta(1.6,1.9)][int(r.choice(3,p=[.22,.24,.54]))],0,1)),float(r.beta(1.2,1.5)));K.age.update({k:ag for k in range(t0,len(K.tiles))});s+=L+r.choice([.12,.12,r.uniform(.5,3.4)],p=[.4,.25,.35]);continue
+                L=float(r.choice([r.uniform(4.6,7.5),r.uniform(7.5,11.),r.uniform(11.,15.)],p=[.38,.42,.20]));K.sagk=float(np.clip(r.gamma(1.8,.085),0,.42)) if L>6 else .03;t0=len(K.tiles);K.alias=[{},{},{'plaster':'plaster2'},{'stone':'brick'}][int(r.integers(0,4))];K.house(s,s+L,8.35+r.uniform(0,.9),r.uniform(5.2,8.8),int(r.choice([1,2,2,3],p=[.22,.3,.3,.18])),sd,shop=not(CARPET[0] and s<40),skirt=r.random()<.75,low=r.uniform(.84,1.1),ov=r.uniform(.6,1.1));ag=(float(np.clip([r.normal(.05,.05),r.normal(.9,.09),r.beta(1.6,1.9)][int(r.choice(3,p=[.22,.24,.54]))],0,1)),float(r.beta(1.2,1.5)));K.age.update({k:ag for k in range(t0,len(K.tiles))});s+=L+r.choice([.12,.12,r.uniform(.5,3.4)],p=[.4,.25,.35]);continue
             L=r.uniform(8.,16.5);fl=int(r.choice([2,2,3],p=[.4,.25,.35])) if sd>0 else int(r.choice([1,2,2],p=[.2,.5,.3]))
-            K.house(s,s+L,8.35+r.uniform(0,.5),r.uniform(7.5,9.),fl,sd,skirt=r.random()<.8);s+=L+r.choice([.15,.15,r.uniform(1.2,3.)])
+            K.house(s,s+L,8.35+r.uniform(0,.5),r.uniform(7.5,9.),fl,sd,shop=not(CARPET[0] and s<40),skirt=r.random()<.8);s+=L+r.choice([.15,.15,r.uniform(1.2,3.)])
     K.sagk=0.;K.alias={}
     ground_strip(K,WEST[0],s1+60);K.org=0;K.sg=1
     # lanterns under the canopies
@@ -178,15 +194,26 @@ def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
                 s=-121.-q_.uniform(0,3)
                 while s>-272: T.append((s,-3.4+sd*(7.3+q_.normal(0,.2)),q_.random()*6.28,q_.uniform(.6,1.05),int(q_.integers(0,5))));s-=q_.uniform(5.,9.5)
     if tskip: T=[q for q in T if not tskip(q[0],q[1])]
-    T=np.array(T);pre='gk' if gk==3 else 'gn';p=plants([f'{pre}{i}{e}' for i in range(gk) for e in('','_lv')]+['bare0'])
+    T=np.array(T);ROW[:]=[T];pre='gk' if gk==3 else 'gn';p=plants([f'{pre}{i}{e}' for i in range(gk) for e in('','_lv')]+['bare0'])
     for m in p[pre+'0'].data.materials:
         if 'gk_bark' in m.name:                                                               # lime-washed trunk feet
-            g=NT.__new__(NT);g.t=m.node_tree;b=next(n for n in g.t.nodes if n.type=='BSDF_PRINCIPLED');src=b.inputs['Base Color'].links[0].from_socket;ob=g('TexCoord').outputs['Object'];z=g('SeparateXYZ',Vector=ob).outputs[2];g.put(b.inputs['Base Color'],g.mix(g.math('MULTIPLY',g.ramp(g.math('ADD',z,g.math('ADD',g.math('MULTIPLY',g.noise(g.scale(ob,(1,1,.25)),7.,5,.7),.34),g.math('MULTIPLY',g('ObjectInfo').outputs['Random'],.55))),1.62,1.44),g.ramp(g.noise(ob,5.,7,.7),.30,.48,.25,1.)),src,g.mix(g.noise(ob,9.,5,.6),(.30,.27,.22),(.62,.60,.55))))
-    for i in range(gk):
+            g=NT.__new__(NT);g.t=m.node_tree;b=next(n for n in g.t.nodes if n.type=='BSDF_PRINCIPLED');src=b.inputs['Base Color'].links[0].from_socket;ob=g('TexCoord').outputs['Object'];z=g('SeparateXYZ',Vector=ob).outputs[2];g.put(b.inputs['Base Color'],g.mix(g.math('MULTIPLY',g.ramp(g.math('ADD',z,g.math('ADD',g.math('MULTIPLY',g.noise(g.scale(ob,(1,1,.25)),7.,5,.7),.34),g.math('MULTIPLY',g('ObjectInfo').outputs['Random'],1.75 if CARPET[0] else .55))),1.62,1.44),g.ramp(g.noise(ob,5.,7,.7),.30,.48,.25,1.)),src,g.mix(g.noise(ob,9.,5,.6),*(((.20,.18,.15),(.42,.40,.36)) if CARPET[0] else ((.30,.27,.22),(.62,.60,.55))))))
+    if CARPET[0]:                                                                            # one kind of tree, no two of one figure: broad ones, lean ones, some mirrored
+        vr=np.arange(len(T))*7%5
+        for i in range(gk):
+            for e in('','_lv'):
+                o=p[f'{pre}{i}{e}']
+                for v_,sc in enumerate(BUILD):
+                    k=(T[:,4]==i)&(vr==v_)
+                    if not k.any(): continue
+                    c_=o.copy();bpy.context.scene.collection.objects.link(c_);instances(c_,np.c_[W2(T[k,0],T[k,1]),profile_z(T[k,0],T[k,1])-.05],T[k,2],T[k,3],f"{'lv' if e else 'tr'}{i}{v_}",.06,np.random.default_rng(5+v_));c_.scale=sc
+                bpy.data.objects.remove(o)
+    else:
+     for i in range(gk):
         k=T[:,4]==i;P=np.c_[W2(T[k,0],T[k,1]),profile_z(T[k,0],T[k,1])-.05];instances(p[f'{pre}{i}'],P,T[k,2],T[k,3],f'tr{i}',.055,np.random.default_rng(5));instances(p[f'{pre}{i}_lv'],P,T[k,2],T[k,3],f'lv{i}',.055,np.random.default_rng(5))
     hs=[o for o in ph_model('searsia_lucida') if any(q in o.name for q in('_c_','_d_'))];n=520;s=r.uniform(4,tree_to,n);k=(np.sin(s*.21+2)>-.35)&HEDGE[0];s=s[k];sd=r.choice([-1,1],len(s));m=sd*(5.45+r.uniform(-.28,.28,len(s)))
     for j,o in enumerate(hs[:2]): q=np.arange(len(s))%2==j;instances(o,np.c_[W2(s[q],m[q]),profile_z(s[q],m[q])],r.random(q.sum())*6.28,r.uniform(.45,.72,q.sum()),f'hedge{j}',.06,r)
-    litter(-10,tree_to+20,LITTER[0])
+    (carpet if CARPET[0] else litter)(-16 if CARPET[0] else -10,tree_to+(8 if CARPET[0] else 20),LITTER[0])
     if gk!=3:                                                                                # weeds and seedlings rooted in the joints of the wall
         q_=np.random.default_rng(8);n=90;zt=float(gs(-18))-.2;m=q_.uniform(-18,18,n);e_=q_.random(n)<.6;P=np.c_[W2(np.where(e_,-18.3+q_.normal(0,.12,n),-17.99),m),zt+np.where(e_,9.35,q_.uniform(5.,8.7,n))]
         for j,o in enumerate(hs[:2]): k_=np.arange(n)%2==j;instances(o,P[k_],q_.random(k_.sum())*6.28,q_.uniform(.10,.34,k_.sum()),f'weed{j}',.4,q_)
@@ -194,7 +221,7 @@ def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
     cars=[*([] if gk==3 or FRONT[0] else [('b9604d',4.2,-62,3.2,0),('7674a3',4.4,-88,-3.1,1)]),('5c0007',3.7,52.,3.35,0),('7674a3',4.4,38,3.3,0),('b9604d',4.2,-1,0,0),('5c0007',3.7,141,-3.35,1),('65917c',4.9,176,3.35,0)]
     if FRONT[0]:                                                                             # the finale: parked along the kerb, straight, none twice
         import fleet;q_=np.random.default_rng(19);V_={v[0].name:v[0] for v in fleet.variants()};cars=[]
-        for n_,s,m,b in(('veh_van_white',52.,3.55,0),('veh_tucson_blue',38.,3.5,1),('veh_logan_silver',84.,-3.5,1),('veh_mazda_grey',141.,-3.5,0),('veh_q7_black',176.,3.5,1)): o=V_[n_].copy();bpy.context.scene.collection.objects.link(o);gr=(float(profile_z(s+1.3,m))-float(profile_z(s-1.3,m)))/2.6;o.location=(*W2(s,m),float(profile_z(s,m))-.004);o.rotation_mode='XYZ';o.rotation_euler=(0,-math.atan(gr)*(1-2*b),AX+np.pi*b+q_.normal(0,.012))
+        for n_,s,m,b in(*(() if CARPET[0] else (('veh_van_white',52.,3.55,0),('veh_tucson_blue',38.,3.5,1))),('veh_logan_silver',84.,-3.5,1),('veh_mazda_grey',141.,-3.5,0),('veh_q7_black',176.,3.5,1)): o=V_[n_].copy();bpy.context.scene.collection.objects.link(o);gr=(float(profile_z(s+1.3,m))-float(profile_z(s-1.3,m)))/2.6;o.location=(*W2(s,m),float(profile_z(s,m))-.004);o.rotation_mode='XYZ';o.rotation_euler=(0,-math.atan(gr)*(1-2*b),AX+np.pi*b+q_.normal(0,.012))
     for u,l,s,m,b in cars:
         if s<0 and s>-5: continue
         o=oglb(u,l=l)
@@ -203,6 +230,7 @@ def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
     for i,(s,m,a) in enumerate([(38,7.2,1.2),(39,7.25,1.35),(40.1,7.2,1.25),(84,-7.1,-1.3),(85.1,-7.2,-1.2),(128,7.2,1.3),(129,7.1,1.1),(160,-7.2,-1.3)]): o=oglb(('518a7d','33afed')[i%2] if i<4 else ('17ab00','518a7d')[i%2],l=1.85,name=f'sc{i}');o.location=(*W2(s,m),float(profile_z(s,m)));o.rotation_euler=(0,0,AX+a)
     pc=[o for o in ph_model('planter_box_01')];q=np.arange(18,tree_to,17.)+r.uniform(-3,3,len(np.arange(18,tree_to,17.)));sd=r.choice([-1,1],len(q));instances(pc[0],np.c_[W2(q,sd*7.75),profile_z(q,sd*7.75)],np.full(len(q),AX),np.ones(len(q)),'plant');L=[]
     for s in np.arange(10,s1,24.): z=float(gs(s));a=np.r_[W2(s,8.2),z+7.];b=np.r_[W2(s+r.uniform(-6,6),-8.2),z+6.2];L.append((a,b));[L.append((np.r_[W2(s,sd*8.0),z+5.6+.18*j],np.r_[W2(s+24,sd*8.0),float(gs(s+24))+5.6+.18*j])) for sd in(-1,1) for j in range(3)]
+    if CARPET[0]: L=[q for q in L if abs(float(np.dot(np.array(q[0])[:2]-np.array(q[1])[:2],EN)))<7.]        # seen from above and against the light a line across the street is a row of beads
     wires(L,0);P=[]
     if people:
         N=[n for n in ALL if n not in('Male_Adult_12','Female_Adult_13','Male_Child_02')];r=np.random.default_rng(31);r.shuffle(N);KID=[n for n in N if 'Child' in n];W=[n for n in N if 'Female_Adult' in n or 'Business_F' in n];MN=[n for n in N if 'Male' in n and 'Child' not in n and n[0]!='F'];OLDM=[n for n in('Gardener_Male_01','Male_Adult_12','Male_Adult_08') if n in ALL+['Male_Adult_12']];cnt=dict(k=0,w=0,m=0);j=0
