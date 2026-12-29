@@ -34,10 +34,14 @@ def _n1(t,seed):
 def sway(t,amt):
     """what a head held still by a flying bird cannot quite take out: shift (share of the width) and roll (degrees) at time t in seconds"""
     f=lambda s,*q:sum(a*_n1(t*h,s+i) for i,(h,a) in enumerate(q));return amt*f(11,(.9,.0033),(2.3,.0016),(6.1,.0006)),amt*f(23,(.8,.0038),(2.7,.0020),(7.3,.0011)),amt*f(37,(.6,.52),(1.9,.24),(5.2,.09))
-def shoot(lin,seed=0,exp=1.,bake=0.,wb=(1.02,1,.97),noise=.0022,ca=.0005,vig=.16,bloom=.028,sat=1.0,con=1.05,sharp=.25,veil=0.,fill=.42,flare=0.,sun=None,nr=0.,ev=None,fr=None,soft=0.,ghost=1.,knee=0.,wob=0.,wob0=0,shade=0.,dark=0.):
+def mellow(a,k,hue):
+    """autumn yellow as a leaf has it, not as a lemon: chroma drawn in by k, green by k*hue; red things, blue things and grey things are left alone"""
+    l=(a@np.array([.2126,.7152,.0722],'f4'))[...,None];mx=np.maximum(a.max(-1),1e-4);y=np.clip((np.minimum(a[...,0],a[...,1])-a[...,2])/mx*1.6-.35,0,1)*np.clip(a[...,0]/np.maximum(a[...,1],1e-4)*3-2.2,0,1)*np.clip(a[...,1]/np.maximum(a[...,0],1e-4)*4-2,0,1)
+    w=(y*k)[...,None].astype('f4');return (l+(a-l)*(1-w))*(1-w*np.array([0,hue,0],'f4'))
+def shoot(lin,seed=0,exp=1.,bake=0.,wb=(1.02,1,.97),noise=.0022,ca=.0005,vig=.16,bloom=.028,sat=1.0,con=1.05,sharp=.25,veil=0.,fill=.42,flare=0.,sun=None,nr=0.,ev=None,fr=None,soft=0.,ghost=1.,knee=0.,wob=0.,wob0=0,shade=0.,dark=0.,gold=None):
     c_=lambda q:float(np.interp(fr or 0,*zip(*q))) if isinstance(q,(list,tuple)) else q;fill,sharp,noise=c_(fill),c_(sharp),c_(noise)
     if ev and fr is not None: exp=exp*2**float(np.interp(fr,*zip(*ev)))                      # the iris: [frame, stops] pairs
-    h,w=lin.shape[:2];x=np.nan_to_num(lin.astype('f4'));x=(sunflare(x,flare/exp,sun,ghost) if flare else x)*exp*np.array(wb,'f4');x=openshade(np.minimum(x,40),fill) if fill else np.minimum(x,40);b=np.minimum(x,9);g=sum(cv2.GaussianBlur(b,(0,0),w*s)*k for s,k in((.0025,.5),(.012,.3),(.07,.2)));x=x*(1-bloom)+g*bloom+veil
+    h,w=lin.shape[:2];x=np.nan_to_num(lin.astype('f4'));x=mellow(x,*gold) if gold else x;x=(sunflare(x,flare/exp,sun,ghost) if flare else x)*exp*np.array(wb,'f4');x=openshade(np.minimum(x,40),fill) if fill else np.minimum(x,40);b=np.minimum(x,9);g=sum(cv2.GaussianBlur(b,(0,0),w*s)*k for s,k in((.0025,.5),(.012,.3),(.07,.2)));x=x*(1-bloom)+g*bloom+veil
     if isinstance(soft,(list,tuple)): soft=float(np.interp(fr or 0,*zip(*soft)))
     if isinstance(sat,(list,tuple)): sat=float(np.interp(fr or 0,*zip(*sat)))
     if soft: x=cv2.GaussianBlur(np.minimum(x,6.),(0,0),soft*w/1920)                          # no lens draws the rim of a white opening as a staircase: light bleeds a photosite or so over it
