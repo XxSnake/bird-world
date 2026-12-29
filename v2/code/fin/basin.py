@@ -35,8 +35,17 @@ def m_ground():
         c0=c;up=g.ramp(z,90,200);c=g.mix(up,c,g.mix(1.,c,g.mix(g.ramp(cz,.26,.76),(1.14,.91,.76),(.43,.50,.50)),'MULTIPLY'));c=g('HueSaturation',Color=c,Saturation=.86,Value=.96).outputs[0];l_=g('RGBToBW',Color=im.outputs[0]).outputs[0];st_=g.mix(1.,g.mix(g.noise(pos,1/130,5,.6),(1.30,1.06,.62),(1.02,1.0,.60)),g('CombineXYZ',X=l_,Y=l_,Z=l_),'MULTIPLY');c=g.mix(M('MULTIPLY',M('MULTIPLY',g.ramp(l_,.040,.080),up),.72),c,st_)
         bl_=M('ADD',g('SeparateColor',i0=c0).outputs[2],M('ADD',M('MULTIPLY',M('SUBTRACT',g.noise(pos,1/38,7,.70),.5),.55),M('MULTIPLY',M('SUBTRACT',cz,.5),.34)));c=g.mix(g.ramp(bl_,.235,.285),c,c0)      # december: the open slopes are straw and olive, not spring green
         rk_=g.math('MULTIPLY',g.math('MULTIPLY',g.ramp(g.noise(pos,1/85,6,.66),.60,.68),g.math('SUBTRACT',1.,g.ramp(cz,.36,.52))),up);c=g.mix(g.math('MULTIPLY',rk_,.75),c,(.20,.185,.155))
-        tr_=g.math('ABSOLUTE',g.math('SUBTRACT',z,g.math('ADD',570.,g.math('MULTIPLY',g.math('SUBTRACT',g.noise(pos,1/900,2),.5),70.))));c=g.mix(g.math('MULTIPLY',g.math('LESS_THAN',tr_,2.6),.9),c,(.36,.33,.27))
+        tr_=g.math('ABSOLUTE',g.math('SUBTRACT',z,g.math('ADD',570.,g.math('MULTIPLY',g.math('SUBTRACT',g.noise(pos,1/900,2),.5),70.))));c=g.mix(g.math('MULTIPLY',g.math('LESS_THAN',tr_,2.6),.9 if not WALLD[0] else .30),c,(.36,.33,.27))
+    dm=None
+    if WALLD[0]:                                                                             # the wall of Cangshan nearer than its measured posts: gullies the rain has cut (tools/erode.py), pine stands and scrub, snow that stays in the hollows and is blown off the ribs
+        qv=g('SeparateXYZ',Vector=pos).outputs;wv_=g('CombineXYZ',X=M('MULTIPLY',M('ADD',qv[0],9000.),1/8000.),Y=M('MULTIPLY',M('ADD',qv[1],7000.),1/16000.),Z=0.);T=[]
+        for f_ in('mt_d','mt_c'): i_=bpy.data.images.load(G+f'tex/{f_}.png');i_.colorspace_settings.name='Non-Color';T.append(g('TexImage',_set={'image':i_,'interpolation':'Cubic','extension':'CLIP'},Vector=wv_).outputs[0])
+        inb=M('MULTIPLY',M('LESS_THAN',M('ABSOLUTE',M('ADD',qv[0],5000.)),3990.),M('LESS_THAN',M('ABSOLUTE',M('SUBTRACT',qv[1],1000.)),7990.));on=M('MULTIPLY',inb,g.ramp(z,60,170));dm=M('MULTIPLY',M('MULTIPLY',M('SUBTRACT',T[0],.5),40.*WALLD[0]),on);cr_=T[1]
+        st1=M('ADD',M('MULTIPLY',g.noise(pos,1/46.,6,.68,.5),.62),M('MULTIPLY',g.noise(pos,1/210.,5,.62,.4),.38));st2=g.noise(g.scale(pos,(1.,1.,.4)),1/17.,4,.62);pine=g.ramp(M('ADD',M('ADD',st1,M('MULTIPLY',M('SUBTRACT',cr_,.5),.55)),M('MULTIPLY',M('SUBTRACT',st2,.5),.35)),.475,.535);pine=M('MULTIPLY',pine,g.ramp(z,1750,1350,0.,1.))
+        ca_=g.mix(1.,c,g.mix(g.ramp(cr_,.32,.70),(1.62,1.40,1.12),(.26,.31,.33)),'MULTIPLY');ca_=g.mix(M('MULTIPLY',pine,.90),g.mix(1.,ca_,(1.66,1.30,.98),'MULTIPLY'),g.mix(1.,ca_,g.mix(vo.outputs['Color'],(.20,.30,.25),(.55,.66,.50)),'MULTIPLY'))
+        sn=M('ADD',g('SeparateColor',i0=c0).outputs[2],M('ADD',M('MULTIPLY',M('SUBTRACT',cr_,.5),.62),M('MULTIPLY',M('SUBTRACT',g.noise(pos,1/26,6,.70),.5),.34)));sm=M('MULTIPLY',g.ramp(sn,.30,.36),g.ramp(z,1050,1300));ca_=g.mix(M('MULTIPLY',g.ramp(z,1050,1350),.85),ca_,g.mix(g.noise(pos,1/33,6,.68),(.075,.072,.068),(.20,.185,.16)));ca_=g.mix(sm,ca_,(.70,.73,.78));c=g.mix(on,c,ca_)
     h=g.math('ADD',g.math('MULTIPLY',g.math('MULTIPLY',crown,CV[2]),forest),g.math('ADD',g.math('MULTIPLY',fine,1.6),g.math('MULTIPLY',big,14.)))
+    if dm is not None: h=g.math('ADD',h,dm)
     b=g('BsdfPrincipled',Base_Color=c,Roughness=.92,Normal=g.bump(h,1.));b.inputs['Specular IOR Level'].default_value=.18;return g.done(b)
 def m_water(rough=.07):
     g=NT('water');p=g('NewGeometry').outputs['Position'];a=g.noise(g.scale(p,(1/9,1/5,1)),1.,6,.62,.6);b=g.noise(g.scale(p,(1/1.6,1/.9,1)),1.,4,.6,.4);w=g.ramp(g.noise(p,1/420,4,.55,1.2),.36,.66,.25,1.)
@@ -62,6 +71,7 @@ def m_flat():
     g=NT('slab');p=g('NewGeometry').outputs['Position'];c=g('VertexColor',_set={'layer_name':'Col'}).outputs[0];n=g.noise(p,.35,7,.66);m=g.noise(p,2.6,5,.6)
     col=g.mix(1.,c,g.mix(g.ramp(n,.3,.7),(.48,.47,.46),(1.25,1.22,1.18)),'MULTIPLY');col=g.mix(g.ramp(m,.58,.72,0,.45),col,(.05,.047,.042));b=g('BsdfPrincipled',Base_Color=col,Roughness=.9);return g.done(b)
 WALL=1.                                                    # how white the walls are, over the default mixture (lime-washed villages: 1.5)
+WALLD=[0.]                                                 # how deep the rain has cut the mountain wall (1: as tools/erode.py leaves it)
 GULLY=[False]                                              # the mountain as a drone sees it: wet dark creases, thin ridges, the walkers' path half way up
 _cr=[]
 def crease(x,y):
