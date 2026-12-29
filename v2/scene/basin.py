@@ -205,14 +205,29 @@ def roads(cx,cy,rad,cars=True,seed=2,dens=1/85.,skip=None,cskip=None):
         for j,o in enumerate(pr): k=w==j;instances(o,np.stack([c[k,0],c[k,1],z[k]],1),c[k,2],np.ones(k.sum()),f'cars{j}')
 def near_glass(): pass
 
+def sunheat(k=0):
+    """the solar water heater of every Yunnan roof: a lying tank, a rack of dark vacuum tubes facing south, thin legs that stand IN the roof whatever its slope"""
+    V,F,C=[],[],[]
+    def tube(p,q,w,c,n=6,cap=False):
+        p,q=np.array(p,float),np.array(q,float);t=(q-p)/np.linalg.norm(q-p);u=np.cross(t,[.31,.17,.93]);u/=np.linalg.norm(u);v=np.cross(t,u);i=len(V);a=np.arange(n)*2*math.pi/n+.4
+        V.extend(e+w*(math.cos(x)*u+math.sin(x)*v) for e in(p,q) for x in a);f=[(i+j,i+(j+1)%n,i+n+(j+1)%n,i+n+j) for j in range(n)]
+        if cap: V.extend([p-t*w*.25,q+t*w*.25]);f+=[(i+(j+1)%n,i+j,i+2*n,i+2*n) for j in range(n)]+[(i+n+j,i+n+(j+1)%n,i+2*n+1,i+2*n+1) for j in range(n)]
+        F.extend(f);C.extend([c]*len(f))
+    st=(.30,.31,.32);tk=((.36,.37,.38),(.44,.43,.40),(.10,.17,.27))[k];L=(.95,.80,.95)[k];tube((-L,.45,1.22),(L,.45,1.22),.225,tk,16,True);n=(20,16,22)[k]
+    for x in np.linspace(-L+.09,L-.09,n): tube((x,.32,1.08),(x,-1.0,-.12),.026,(.018,.020,.030),5)
+    tube((-L,-1.02,-.14),(L,-1.02,-.14),.035,st,4)
+    for x in(-L+.08,L-.08): tube((x,.45,1.0),(x,.45,-1.3),.02,st,4);tube((x,-1.0,-.1),(x,-1.0,-1.5),.02,st,4);tube((x,.34,1.02),(x,-1.0,-.17),.022,st,4)
+    tube((-L+.08,.45,.9),(L-.08,.45,-.1),.012,st,4);tube((L-.08,.45,.9),(-L+.08,.45,-.1),.012,st,4);tube((L*.6,.45,1.42),(L*.6,.45,1.62),.05,st,6,True)
+    g=NT(f'sunheat{k}');c=g('VertexColor',_set={'layer_name':'Col'}).outputs[0];o=mesh(f'sunheat{k}',np.array(V),np.array(F),g.done(g('BsdfPrincipled',Base_Color=c,Roughness=.36)),col=np.array(C));o.location=(0,0,-500.);return o
 def solar(rad=1500,cx=1200,cy=200,seed=5):
-    b=np.load(G+'tex/slabs.npy');b=b[np.hypot(b[:,0]-cx,b[:,1]-cy)<rad];rng=np.random.default_rng(seed);b=b[(rng.random(len(b))<.55)&(b[:,4]>2.5)&(b[:,5]>2)];pr=[oglb('e08086',h=1.35),oglb('6d80a5',h=1.45)];w=rng.random(len(b))<.5;u=rng.uniform(-.6,.6,len(b))*b[:,4];v=rng.uniform(-.5,.5,len(b))*b[:,5];c,s=np.cos(b[:,3]),np.sin(b[:,3])
+    b=np.load(G+'tex/slabs.npy');b=b[np.hypot(b[:,0]-cx,b[:,1]-cy)<rad];rng=np.random.default_rng(seed);b=b[(rng.random(len(b))<.55)&(b[:,4]>2.5)&(b[:,5]>2)];pr=[sunheat(k) for k in range(3)];w=rng.integers(0,3,len(b));u=rng.uniform(-.6,.6,len(b))*b[:,4];v=rng.uniform(-.5,.5,len(b))*b[:,5];c,s=np.cos(b[:,3]),np.sin(b[:,3])
     for j,o in enumerate(pr): k=w==j;instances(o,np.stack([b[k,0]+u[k]*c[k]-v[k]*s[k],b[k,1]+u[k]*s[k]+v[k]*c[k],b[k,2]],1),rng.normal(0,.15,k.sum()),np.ones(k.sum()),f'solar{j}')
 
 def heaters(rad,cx,cy,share=.17,seed=8):
     """solar heaters on tiled roofs too: astride the southern slope, just under the ridge"""
     b=np.load(G+'tex/pitched.npy');b=b[np.hypot(b[:,0]-cx,b[:,1]-cy)<rad];rng=np.random.default_rng(seed);b=b[(rng.random(len(b))<share)&(b[:,4]>2.4)&(b[:,5]>1.9)];n=len(b);c,s=np.cos(b[:,3]),np.sin(b[:,3]);sg=np.where(-c>0,1,-1)*1.;sg=np.where(np.abs(c)<.15,rng.choice([-1,1],n),sg);v=sg*b[:,5]*rng.uniform(.10,.32,n);u=rng.uniform(-.75,.75,n)*b[:,4];z=b[:,2]+(b[:,5]-np.abs(v))*math.tan(math.radians(25))-.02
-    for j,o in enumerate([oglb('e08086',h=1.30),oglb('6d80a5',h=1.40)]): k=(rng.random(n)<.6) if j==0 else ~k;instances(o,np.stack([b[k,0]+u[k]*c[k]-v[k]*s[k],b[k,1]+u[k]*s[k]+v[k]*c[k],z[k]],1),rng.normal(0,.22,k.sum()),rng.uniform(.85,1.15,k.sum()),f'heat{j}',.03,rng)
+    kd=rng.choice(3,n,p=[.45,.35,.20])
+    for j,o in enumerate([sunheat(k_) for k_ in range(3)]): k=kd==j;instances(o,np.stack([b[k,0]+u[k]*c[k]-v[k]*s[k],b[k,1]+u[k]*s[k]+v[k]*c[k],z[k]],1),rng.normal(0,.22,k.sum()),rng.uniform(.85,1.15,k.sum()),f'heat{j}',.03,rng)
     print('heaters',n)
 def shore(cx,cy,rad,n=26000,seed=12,var=0.):
     """the lakeside green corridor: willows, bare trees and reeds in an uneven belt along the measured waterline"""

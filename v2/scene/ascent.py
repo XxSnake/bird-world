@@ -4,6 +4,7 @@ from street import *
 import close,roof,bai,fleet
 from close import Fall,Flutter,P3,ease
 from scipy.interpolate import PchipInterpolator,CubicSpline
+from basin import sunheat as basin_heat
 from wake import autumn_stages
 OUT=lambda x,y:corridor(x,y,-34,345,19.)|corridor(x,y,-80,9.,47.)                                   # the street, and the open ground around the gate with the two lanes that go round it
 # National road 214 as OpenStreetMap has it: two carriageways, a planted strip between them, a hundred paces outside the gate; (s,n) in street metres, each in its direction of travel
@@ -241,7 +242,7 @@ def vault(s0=-31.,s1=-18.,aw=2.7,ah=3.3):
 def rooftop(K,seed=31):
     """what people carry up to the roofs of the street: solar heaters, steel tanks, aerials, a dish or two, grass in the tiles"""
     r=np.random.default_rng(seed);H=[(*W2((a+b)/2+r.uniform(-.3,.3)*(b-a),sg*((n0+n1)/2+r.uniform(-.2,.35)*(n1-n0))),org+float(max(h,rz))-.55) for a,b,n0,n1,h,rz,sg,org in K.tops if a>14];H=np.array(H)[r.permutation(len(H))];n=len(H)//5
-    so=roof.dull(oglb('6d80a5',h=1.45));n0=max(3,len(H)//9);instances(so,H[:n0],np.full(n0,AX-np.pi/2)+r.normal(0,.55,n0),r.uniform(.78,1.05,n0),'heater',.05,r)
+    n0=max(3,len(H)//9);kd=np.arange(n0)%3;a_=r.normal(0,.22,n0);z_=r.uniform(.85,1.05,n0);[instances(basin_heat(k),H[:n0][kd==k],a_[kd==k],z_[kd==k],f'heater{k}',.02,r) for k in range(3)]
     g=NT('aerial');m=g.done(g('BsdfPrincipled',Base_Color=(.16,.16,.165),Metallic=.8,Roughness=.5));V,F=[],[]
     for q in H[n0:n0+n]:
         h=r.uniform(1.6,3.2);a=r.random()*6.28;d=np.array([math.cos(a),math.sin(a),0]);L=[(q,q+[0,0,h],.018)]+[(q+[0,0,h-.12*j]-d*(.42-.05*j),q+[0,0,h-.12*j]+d*(.42-.05*j),.008) for j in range(4)]
@@ -547,7 +548,7 @@ def gate_shot(part=0):
     for nm,cap in[('ground',(.082,.078,.056,1))]+[(m.name,(.15,.146,.14,1)) for m in bpy.data.materials if m.name.startswith('slab')]:                 # bare soil and flat roofs that the satellite saw glaring white are kept to the brightness of soil and old cement; not the snow
         t_=bpy.data.materials[nm].node_tree;g_=NT.__new__(NT);g_.t=t_;c_=next(n for n in t_.nodes if n.type=='BSDF_PRINCIPLED').inputs['Base Color'];x_=g_('MixRGB',_set={'blend_type':'DARKEN'});x_.inputs[2].default_value=cap;src=c_.links[0].from_socket;t_.links.new(src,x_.inputs[1]);t_.links.new(g_.ramp(g_('SeparateXYZ',Vector=g_('NewGeometry').outputs['Position']).outputs[2],650.,1050.,1.,0.),x_.inputs[0]);t_.links.new(x_.outputs[0],c_)
         next(n for n in t_.nodes if n.type=='BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value=.02        # against the sun at a grazing angle a microfacet sheen turns flat earth into a white sheet; earth has none
-    apply(vis=E_('LV',21000),H=E_('LH',1500),gain=E_('LG',.60),glow=E_('LW',.2),patch=E_('LP',.45),belt=(E_('BH',0),E_('BT',95),E_('BD',1.5),E_('BB',.7),2.5) if E_('BH',0) else None)
+    apply(vis=E_('LV',28000.),H=E_('LH',1500),gain=E_('LG',.60),glow=E_('LW',.2),patch=E_('LP',.45),belt=(E_('BH',0),E_('BT',95),E_('BD',1.5),E_('BB',.7),2.5) if E_('BH',0) else None)
     if part!=1 and E_('SMK',0):                                                              # supper fires: thin blue smoke over a few courtyards
         eye=W2(120.,0.);sp=[(*W2(a_,b_),float(ground(*[np.array([q_]) for q_ in W2(a_,b_)])[0])+6.2,c_,eye) for a_,b_,c_ in((72,-38,.55),(38,44,.7),(6,-61,.8),(-95,58,.9))]
         roof.smoke(sp,wind=(-.30,.42))
