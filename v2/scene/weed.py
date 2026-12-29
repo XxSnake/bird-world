@@ -60,7 +60,7 @@ class Grass:
         g=NT('straw');M=g.math;vc=g('VertexColor',_set={'layer_name':'Col'});c,tr=vc.outputs[0],vc.outputs[1];uv=g('TexCoord').outputs['UV'];n=g.noise(g.scale(uv,(9.,2.2,1)),1.,5,.65);n2=g.noise(uv,6.,4,.6);c=g.mix(1.,c,g.mix(g.ramp(n,.3,.7),(.72,.68,.62),(1.18,1.16,1.12)),'MULTIPLY');c=g.mix(g.ramp(n2,.60,.72,0,.55),c,(.085,.055,.030))
         b=g('BsdfPrincipled',Base_Color=c,Roughness=.52,Normal=g.bump(n,.0002));b.inputs['Specular IOR Level'].default_value=.45;tc=g.mix(1.,c,(1.35,1.18,.86),'MULTIPLY')
         if s.halo:                                                                           # silk against the light: hairs thinner than a tenth of a millimetre throw nearly all of it on, forwards - a rim of fire round a dark heart
-            az,el=math.radians(SUN['az']),math.radians(SUN['el']);sd=(-math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),-math.sin(el));fw=g('VectorMath',_o='Value',_set={'operation':'DOT_PRODUCT'},i0=g('NewGeometry').outputs['Incoming'],i1=sd);tc=g.mix(M('MULTIPLY',g.ramp(fw,.74,.985),g.ramp(tr,.50,.68)),tc,g.mix(1.,c,tuple(s.halo*q for q in(1.12,1.0,.80)),'MULTIPLY'))
+            az,el=math.radians(SUN['az']),math.radians(SUN['el']);sd=(-math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),-math.sin(el));fw=g('VectorMath',_o='Value',_set={'operation':'DOT_PRODUCT'},i0=g('NewGeometry').outputs['Incoming'],i1=sd);tc=g.mix(M('MULTIPLY',g.ramp(fw,.74,.985),g.ramp(tr,.50,.68)),tc,g.mix(1.,c,tuple(s.halo*q for q in(1.06,1.0,.88)),'MULTIPLY'))
         t=g('BsdfTranslucent',Color=tc);m=g('MixShader');g.put(m.inputs[0],tr);g.put(m.inputs[1],b);g.put(m.inputs[2],t);return g.done(m)
     gust=staticmethod(lambda t:.6);t0=.10;halo=0.
     def bend(s,t):

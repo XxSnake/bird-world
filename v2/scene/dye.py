@@ -64,7 +64,7 @@ def dye_shot():
     mesh('poles',np.concatenate(V),np.concatenate(F),m_bamboo(),smooth=True)
     st=np.array([(S0-16,N0-12.5),(S0+16,N0-12.5),(S0+16,N0+8.5),(S0-16,N0+8.5)]);mesh('stains',np.c_[W2(st[:,0],st[:,1]),np.full(4,gz_+.1245)],[(0,1,2,3)],m_stain(),uv=np.array([[(0,0),(1,0),(1,1),(0,1)]]))
     # ginkgos in the yard: one thin crown stands in the sun's way and breaks the light, the others glow behind
-    p=plants([f'gn{i}{e}' for i in range(5) for e in('','_lv')]);u_=np.array([math.sin(math.radians(SUN['az'])),math.cos(math.radians(SUN['az']))]);h0=W2(S0-1.9,N0+.2);T=[(3,h0+u_*E_('TD',10.5)+EN*1.75,.95,1.1),(0,W2(S0-19.,N0+3.4),.95,.4),(1,W2(S0-18.2,N0-1.4),.9,4.),(1,W2(S0-14.0,N0-7.4),.8,5.)]
+    p=plants([f'gn{i}{e}' for i in range(5) for e in('','_lv')]);u_=np.array([math.sin(math.radians(SUN['az'])),math.cos(math.radians(SUN['az']))]);h0=W2(S0-1.9,N0+.2);T=[(3,h0+u_*E_('TD',10.5)+EN*1.75,.95,1.1),(0,W2(S0-19.,N0+3.4),.95,.4),(1,W2(S0-18.2,N0-1.4),.9,4.),(1,W2(S0-17.4,N0-7.4),.86,5.)]
     TR=[]
     for i,(k,q,s_,a_) in enumerate(T):
         for e in('','_lv'): c_=bpy.data.objects.new(f'yc{i}{e}',p[f'gn{k}{e}'].data);bpy.context.scene.collection.objects.link(c_);x_=instances(c_,np.array([[*q,gz_+.05]]),np.array([a_]),np.array([s_]),f'yt{i}{e}',.02,np.random.default_rng(i));TR.append((x_,np.array([*q,gz_+.05]),i))

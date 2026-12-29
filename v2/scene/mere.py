@@ -3,7 +3,7 @@ import film as f
 from film import *
 from scipy.interpolate import PchipInterpolator,CubicSpline
 def mere_shot():
-    E_=lambda k,d:float(os.environ.get(k,d));sky('syferfontein_18d_clear_puresky',234);basin();buildings(2300,1500,4300,skip=lambda x,y:bil(lakesd,x,y,10.)<60);trees(1500,1500,3900);shore(3900,2300,1700);forest((-4200,-2500,-300,4500),1/170.)
+    E_=lambda k,d:float(os.environ.get(k,d));sky('syferfontein_18d_clear_puresky',234);GULLY[0]=True;basin();buildings(2300,1500,4300,skip=lambda x,y:bil(lakesd,x,y,10.)<60);trees(1500,1500,3900);shore(3900,2300,1700);forest((-4200,-2500,-300,4500),1/170.)
     S=np.array([5200.,3400.]);az=math.radians(247);d=np.array([math.sin(az),math.cos(az)]);n=np.array([-d[1],d[0]])
     # seconds, metres along, metres to the left, height over the water
     K=np.array([(-1,-11.5,7.4,2.3),(0,0,6,1.75),(2,22.5,2.2,1.2),(4,44.5,-4.6,1.25),(6,64,-10,1.95),(8,81.5,-11.6,3.1),(10,97.5,-9,4.9),(12,112.5,-5,7.2),(14,126.5,-2,9.1),(15.5,137,-1,9.9)],float);C_=CubicSpline(K[:,0],K[:,1:])

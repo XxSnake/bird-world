@@ -501,7 +501,7 @@ def movers(V_,r):
         if nm not in V_: continue
         o=V_[nm].copy();o.name='yecar_m';bpy.context.scene.collection.objects.link(o);o.animation_data_clear();o.rotation_mode='XYZ';dr=1 if v>0 else -1
         for f in range(-330,240,6):
-            t=f/24;s_=s0+v*t;s_=max(s_,56.) if v<0 else s_;z=float(gs(s_))+.05;gr=(float(gs(s_+1.3))-float(gs(s_-1.3)))/2.6;o.location=(*W2(s_,m+.10*math.sin(s_*.09)),z);o.rotation_euler=(0,-math.atan(gr)*dr,AX+(0 if v>0 else math.pi));o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_euler',frame=f)
+            t=f/24;s_=s0+v*t;s_=56.+3.*math.log1p(math.exp((s_-56.)/3.)) if v<0 else s_;z=float(gs(s_))+.05;gr=(float(gs(s_+1.3))-float(gs(s_-1.3)))/2.6;o.location=(*W2(s_,m+.10*math.sin(s_*.09)),z);o.rotation_euler=(0,-math.atan(gr)*dr,AX+(0 if v>0 else math.pi));o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_euler',frame=f)
 def plates():
     """blue number plates, front and back, on every car that comes near"""
     r=np.random.default_rng(17);n=60;A=Image.new('RGB',(480,140*n));ft=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',150);dg='0123456789';le='ABCDEFGHJKLMNPQRSTUVWXYZ'

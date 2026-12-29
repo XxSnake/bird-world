@@ -443,6 +443,12 @@ def true_gate(o):
     v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);k=corridor(v[:,0],v[:,1],-86.,20.,72.);q_=v[k,:2];v[k,2]=np.minimum(v[k,2],westgate.zone(q_@EX,q_@EN)-.7);o.data.vertices.foreach_set('co',v.ravel());o.data.update()
     def after(K): TN=len(K.tiles);westgate.ground_real(K,grime);westgate.beside(K,1);westgate.lanterns();westgate.flush_more(K,TN)
     return after
+def same_street():
+    """the street of the last flight, house for house and tree for tree, for the shots that look down it earlier in the film. Returns which trees are missing from the row"""
+    import street;street.SQUARE[0]=True;street.FRONT[0]=True;street.HEDGE[0]=False;street.WORN[0]=.34;street.CARPET[0]=True;street.GATE.update(ring=False);street.WEST[0]=-76.;bai.HUE=.8;bai.Kit.endvar=True;street.GK[:]=[.74,1.32,.88,4.0,6.9];street.LITTER[0]=300000;q=np.random.default_rng(23);return lambda s_,m_:s_>34 and q.random()<.13
+def street_life():
+    """cars at the kerb, scooters, stalls, covers and cracks as in the last flight; and heads that turn"""
+    import westgate;from wake import autumn_stages;strays();westgate.forecourt();autumn_stages(True);strays(True);leaftone();share();prune()
 def gate_shot(part=0):
     """part 1: down the street into the arch; part 2: out of it and up. The seam lies in the dark of the vault, where neither half can see what the other leaves out"""
     import film as f
