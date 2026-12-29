@@ -275,7 +275,7 @@ def m_citywall(real=False):
     if real: c=g('VertexColor',_set={'layer_name':'Col'}).outputs[0];fm=0.                        # laid one by one: every brick brings its own colour
     fine=g.noise(P,21.,6,.7);mid=g.noise(P,4.2,6,.66);big=g.noise(P,.33,6,.62);c=g.mix(1.,c,g.mix(g.ramp(fine,.28,.72),(.72,.72,.72),(1.26,1.25,1.22)),'MULTIPLY');c=g.mix(1.,c,g.mix(g.ramp(big,.3,.7),(.66,.68,.72),(1.22,1.17,1.08)),'MULTIPLY')
     vo=g('TexVoronoi',_set={'feature':'F1','distance':'CHEBYCHEV'},Vector=g('CombineXYZ',X=M('MULTIPLY',u,.26),Y=M('MULTIPLY',v,.42),Z=0.),Scale=1.,Randomness=.5);pr=g('SeparateColor',i0=vo.outputs[1]).outputs[0];mend=M('MULTIPLY',g.ramp(M('ADD',vo.outputs[0],M('MULTIPLY',M('SUBTRACT',mid,.5),.10)),.235,.205),M('GREATER_THAN',pr,.62));c=g.mix(M('MULTIPLY',mend,.62),c,g.mix(1.,c,g.mix(pr,(1.35,1.34,1.30),(.62,.63,.66)),'MULTIPLY'))      # panels laid new, some in paler, some in darker brick
-    st=g.noise(g.scale(uv,(2.3,.085,1)),1.,6,.68);run=M('MULTIPLY',g.ramp(st,.50,.70),g.ramp(v,2.2,8.6,.12,1.));c=g.mix(M('MULTIPLY',run,.78),c,(.030,.031,.030))                              # rain runs down from every joint of the parapet
+    st=g.noise(g.scale(uv,(2.3,.085,1)),1.,6,.68);run=M('MULTIPLY',g.ramp(st,.47,.66),g.ramp(v,1.6,8.4,.16,1.));c=g.mix(M('MULTIPLY',run,.84),c,(.026,.027,.026));lm=M('MULTIPLY',g.ramp(g.noise(g.scale(uv,(1.7,.055,3.)),1.,6,.70),.56,.72),M('MULTIPLY',g.ramp(v,1.2,3.4),g.ramp(mid,.34,.62,.25,1.)));c=g.mix(M('MULTIPLY',lm,.50),c,(.34,.335,.315));crown=M('MULTIPLY',g.ramp(M('ADD',v,M('MULTIPLY',M('SUBTRACT',g.noise(P,.9,5,.7),.5),2.6)),7.4,9.0),.55);c=g.mix(crown,c,(.036,.038,.030))                              # rain runs down from every joint of the parapet
     sa=M('MULTIPLY',g.ramp(M('ADD',M('MULTIPLY',big,.6),M('MULTIPLY',mid,.4)),.50,.62),g.ramp(M('ABSOLUTE',M('SUBTRACT',v,1.9)),2.1,.3));c=g.mix(M('MULTIPLY',sa,.42),c,(.33,.325,.305))      # saltpetre
     mo=M('MULTIPLY',g.ramp(g.noise(P,1.1,7,.7),.52,.66),g.ramp(v,1.5,.1));c=g.mix(M('MULTIPLY',mo,.75),c,(.045,.055,.024));foot=g.ramp(v,.75,.05,0,.7);c=g.mix(M('MULTIPLY',foot,g.ramp(mid,.3,.6)),c,(.105,.088,.066))
     top=g.ramp(g('SeparateXYZ',Vector=g('NewGeometry').outputs['Normal']).outputs[2],.6,.8);c=g.mix(top,c,g.mix(1.,g.mix(g.ramp(big,.3,.7),(.070,.069,.064),(.150,.143,.128)),g.mix(g.ramp(mid,.3,.65),(1.12,1.1,1.06),(.62,.64,.60)),'MULTIPLY'))      # the walk on top: worn paving, dust, dry moss
@@ -331,7 +331,8 @@ def spurs(names,k=13,size=.62,both=.9,seed=6,stalk=True):
         W_=np.array(F_).ravel();ls=np.tile(W_,(n,1));uv=np.stack([cu[q] for q in W_],1);fc=np.array(F_[:6]);uu={1:-1.,5:-1.,6:-.33,2:0.,7:.33,8:1.,4:1.};vv={1:.6,5:1.,6:1.,2:.85,7:1.,8:1.,4:.6}
         for j,(o_,p_,q_) in enumerate(fc if k==13 else []): uv[:,3*j]=((uu[p_]+uu[q_])/2,0.);uv[:,3*j+1]=(uu[p_],vv[p_]);uv[:,3*j+2]=(uu[q_],vv[q_])      # ribs run out from the stalk
         co=np.stack([cc[q] for q in W_],1) if co is not None else None;L=(ls[sel]+np.arange(m)[:,None]*k).reshape(-1,3)
-        o=mesh(nm+'_spur',V.reshape(-1,3),L,list(old.materials),uv=uv[sel].reshape(-1,3,2),col=co[sel].reshape(-1,3,4) if co is not None else None,smooth=False);me=o.data;bpy.data.objects.remove(o);me['spur']=1;me['thin']=1
+        if co is not None: q_=r.random(m);tt=r.normal(1,.17,(m,1)).clip(.55,1.5)*np.where((q_<.15)[:,None],(.66,.90,.62),np.where((q_>.93)[:,None],(.60,.42,.40),np.where((q_>.76)[:,None],(1.05,1.10,1.5),(1.,1.,1.))));CO_=co[sel].copy();CO_[...,:3]*=tt[:,None]
+        o=mesh(nm+'_spur',V.reshape(-1,3),L,list(old.materials),uv=uv[sel].reshape(-1,3,2),col=CO_.reshape(-1,3,4) if co is not None else None,smooth=False);me=o.data;bpy.data.objects.remove(o);me['spur']=1;me['thin']=1
         for q in bpy.data.objects:
             if q.type=='MESH' and q.data==old: q.data=me
         old.name=nm+'_old';me.name=nm;bpy.data.meshes.remove(old);print('spurs',nm,n,'->',m)
@@ -546,6 +547,13 @@ def gate_shot(part=0):
         if near(q): [bpy.data.objects.remove(x[1]) for x in q.acc];bpy.data.objects.remove(q.o)
         else: nk.append(q)
     print('too close',len(keep)-len(nk));keep=nk
+    if part==1:                                                                              # a winter afternoon, not a feast day: a third of those along the avenue have gone home
+        rk=np.random.default_rng(58);nk=[]
+        for q in keep:
+            z_=q.path(q.speed*3.)[0] if q.path else q.at
+            if float(np.dot(z_[:2],EX))>26. and rk.random()<.36: [bpy.data.objects.remove(x[1]) for x in q.acc];bpy.data.objects.remove(q.o)
+            else: nk.append(q)
+        keep=nk
     import functools;eye_=functools.lru_cache(4096)(lambda t:tuple(cam(t)));rg=np.random.default_rng(90);ng=0
     for q in keep:                                                                           # some of them have noticed
         u=rg.random();lim=rg.uniform(11.,24.);wide=rg.uniform(85,125);amt=rg.uniform(.75,1.)
@@ -558,7 +566,7 @@ def gate_shot(part=0):
     for nm,cap in[('ground',(.082,.078,.056,1))]+[(m.name,(.15,.146,.14,1)) for m in bpy.data.materials if m.name.startswith('slab')]:                 # bare soil and flat roofs that the satellite saw glaring white are kept to the brightness of soil and old cement; not the snow
         t_=bpy.data.materials[nm].node_tree;g_=NT.__new__(NT);g_.t=t_;c_=next(n for n in t_.nodes if n.type=='BSDF_PRINCIPLED').inputs['Base Color'];x_=g_('MixRGB',_set={'blend_type':'DARKEN'});x_.inputs[2].default_value=cap;src=c_.links[0].from_socket;t_.links.new(src,x_.inputs[1]);t_.links.new(g_.ramp(g_('SeparateXYZ',Vector=g_('NewGeometry').outputs['Position']).outputs[2],650.,1050.,1.,0.),x_.inputs[0]);t_.links.new(x_.outputs[0],c_)
         next(n for n in t_.nodes if n.type=='BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value=.02        # against the sun at a grazing angle a microfacet sheen turns flat earth into a white sheet; earth has none
-    apply(vis=E_('LV',28000.),H=E_('LH',1500),gain=E_('LG',.60),glow=E_('LW',.2),patch=E_('LP',.45),belt=(E_('BH',0),E_('BT',95),E_('BD',1.5),E_('BB',.7),2.5) if E_('BH',0) else None)
+    apply(vis=E_('LV',40000.),H=E_('LH',1500),gain=E_('LG',.60),glow=E_('LW',.2),patch=E_('LP',.45),belt=(E_('BH',0),E_('BT',95),E_('BD',1.5),E_('BB',.7),2.5) if E_('BH',0) else None)
     if part!=1 and E_('SMK',0):                                                              # supper fires: thin blue smoke over a few courtyards
         eye=W2(120.,0.);sp=[(*W2(a_,b_),float(ground(*[np.array([q_]) for q_ in W2(a_,b_)])[0])+6.2,c_,eye) for a_,b_,c_ in((72,-38,.55),(38,44,.7),(6,-61,.8),(-95,58,.9))]
         roof.smoke(sp,wind=(-.30,.42))

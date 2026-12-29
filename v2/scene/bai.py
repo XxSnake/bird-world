@@ -104,14 +104,15 @@ class Kit:
         elif kind==1: s.lattice('brown',a,b,n+.08,z+.0,z+h,max(3,int((b-a)/.8)))
         else:                                                                               # open shop with depth, shelves and goods
             s.box('plaster2',a,b,n+3.6,n+3.7,z,z+h);s.box('plaster2',a,a+.05,n,n+3.6,z,z+h);s.box('plaster2',b-.05,b,n,n+3.6,z,z+h);s.box('brown',a,b,n,n+3.6,z+h-.05,z+h);s.box('pave',a,b,n,n+3.6,z-.05,z+.02)
+            s.wares is not None and s.backs.append((a,b,n+3.55,z,s.sg,s.org))
             for q in range(4):
-                zz=z+.35+.5*q;s.box('brown',a+.1,b-.1,n+3.1,n+3.5,zz,zz+.03);x=a+.15
-                while x<b-.3: w=r.uniform(.08,.3);s.box(f'goods{r.integers(0,8)}',x,x+w,n+3.12,n+3.4,zz+.03,zz+.03+r.uniform(.1,.36));x+=w+r.uniform(.01,.12)
+                zz=z+.35+.5*q;s.wares is None and s.box('brown',a+.1,b-.1,n+3.1,n+3.5,zz,zz+.03);x=a+.15
+                while x<b-.3: w=r.uniform(.08,.3);g_=r.integers(0,8);h_=r.uniform(.1,.36);s.wares is None and s.box(f'goods{g_}',x,x+w,n+3.12,n+3.4,zz+.03,zz+.03+h_);x+=w+r.uniform(.01,.12)
             for q in range(2):
-                x=a+r.uniform(.1,.5)+q*(b-a)*.5;w=(b-a)*.36;s.box('brown',x,x+w,n+.1-.5*q,n+.8-.5*q,z,z+.72)
-                for _ in range(16): u,v=r.uniform(x,x+w-.16),r.uniform(n+.12-.5*q,n+.62-.5*q);c=r.uniform(.07,.17);s.box(f'goods{r.integers(0,8)}',u,u+c,v,v+c,z+.72,z+.72+r.uniform(.05,.22))
+                x=a+r.uniform(.1,.5)+q*(b-a)*.5;w=(b-a)*.36;s.box('brown',x,x+w,n+.1-.5*q,n+.8-.5*q,z,z+.72);s.wares is not None and s.wares.append((x,w,n+.1-.5*q,z+.72,s.sg,s.org))
+                for _ in range(16): u,v=r.uniform(x,x+w-.16),r.uniform(n+.12-.5*q,n+.62-.5*q);c=r.uniform(.07,.17);g_=r.integers(0,8);h_=r.uniform(.05,.22);s.wares is None and s.box(f'goods{g_}',u,u+c,v,v+c,z+.72,z+.72+h_)
             s.lamps.append((W2((a+b)/2,(n+1.4)*s.sg),s.org+z+h-.25))
-    lamps=[];signs=[];endvar=False
+    lamps=[];signs=[];endvar=False;wares=None;backs=None
     def house(s,s0,s1,n0,depth,fl,sg,kinds=None,skirt=True,org=None,ov=1.0,low=1.,shop=True):
         r=s.rng;s.sg=sg;s.org=float(gs((s0+s1)/2))+.15 if org is None else org;L=s1-s0;nb=max(1 if L<4.5 else 2,round(L/3.3));bw=L/nb;h0=r.uniform(3.2,3.6)*low;h=r.uniform(2.65,2.95)*low;H=h0+h*(fl-1);n1=n0+depth;tim='red' if r.random()<.45 else 'brown';pl='plaster' if r.random()<.75 else 'plaster2'
         s.box('plaster',s0,s0+.24,n0+.05,n1,0,H);s.box('plaster',s1-.24,s1,n0+.05,n1,0,H);s.box('plaster',s0,s1,n1-.24,n1,0,H);hs=r.choice([.7,1.1,h0-.2,H*.62]);s.box('stone',s0-.03,s0+.27,n0,n1,-.6,hs);s.box('stone',s1-.27,s1+.03,n0,n1,-.6,hs);s.box('stone',s0-.03,s1+.03,n1-.27,n1+.03,-.6,hs);s.box('dark',s0,s1,n0+.3,n1-.3,h0-.1,h0);s.box('kerb',s0,s1,n0-.35,n0+.2,-.6,.02)

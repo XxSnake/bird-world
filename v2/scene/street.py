@@ -2,19 +2,36 @@
 from bai import *
 from people import *
 from PIL import Image,ImageDraw,ImageFont
+import cv2
 def sign_atlas():
-    p=R+'geo/tex/signs.png';W=['玉洱銀匠','大理乳扇','璞真扎染','下關沱茶','喜洲粑粑','鮮花餅','白族刺繡','劍川木雕','手沖咖啡','巍山餌絲','普洱茶莊','風花客棧','甲馬版畫','漾濞核桃','梅子酒坊','蒼洱書店'];f=[ImageFont.truetype(R+'fonts/'+q,150) for q in('MaShanZheng-Regular.ttf','ZCOOLXiaoWei-Regular.ttf')];im=Image.new('RGB',(2048,2048));r=np.random.default_rng(2);bg=[(38,24,17),(22,20,19),(70,28,20),(96,70,44),(30,38,36)];fg=[(200,160,70),(222,212,190),(215,190,120),(40,26,18),(210,205,195)]
-    for i,w in enumerate(W):
-        j=r.integers(0,5);d=ImageDraw.Draw(im);x,y=0+(i%2)*1024,(i//2)*256;d.rectangle([x,y,x+1023,y+255],fill=bg[j]);d.rectangle([x+14,y+14,x+1009,y+241],outline=fg[j],width=4);ft=f[r.integers(0,2)];n=len(w)
-        for k,c in enumerate(w): bb=ft.getbbox(c);d.text((x+1024*(k+1)/(n+1)-(bb[2]+bb[0])/2,y+128-(bb[3]+bb[1])/2),c,font=ft,fill=fg[j])
-    im.save(p);return p
+    """shop boards: sixteen across, eight standing; painted, lacquered or cut into a plank, each written by another hand and faded by its own number of years"""
+    from fontTools.ttLib import TTFont
+    p=R+'geo/tex/signs.png';W=['玉洱银匠','大理乳扇','周城扎染','下关沱茶','喜洲粑粑','鲜花饼','白族刺绣','剑川木雕','手冲咖啡','巍山饵丝','普洱茶庄','风花客栈','甲马版画','漾濞核桃','梅子酒坊','苍洱书店'];Wv=['大理石雕','古城客栈','云南白药','白族银器','洱海鱼庄','雕梅','沱茶','扎染坊'];FN=[R+'fonts/'+q for q in('MaShanZheng-Regular.ttf','ZCOOLXiaoWei-Regular.ttf','YujiBoku-Regular.ttf','LXGWWenKaiTC-Bold.ttf')];CM=[TTFont(q).getBestCmap() for q in FN];r=np.random.default_rng(2)
+    ST=[((58,36,22),(206,168,84),1),((24,21,20),(214,186,120),0),((92,24,20),(226,196,120),0),((112,82,52),(34,24,18),1),((196,186,164),(30,28,28),0),((34,44,48),(214,208,196),0),((74,50,32),(226,220,204),1),((20,46,78),(226,222,210),0)]
+    A=np.zeros((3072,2048,3),'f4')
+    def board(w,x,y,bw,bh,up):
+        j=int(r.integers(0,len(ST)));bg,fg,wood=ST[j];ok=[q for q in range(len(FN)) if all(ord(c) in CM[q] for c in w)];ft=ImageFont.truetype(FN[int(r.choice(ok[:3] if len(ok)>1 else ok))],150 if len(w)>3 or up else 165);im=Image.new('L',(bw,bh),0);d=ImageDraw.Draw(im);n=len(w)
+        if r.random()<.45: d.rectangle([13,13,bw-14,bh-14],outline=150,width=4)
+        for k,c in enumerate(w):
+            bb=ft.getbbox(c);cx,cy=(bw/2,bh*(k+1)/(n+1)) if up else (bw*(k+1)/(n+1),bh/2);d.text((cx-(bb[2]+bb[0])/2,cy-(bb[3]+bb[1])/2),c,font=ft,fill=255)
+        a=np.asarray(im,'f4')/255.;yy,xx=np.mgrid[0:bh,0:bw].astype('f4');u=yy if not up else xx;v=xx if not up else yy;gr=np.sin(u*.9+2.2*np.sin(v*.006+j)+3*np.sin(u*.11+v*.002))*.5+.5 if wood else 0*xx
+        lo=cv2.resize(r.random((7,17)).astype('f4'),(bw,bh),interpolation=cv2.INTER_CUBIC);hi=cv2.GaussianBlur(r.random((bh,bw)).astype('f4'),(0,0),1.6);hi=(hi-hi.mean())/hi.std();wear=np.clip((lo-.55)*2.2+.35*hi,0,1)*r.uniform(.25,.75);B=np.array(bg,'f4')*(1-.30*gr[...,None])*(.80+.35*lo[...,None]);C=B+(np.array(fg,'f4')-B)*(a*(1-wear))[...,None];C*=(.96+.04*hi)[...,None];drip=np.clip(np.interp(yy/bh,[0,.25,1],[.35,.08,0])*(.5+.5*np.sin(xx*.05+3*lo)),0,1);C=C*(1-drip[...,None])+np.array([70,64,56],'f4')*drip[...,None];A[y:y+bh,x:x+bw]=C
+    for i,w in enumerate(W): board(w,(i%2)*1024,(i//2)*256,1024,256,False)
+    for i,w in enumerate(Wv): board(w,i*256,2048,256,1024,True)
+    Image.fromarray(A.clip(0,255).astype('u1')).save(p);return p
 def put_signs(K):
-    g=NT('signs');im=bpy.data.images.load(sign_atlas());p=g('NewGeometry').outputs['Position'];c=g.mix(1.,g('TexImage',_set={'image':im},Vector=g('TexCoord').outputs['UV']).outputs[0],g.mix(g.noise(p,3.,5,.6),(.6,.6,.6),(1.1,1.1,1.1)),'MULTIPLY');m=g.done(g('BsdfPrincipled',Base_Color=c,Roughness=.55));V,U=[],[]
+    """seen from the road every board reads from left to right, on either side of the street; what hangs out over the pavement is written on both faces"""
+    g=NT('signs');im=bpy.data.images.load(sign_atlas());p=g('NewGeometry').outputs['Position'];c=g.mix(1.,g('TexImage',_set={'image':im},Vector=g('TexCoord').outputs['UV']).outputs[0],g.mix(g.noise(p,3.,5,.6),(.62,.61,.60),(1.05,1.05,1.05)),'MULTIPLY');m=g.done(g('BsdfPrincipled',Base_Color=c,Roughness=.6));V,U=[],[]
     for i,(s,n,z,w,h,sg,org,vert) in enumerate(K.signs):
-        k=int(K.rng.integers(0,16));u0,v0=(k%2)*.5,1-(k//2+1)*.125;u1,v1=u0+.5,v0+.125;q=np.array([[s-w/2,n,z-h/2],[s+w/2,n,z-h/2],[s+w/2,n,z+h/2],[s-w/2,n,z+h/2]]);uv=[(u0,v0),(u1,v0),(u1,v1),(u0,v1)]
-        if vert: q=np.array([[s,n-w/2,z-h/2],[s,n+w/2,z-h/2],[s,n+w/2,z+h/2],[s,n-w/2,z+h/2]]);uv=[(u0,v0),(u0,v1),(u1,v1),(u1,v0)]
-        if sg>0 and not vert: uv=[uv[1],uv[0],uv[3],uv[2]]
-        w3=np.c_[W2(q[:,0],q[:,1]*sg),q[:,2]+org];V.append(w3);U.append(uv);K.sg,K.org=sg,org;b=.03;K.box('dark',s-w/2,s+w/2,n+.01,n+.05,z-h/2-b,z+h/2+b) if not vert else K.box('dark',s-.012,s+.012,n-w/2,n+w/2,z-h/2,z+h/2)
+        k=int(K.rng.integers(0,16));b=.03;K.sg,K.org=sg,org
+        if vert:
+            k%=8;u0,u1,v0,v1=k/8,(k+1)/8,0.,1/3;w,h=.40,1.45
+            for e in(1,-1):                                                                  # e=1: the face one sees looking down the road to the west, north on the right hand
+                a,b_=(n-w/2,n+w/2) if (sg*e)>0 else (n+w/2,n-w/2);q=np.array([[s+e*.016,a,z-h/2],[s+e*.016,b_,z-h/2],[s+e*.016,b_,z+h/2],[s+e*.016,a,z+h/2]]);V.append(np.c_[W2(q[:,0],q[:,1]*sg),q[:,2]+org]);U.append([(u0,v0),(u1,v0),(u1,v1),(u0,v1)])
+            K.box('dark',s-.012,s+.012,n-w/2,n+w/2,z-h/2,z+h/2);K.box('dark',s-.012,s+.012,n+w/2,n+.42,z+h/2-.06,z+h/2-.03);continue
+        u0,v0=(k%2)*.5,1-(k//2+1)/12;u1,v1=u0+.5,v0+1/12;q=np.array([[s-w/2,n,z-h/2],[s+w/2,n,z-h/2],[s+w/2,n,z+h/2],[s-w/2,n,z+h/2]]);uv=[(u0,v0),(u1,v0),(u1,v1),(u0,v1)]
+        if sg<0: uv=[uv[1],uv[0],uv[3],uv[2]]
+        V.append(np.c_[W2(q[:,0],q[:,1]*sg),q[:,2]+org]);U.append(uv);K.box('dark',s-w/2,s+w/2,n+.01,n+.05,z-h/2-b,z+h/2+b)
     if V: mesh('signs',np.concatenate(V),np.arange(4*len(V)).reshape(-1,4),m,uv=np.array(U,float))
 def patch(K,p00,p10,p11,p01,lift,bow=.22,m='dark'):
     """hip-roof side: eave p00-p10, top p01-p11, swept-up corners"""
@@ -125,16 +142,16 @@ def used(m):
     a net of hairlines where the ground has given; oil where cars wait, dust towards the kerb; and nowhere quite level"""
     g=NT.__new__(NT);g.m=m;g.t=m.node_tree;M=g.math;P=g('NewGeometry').outputs['Position'];sz=g('SeparateXYZ',Vector=g('TexCoord').outputs['UV']);u,v=sz.outputs[0],sz.outputs[1];a_=M('ABSOLUTE',v);UV=lambda x,y,ou=0.:g('CombineXYZ',X=M('ADD',M('MULTIPLY',u,x),ou),Y=M('MULTIPLY',v,y),Z=0.)
     wv=M('MULTIPLY',M('SUBTRACT',g.noise(P,.16,3),.5),1.1);tk=g.ramp(M('ABSOLUTE',M('SUBTRACT',M('ABSOLUTE',M('SUBTRACT',M('ADD',a_,wv),2.2)),.76)),.44,.04);tk=M('MULTIPLY',M('MULTIPLY',tk,g.ramp(g.noise(UV(.10,.55),1.,5,.65),.38,.66,.04,1.)),g.ramp(g.noise(P,1.3,8,.78),.34,.66,.25,1.))
-    bx=g('TexVoronoi',_set={'feature':'F1','distance':'CHEBYCHEV'},Vector=UV(.085,.215,3.3),Scale=1.,Randomness=.85);c3=g('SeparateColor',i0=bx.outputs[1]).outputs;jag=M('ADD',bx.outputs[0],M('MULTIPLY',M('SUBTRACT',g.noise(P,5.,4,.7),.5),.012));sz_=M('ADD',.13,M('MULTIPLY',c3[1],.17));on=M('GREATER_THAN',c3[0],.56);d_=M('SUBTRACT',jag,sz_);pt=M('MULTIPLY',g.ramp(d_,.004,-.004),on);rim=M('MULTIPLY',g.ramp(M('ABSOLUTE',d_),.013,.004),M('MULTIPLY',on,g.ramp(g.noise(P,.8,4,.6),.44,.62,0.,.7)))
+    bx=g('TexVoronoi',_set={'feature':'F1','distance':'CHEBYCHEV'},Vector=UV(.085,.215,3.3),Scale=1.,Randomness=.85);c3=g('SeparateColor',i0=bx.outputs[1]).outputs;jag=M('ADD',bx.outputs[0],M('MULTIPLY',M('SUBTRACT',g.noise(P,5.,4,.7),.5),.012));sz_=M('ADD',.13,M('MULTIPLY',c3[1],.17));on=M('GREATER_THAN',c3[0],.80);d_=M('SUBTRACT',jag,sz_);pt=M('MULTIPLY',g.ramp(d_,.004,-.004),on);rim=M('MULTIPLY',g.ramp(M('ABSOLUTE',d_),.013,.004),M('MULTIPLY',on,g.ramp(g.noise(P,.8,4,.6),.44,.62,0.,.45)))
     wob=g('VectorMath',_set={'operation':'ADD'},i0=P,i1=g('VectorMath',_set={'operation':'SCALE'},i0=g('TexNoise',Vector=P,Scale=1.1,Detail=6,Roughness=.7).outputs[1],Scale=1.3).outputs[0]).outputs[0]
-    tar=M('MULTIPLY',g.ramp(g('TexVoronoi',_set={'feature':'DISTANCE_TO_EDGE'},Vector=wob,Scale=.19).outputs[0],.0072,.0035),g.ramp(g.noise(P,.085,3,.6),.47,.52));tar=M('MAXIMUM',tar,rim)
-    net=M('MULTIPLY',g.ramp(g('TexVoronoi',_set={'feature':'DISTANCE_TO_EDGE'},Vector=wob,Scale=3.1).outputs[0],.030,.008),g.ramp(g.noise(P,.23,4,.65),.60,.68))
+    tar=M('MULTIPLY',g.ramp(g('TexVoronoi',_set={'feature':'DISTANCE_TO_EDGE'},Vector=wob,Scale=.19).outputs[0],.0042,.0016),g.ramp(g.noise(P,.085,3,.6),.53,.60));tar=M('MAXIMUM',tar,rim)
+    net=M('MULTIPLY',g.ramp(g('TexVoronoi',_set={'feature':'DISTANCE_TO_EDGE'},Vector=wob,Scale=3.1).outputs[0],.024,.006),g.ramp(g.noise(P,.23,4,.65),.61,.72))
     oil=M('MULTIPLY',g.ramp(M('ABSOLUTE',M('SUBTRACT',a_,2.25)),.75,.05),g.ramp(g.noise(P,1.7,7,.78),.53,.66));spot=M('MULTIPLY',g.ramp(g('TexVoronoi',_set={'feature':'F1'},Vector=wob,Scale=.75).outputs[0],.17,.05),g.ramp(g.noise(P,.31,3),.52,.60));dust=M('MULTIPLY',g.ramp(M('ADD',a_,M('MULTIPLY',M('SUBTRACT',g.noise(P,.5,5,.7),.5),2.6)),3.1,4.5),.75);mot=g.ramp(g.noise(P,.75,9,.80),.30,.70,.35,1.45)
     swell=M('ADD',M('MULTIPLY',g.noise(P,.55,3,.5),.020),M('ADD',M('MULTIPLY',g.noise(P,3.2,4,.6),.0035),M('ADD',M('MULTIPLY',g.noise(P,46.,3,.7),.0034),M('SUBTRACT',M('MULTIPLY',tar,.004),M('ADD',M('MULTIPLY',net,.004),M('MULTIPLY',pt,.006))))))
     for b in [q for q in g.t.nodes if q.type=='BSDF_PRINCIPLED']:
         c0,r0,n0=(b.inputs[k].links[0].from_socket if b.inputs[k].links else None for k in('Base Color','Roughness','Normal'))
         if c0:
-            c=g.mix(1.,c0,g.mix(g.noise(P,.21,6,.68),(.74,.75,.77),(1.20,1.18,1.14)),'MULTIPLY');agg=g.ramp(g.noise(P,95.,3,.75),.30,.70);c=g.mix(1.,c,g.mix(agg,(.66,.66,.67),(1.42,1.40,1.36)),'MULTIPLY');blo=M('MULTIPLY',g.ramp(g.noise(wob,1.15,3,.5),.585,.605),g.ramp(g.noise(P,.27,3),.46,.58));c=g.mix(M('MULTIPLY',blo,.42),c,(.030,.029,.028));drp=M('MULTIPLY',g.ramp(g.noise(wob,6.5,2,.5),.665,.685),g.ramp(M('ABSOLUTE',M('SUBTRACT',a_,2.1)),1.3,.3));c=g.mix(M('MULTIPLY',drp,.60),c,(.020,.019,.019));c=g.mix(M('MULTIPLY',pt,.80),c,g.mix(c3[2],(.016,.016,.018),(.150,.143,.133)));c=g.mix(M('MULTIPLY',tk,.35),c,(.050,.050,.052));c=g.mix(dust,c,(.150,.126,.098));c=g.mix(M('MULTIPLY',M('MAXIMUM',oil,spot),.72),c,(.017,.016,.016));c=g.mix(M('MULTIPLY',net,.75),c,(.014,.013,.012));g.put(b.inputs['Base Color'],g.mix(tar,c,(.010,.010,.011)))
+            c=g.mix(1.,c0,g.mix(g.noise(P,.21,6,.68),(.74,.75,.77),(1.20,1.18,1.14)),'MULTIPLY');agg=g.ramp(g.noise(P,95.,3,.75),.30,.70);c=g.mix(1.,c,g.mix(agg,(.66,.66,.67),(1.42,1.40,1.36)),'MULTIPLY');c=g.mix(1.,c,g.mix(g.ramp(g.noise(P,27.,5,.85),.30,.70),(.70,.70,.71),(1.36,1.34,1.31)),'MULTIPLY');c=g.mix(1.,c,g.mix(g.ramp(g.noise(UV(.35,3.2,1.7),1.,6,.72),.30,.70),(.82,.82,.83),(1.18,1.17,1.15)),'MULTIPLY');blo=M('MULTIPLY',g.ramp(g.noise(wob,1.15,3,.5),.585,.605),g.ramp(g.noise(P,.27,3),.46,.58));c=g.mix(M('MULTIPLY',blo,.42),c,(.030,.029,.028));drp=M('MULTIPLY',g.ramp(g.noise(wob,6.5,2,.5),.665,.685),g.ramp(M('ABSOLUTE',M('SUBTRACT',a_,2.1)),1.3,.3));c=g.mix(M('MULTIPLY',drp,.60),c,(.020,.019,.019));c=g.mix(M('MULTIPLY',pt,.80),c,g.mix(c3[2],(.034,.034,.035),(.092,.088,.082)));c=g.mix(M('MULTIPLY',tk,.35),c,(.050,.050,.052));c=g.mix(dust,c,(.150,.126,.098));c=g.mix(M('MULTIPLY',M('MAXIMUM',oil,spot),.72),c,(.017,.016,.016));c=g.mix(M('MULTIPLY',net,.60),c,(.022,.021,.020));g.put(b.inputs['Base Color'],g.mix(M('MULTIPLY',tar,g.ramp(g.noise(P,2.1,4,.7),.30,.62,.25,1.)),c,(.016,.016,.017)))
         sh=M('MULTIPLY',M('ADD',M('MULTIPLY',M('MULTIPLY',tk,M('ADD',.25,M('MULTIPLY',agg,1.2))),.085),M('ADD',M('MULTIPLY',oil,.10),M('ADD',M('MULTIPLY',spot,.10),M('MULTIPLY',pt,M('SUBTRACT',M('MULTIPLY',c3[1],.10),.06))))),mot);sh=M('MULTIPLY',sh,M('SUBTRACT',1.,dust))
         g.put(b.inputs['Roughness'],M('SUBTRACT',M('SUBTRACT',r0 if r0 else .85,sh),M('MULTIPLY',M('MULTIPLY',tar,mot),.02)));g.put(b.inputs['Specular IOR Level'],M('ADD',M('ADD',M('MULTIPLY',.115,M('ADD',.45,M('MULTIPLY',agg,1.1))),sh),M('MULTIPLY',tar,-.05)));g.put(b.inputs['Normal'],g.bump(swell,1.,.9,n0))
 def ground_strip(K,s0,s1):
@@ -157,6 +174,11 @@ def carpet(s0,s1,n,seed=6):
     g=np.sin(s*.9+2.6*np.sin(s*.19+m*.4))*np.sin(m*1.7+s*.33)+.7*np.sin(s*.31+m*.9+1.)+.5*np.sin(s*2.9+m*3.1)*np.sin(s*1.3-m*2.2);dr=np.clip(.45+.62*(np.sin(s*.62+1.8*np.sin(s*.17))+.5*np.sin(s*1.9+m)),.06,1.5);dr=dr**2.4*1.2 if GATE.get('real') else dr;road=a<4.45;wheel=1-.88*np.exp(-((a-1.45)/.36)**2)-.80*np.exp(-((a-3.0)/.34)**2);mid=(.36 if GATE.get('real') else .22)+.55*np.exp(-(a/.33)**2)
     w=np.where(road,np.clip(.9*D+.06,0,1)*np.clip(wheel,.05,1)*np.clip(.55+.5*g,.05,1.2)*np.where(a<3.4,mid+.5,1.)+(1.1 if SQUARE[0] else 1.5)*dr*np.exp(-((4.42-a)/(.20+(.55*np.clip(np.sin(s*.47+1.3*np.sin(s*.21)+np.sign(m))+.35,0,1) if SQUARE[0] else .06))**1.)**2),np.clip(D+.05,0,1.1)*np.clip(.62+.45*g,.08,1.3)+.7*dr*np.exp(-((a-8.3)/.22)**2))
     if GATE.get('real'): m=np.where(s<16.,r.uniform(-8.3,8.3,N),m);w=np.where(s<14.,.008+.09*np.exp(-((s+9.)/1.2)**2)+.055*np.clip(g-.35,0,2)+.10*np.exp(-((np.abs(m)-7.6)/.35)**2)*np.clip(g,0,1),w*np.clip((s-15.)/24.,.05,1.)*np.clip(.62+.75*np.sin(s*.23+1.1*np.sign(m)+1.3*np.sin(s*.071))+.35*np.sin(s*.61+2.*np.sign(m)),.10,1.35))                 # the avenue ends before the gate: only what the wind carries lies on the open paving
+    if GATE.get('real'):                                                                     # some shopkeepers sweep before their own door, down to the gutter; others never do
+        rs=np.random.default_rng(23);sw=np.ones(N)
+        for sd in(1,-1):
+            c_=np.cumsum(rs.uniform(4.,13.,40))-6.;f_=rs.choice([.08,.30,.75,1.1],41,p=[.30,.22,.23,.25]);i_=np.digitize(s+.5*np.sin(m*2.3)+.4*np.sin(m*5.1+s),c_);sw=np.where(m*sd>0,f_[i_],sw)
+        w=w*np.where(a>3.2,sw,.6+.4*sw)
     q=np.where(r.random(N)*1.15<w)[0][:n];q=q[s[q]<LAID[0]];s,m=s[q],m[q];w=w[q];n=len(s);RL_=bool(GATE.get('real'));P=np.c_[W2(s,m),profile_z(s,m)+r.gamma(1.4,.0045,n)*(1+2.2*np.clip(w-.5,0,1))+.004];th=r.random(n)*6.28;tl=r.normal(0,.30,(n,2));Z=np.c_[tl,np.ones(n)];Z/=np.linalg.norm(Z,axis=1,keepdims=True);Y=np.c_[np.cos(th),np.sin(th),np.zeros(n)];Y-=Z*(Y*Z).sum(1,keepdims=True);Y/=np.linalg.norm(Y,axis=1,keepdims=True);X=np.cross(Y,Z)
     V,F,UV,C=assets.fan(P,X,Y,Z,(r.normal(.044,.014,n) if RL_ else r.normal(.046,.009,n)).clip(.016,.066),assets.palette(n,r,.05 if RL_ else .02,.34 if RL_ else .16)*r.uniform(.50 if RL_ else .72,1.1,(n,1)),r,seg=2);mesh('litter',V,F,bpy.data.materials.get('ginkgo_leaf') or assets.m_leaf(),uv=UV,col=C);print('carpet',n)
 CARPET=[False];WORN=[1.]
@@ -182,7 +204,9 @@ SQUARE=[False]                                                                  
 BUILD=((1.,1.,1.),(1.42,1.30,.84),(-.92,1.10,1.02),(1.20,1.36,.94),(-1.30,1.05,.76))
 GK=[.66,1.08,.88,4.6,8.6]                                                                   # the row: smallest and largest tree, share of full-grown ones, spacing
 def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
-    K=Kit();K.lan=[];K.tops=[];K.dark=None if gk==3 else .52;r=np.random.default_rng(77);K.rng=r;RL=GATE.get('real');RL and __import__('westgate').gate(K);RL or gate(K)
+    K=Kit();K.lan=[];K.tops=[];K.dark=None if gk==3 else .52;r=np.random.default_rng(77);K.rng=r;RL=GATE.get('real')
+    if RL and CARPET[0]: K.wares=[];K.backs=[]
+    RL and __import__('westgate').gate(K);RL or gate(K)
     for sd in(1,-1):
         s=(6.6 if sd>0 else 22.6) if RL else (-8. if sd>0 else -10.)
         while s<s1:
@@ -249,14 +273,14 @@ def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
     cars=[*([] if gk==3 or FRONT[0] else [('b9604d',4.2,-62,3.2,0),('7674a3',4.4,-88,-3.1,1)]),('5c0007',3.7,52.,3.35,0),('7674a3',4.4,38,3.3,0),('b9604d',4.2,-1,0,0),('5c0007',3.7,141,-3.35,1),('65917c',4.9,176,3.35,0)]
     if FRONT[0]:                                                                             # the finale: parked along the kerb, straight, none twice
         import fleet;q_=np.random.default_rng(19);V_={v[0].name:v[0] for v in fleet.variants()};cars=[]
-        for n_,s,m,b in(*(() if CARPET[0] else (('veh_van_white',52.,3.55,0),('veh_tucson_blue',38.,3.5,1))),('veh_duster_brown' if CARPET[0] else 'veh_logan_silver',84.,-3.5,1),('veh_van_white' if CARPET[0] else 'veh_logan_gold',141.,-3.5,0),('veh_q7_black',176.,3.5,1)): o=V_[n_].copy();bpy.context.scene.collection.objects.link(o);gr=(float(profile_z(s+1.3,m))-float(profile_z(s-1.3,m)))/2.6;o.location=(*W2(s,m),float(profile_z(s,m))-.004);o.rotation_mode='XYZ';o.rotation_euler=(0,-math.atan(gr)*(1-2*b),AX+np.pi*b+q_.normal(0,.012))
+        for n_,s,m,b in(*() ,) if RL and not __import__('westgate').CARS_ else (*(() if CARPET[0] else (('veh_van_white',52.,3.55,0),('veh_tucson_blue',38.,3.5,1))),('veh_duster_brown' if CARPET[0] else 'veh_logan_silver',84.,-3.5,1),('veh_van_white' if CARPET[0] else 'veh_logan_gold',141.,-3.5,0),('veh_q7_black',176.,3.5,1)): o=V_[n_].copy();bpy.context.scene.collection.objects.link(o);gr=(float(profile_z(s+1.3,m))-float(profile_z(s-1.3,m)))/2.6;o.location=(*W2(s,m),float(profile_z(s,m))-.004);o.rotation_mode='XYZ';o.rotation_euler=(0,-math.atan(gr)*(1-2*b),AX+np.pi*b+q_.normal(0,.012))
     for u,l,s,m,b in cars:
         if RL and s<14: continue
         if s<0 and s>-5: continue
         o=oglb(u,l=l)
         if u in('7674a3','65917c'): from roof import dull;dull(o,.0 if u=='7674a3' else .5,.42 if u=='7674a3' else 1.)
         gr=(float(profile_z(s+1.3,m))-float(profile_z(s-1.3,m)))/2.6;print('car grade',round(gr,3));o.location=(*W2(s,m),float(profile_z(s,m))-.022-dict([('5c0007',.228)]).get(u,0.));o.rotation_euler=(0,-math.atan(gr)*(1-2*b),AX+np.pi*b+.02)
-    for i,(s,m,a) in enumerate([(38,7.2,1.2),(39,7.25,1.35),(40.1,7.2,1.25),(84,-7.1,-1.3),(85.1,-7.2,-1.2),(128,7.2,1.3),(129,7.1,1.1),(160,-7.2,-1.3)]): o=oglb(('518a7d','33afed')[i%2] if i<4 else ('17ab00','518a7d')[i%2],l=1.85,name=f'sc{i}');o.location=(*W2(s,m),float(profile_z(s,m)));o.rotation_euler=(0,0,AX+a)
+    for i,(s,m,a) in enumerate([(38,7.2,1.2),(39,7.25,1.35),(40.1,7.2,1.25),(84,-7.1,-1.3),(85.1,-7.2,-1.2),(128,7.2,1.3),(129,7.1,1.1),(160,-7.2,-1.3)] if not RL else []): o=oglb(('518a7d','33afed')[i%2] if i<4 else ('17ab00','518a7d')[i%2],l=1.85,name=f'sc{i}');o.location=(*W2(s,m),float(profile_z(s,m)));o.rotation_euler=(0,0,AX+a)
     pc=[o for o in ph_model('planter_box_01')];q=np.arange(46 if RL else 18,tree_to,17.)+r.uniform(-3,3,len(np.arange(46 if RL else 18,tree_to,17.)));sd=r.choice([-1,1],len(q));instances(pc[0],np.c_[W2(q,sd*7.75),profile_z(q,sd*7.75)],np.full(len(q),AX),np.ones(len(q)),'plant');L=[]
     for s in np.arange(46 if RL else 10,s1,24.): z=float(gs(s));a=np.r_[W2(s,8.2),z+7.];b=np.r_[W2(s+r.uniform(-6,6),-8.2),z+6.2];L.append((a,b));[L.append((np.r_[W2(s,sd*8.0),z+5.6+.18*j],np.r_[W2(s+24,sd*8.0),float(gs(s+24))+5.6+.18*j])) for sd in(-1,1) for j in range(3)]
     if CARPET[0]: L=[q for q in L if abs(float(np.dot(np.array(q[0])[:2]-np.array(q[1])[:2],EN)))<7.]        # seen from above and against the light a line across the street is a row of beads
@@ -276,7 +300,7 @@ def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
         N=[n for n in ALL if n not in('Male_Adult_12','Female_Adult_13','Male_Child_02')];r=np.random.default_rng(31);r.shuffle(N);KID=[n for n in N if 'Child' in n];W=[n for n in N if 'Female_Adult' in n or 'Business_F' in n];MN=[n for n in N if 'Male' in n and 'Child' not in n and n[0]!='F'];OLDM=[n for n in('Gardener_Male_01','Male_Adult_12','Male_Adult_08') if n in ALL+['Male_Adult_12']];cnt=dict(k=0,w=0,m=0);j=0
         def add(clip,who=None,**k):
             """who: w woman, m man, k child, bai young woman in festive dress, gran / gramp older villagers"""
-            nonlocal j;j+=1;who=who or r.choice(['w','m']);x={}
+            nonlocal j;j+=1;who=who or r.choice(['w','m']);x={};who='w' if RL and who=='bai' else who
             if who=='bai': n=('Female_Adult_09','Female_Adult_14')[j%2];x=dict(bai='young',h=r.uniform(1.55,1.64))
             elif who=='gran': n=('Female_Adult_14','Female_Adult_09')[j%2];x=dict(bai='old',grey=r.uniform(.35,.8),stoop=r.uniform(.10,.24),h=r.uniform(1.46,1.54))
             elif who=='gramp': n=OLDM[j%len(OLDM)];x=dict(grey=r.uniform(.4,.85),stoop=r.uniform(.05,.16),h=r.uniform(1.56,1.66))
@@ -287,6 +311,7 @@ def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
         GAIT=dict(quick=['walk_neutral_01','walk_neutral_02','walk_neutral_03','walk_fast_01'],easy=['walk_stroll_01','walk_stroll_02','walk_neutral_02','walk_neutral_03'],old=['walk_slow_01','walk_slow_02','walk_stroll_02'])
         def walkers(s,m,d,kind):
             """one party on foot: a common pace, everyone with a gait of their own, never in a straight rank"""
+            d=-1 if RL and s>26 and int(s*7)%6 else d                                        # most people are on their way to the gate, as the bird is
             pace=dict(solo=r.uniform(1.05,1.5),pair=r.uniform(.78,1.1),family=r.uniform(.62,.85),friends=r.uniform(.8,1.1),old=r.uniform(.5,.68),bai=r.uniform(.7,.9))[kind];who=dict(solo=[r.choice(['w','m'])],pair=list(r.permutation(['w','m'])) if r.random()<.7 else ['w','w'],family=['w','k','m'] if r.random()<.6 else ['gran','k','w'],friends=['w','w','m','w'][:int(r.integers(3,5))],old=[r.choice(['gran','gramp'])] if r.random()<.6 else ['gran','gran'],bai=['bai','w'] if r.random()<.5 else ['bai','bai','w'])[kind];sl=r.uniform(-.05,.05) if abs(m)<5 else r.uniform(-.012,.012)
             for q,w in enumerate(who):
                 off=(q-.5*(len(who)-1))*r.uniform(.50,.80)+r.normal(0,.08);lag=r.normal(0,.28)+(r.uniform(.5,1.3) if w=='k' and r.random()<.6 else 0)-(r.uniform(.5,1.1) if q==3 else 0);A=W2(s+d*lag,m+off);g=GAIT['quick' if kind=='solo' else 'old' if w in('gran','gramp') else 'easy'];add(g[int(r.integers(0,len(g)))],w,path=line(A,A+(EX*d+EN*sl)*10,.10,j),phase=r.random()*4,speed=pace)
@@ -311,7 +336,7 @@ def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
             for s,m,d,k in((15.5,-.6,-1,'pair'),(24.5,2.6,-1,'family'),(1.5,1.3,-1,'old'),(-20,-1.2,1,'solo'),(12.4,1.7,1,'pair'),(-64,1.8,-1,'pair')): walkers(s,m,d,k)
             q_=np.random.default_rng(77)                                                       # a party from a coach, close round the one with the flag, half of them looking elsewhere
             still(19.6,-5.6,'gestic_presentation_left_01','w',AX+math.pi*.5)
-            for i in range(11): a_=q_.uniform(-1.9,1.9);d_=q_.uniform(1.1,3.3);still(19.6+d_*math.sin(a_)*1.15,-5.6+.5+d_*math.cos(a_)*.62,str(q_.choice(['gestic_listen_neutral_01','idle_neutral_03','idle_look_around_01','cell_phone_textmessage','take_picture','hold_bag_idle','gestic_laugh_low'])),str(q_.choice(['w','m','w','gran','gramp','k'],p=[.34,.26,.16,.09,.09,.06])),AX-math.pi/2+q_.normal(0,.75))
+            for i in range(3): a_=q_.uniform(-1.9,1.9);d_=q_.uniform(1.1,3.3);still(19.6+d_*math.sin(a_)*1.15,-5.6+.5+d_*math.cos(a_)*.62,str(q_.choice(['gestic_listen_neutral_01','idle_neutral_03','idle_look_around_01','cell_phone_textmessage','take_picture','hold_bag_idle','gestic_laugh_low'])),str(q_.choice(['w','m','w','gran','gramp','k'],p=[.34,.26,.16,.09,.09,.06])),AX-math.pi/2+q_.normal(0,.75))
         circle(57.5,-4.0,['w','m','w']);circle(69,6.7,['gramp','gramp']);circle(83.5,-6.9,['w','w']);circle(132,6.8,['m','w']);circle(97,6.9,['m','gran','w'])
         for q in((47.4,.3,'take_picture','m',AX+math.pi+.2),(44.9,-.35,'idle_neutral_03','bai',AX+.1),(88.4,-5.2,'take_picture','m',AX+math.pi-.12),(90.2,6.5,'gestic_presentation_left_01','m',AX+math.pi),(90.7,7.2,'idle_look_around_01','w',AX+math.pi+.5),(76,7.75,'hold_bag_idle','w',AX+math.pi/2+.2),(79.4,-7.7,'idle_waiting_01','m',AX-math.pi/2-.3),(80.1,-7.6,'gestic_presentation_left_01','gran',AX+math.pi/2),(62.5,7.7,'idle_look_around_01','gran',AX-math.pi/2),(101,-6.9,'cell_phone_textmessage','w',AX+1.4),(66,-6.4,'cell_phone_talk_01','m',AX+2.4),(108,-7.6,'idle_waiting_01','gramp',AX+math.pi/2),(150,5.6,'take_picture','m',AX+math.pi),(160,6.9,'cell_phone_textmessage','m',AX-1.6),(165,-6.8,'idle_look_around_01','w',AX+1.9)): still(*q)
         [dress(q,700+i) for i,q in enumerate(P)];print('people',len(P))

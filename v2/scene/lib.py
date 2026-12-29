@@ -28,7 +28,7 @@ def cloudshade(clear,H=5200.,scale=1/2100.,cover=.50,deep=.16,seed=(0.,0.)):
 def sunlamp(power,col=(1,.80,.58),el=None):
     """direct sun for skies whose own disc was clipped when photographed"""
     if el is not None: SUN['el']=el
-    l=bpy.data.lights.new('sun','SUN');l.energy=power;l.color=col;l.angle=math.radians(.55);o=bpy.data.objects.new('sun',l);bpy.context.scene.collection.objects.link(o);a,e=math.radians(SUN['az']),math.radians(SUN['el']);from mathutils import Vector
+    l=bpy.data.lights.new('sun','SUN');l.energy=power;l.color=col;l.angle=math.radians(float(os.environ.get('SDISC','.32')));o=bpy.data.objects.new('sun',l);bpy.context.scene.collection.objects.link(o);a,e=math.radians(SUN['az']),math.radians(SUN['el']);from mathutils import Vector
     o.rotation_mode='QUATERNION';o.rotation_quaternion=Vector((math.sin(a)*math.cos(e),math.cos(a)*math.cos(e),math.sin(e))).to_track_quat('Z','Y')
 BYTECOL=bool(int(os.environ.get('BYTECOL','0')))                                             # face colours in 4 bytes instead of 16: for scenes that would not fit in memory
 def mesh(name,v,f,mat=None,uv=None,col=None,fmat=None,smooth=False):
