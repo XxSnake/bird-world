@@ -205,4 +205,8 @@ def leaf_shot():
     import wake;return wake.wake_shot()
 SHOTS={'mere':mere_shot,'flya':flya_shot,'fly':fly_shot,'rise':rise_shot,'gate':gate_shot,'tower':tower_shot,'reed':reed_shot,'weed':weed_shot,'feet':feet_shot,'shade':shade_shot,'coda':coda_shot,'roof':roof_shot,'crest':crest_shot,'leaf':leaf_shot,'cloth':cloth_shot,'street':street_shot,'lake':lake_shot,'town':town_shot,'pagoda':pagoda_shot}
 if __name__=='__main__':
-    n,fr,out=sys.argv[1:4];fr=[int(q) for q in fr.split(',') if q] if ',' in fr else list(range(int(fr.split('-')[0]),int(fr.split('-')[-1])+1));W,H,N=[int(q) for q in (sys.argv[4] if len(sys.argv)>4 else '960x540x32').split('x')];t=time.time();reset();__import__('lib').CENTRE[0]=n not in('crest','feet');S=SHOTS[n]();print('built',round(time.time()-t,1),flush=True);S.run(fr,out,W,H,N)
+    n,fr,out=sys.argv[1:4];fr=[int(q) for q in fr.split(',') if q] if ',' in fr else list(range(int(fr.split('-')[0]),int(fr.split('-')[-1])+1));W,H,N=[int(q) for q in (sys.argv[4] if len(sys.argv)>4 else '960x540x32').split('x')];t=time.time();reset();__import__('lib').CENTRE[0]=n not in('crest','feet');CN=__import__('census') if os.environ.get('CENSUS') and not os.path.exists(f'/home/user/bird-world/v2/making/census/{n}.try') else None;CN and CN.listen();S=SHOTS[n]();print('built',round(time.time()-t,1),flush=True)
+    if CN:
+        try: CN.count(n)
+        except Exception as e: print('frame census failed',repr(e)[:200],flush=True)
+    S.run(fr,out,W,H,N)

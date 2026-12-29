@@ -83,7 +83,7 @@ def frame(f):
     for j,(s_,v_,un) in enumerate((('速度',f'{sp:.1f}','米／秒'),('飞行时刻',f'{max(bt+13,0):.1f}','秒'))):
         yy=92+j*96;put(img,text(s_,'sans',22),xx,yy,(190,186,176),k_);put(img,text(v_,'sans',54),xx+112,yy-22,BONE,k_);put(img,text(un,'sans',22),xx+112+font('sans',54).getlength(v_)+12,yy+4,(190,186,176),k_)
     for j,(c_,s_) in enumerate(((np.array((236,190,112))/255.,'飞过的路，每点四分之一秒'),(np.array(SH)/255.,'视线与焦平面'))): yy=92+2*96+j*38;img[yy+16:yy+19,xx:xx+34]=img[yy+16:yy+19,xx:xx+34]*(1-k_)+np.array(c_,'f4')*k_;put(img,text(s_,'sans',21),xx+48,yy,(214,210,200),k_)
-    return caption(img,'07','鸟的飞行',[('先看见，再转身；犹豫、俯冲、停一下，再被风托起来',.6,5.),('整座古城由渲染帧里每个像素的真实位置拼成',5.3,DUR)],t,DUR)
+    return caption(img,'08','鸟的飞行',[('先看见，再转身；犹豫、俯冲、停一下，再被风托起来',.6,5.),('整座古城由渲染帧里每个像素的真实位置拼成',5.3,DUR)],t,DUR)
 if __name__=='__main__':
     import time
     F=sys.argv[1];F=list(range(int(F.split('-')[0]),int(F.split('-')[1])+1)) if '-' in F else [int(q) for q in F.split(',')]

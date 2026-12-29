@@ -42,6 +42,6 @@ def frame(f):
     if cur>=0: xx=int(X(min(cur,NR-1)));img[CY:CY+CH,xx:xx+1]=img[CY:CY+CH,xx:xx+1]*(1-.35*k)+.35*k*np.array(INKT,'f4')/255
     y=CY+CH+14;put(img,text('第 1 轮','sans',20),CX,y,SOFT,k);right(img,f'第 {NR} 轮','sans',20,CX+CW,y,SOFT,k);x=CX+CW/2-150
     for c,s_ in ((OURS,'我的画面'),(REAL,'真实拍摄')): dot(img,x,y+17,5,c,k);put(img,text(s_,'sans',22),x+16,y,INKT,k);x+=170
-    nq=sum(len(v(e[0])) for r in L for e in r['ours']);return caption(img,'08','盲审',[('把片段混进实拍素材里，请独立的评审只看静帧来分辨',.6,3.9),(f'{NR} 轮，{nq//10*10} 多次打分；没骗过去的，就改、重渲、再送审',4.2,DUR)],t,DUR,'评审为独立的 AI 子代理 · 分数全部来自审查记录')
+    nq=sum(len(v(e[0])) for r in L for e in r['ours']);return caption(img,'09','盲审',[('把片段混进实拍素材里，请独立的评审只看静帧来分辨',.6,3.9),(f'{NR} 轮，{nq//10*10} 多次打分；没骗过去的，就改、重渲、再送审',4.2,DUR)],t,DUR,'评审为独立的 AI 子代理 · 分数全部来自审查记录')
 if __name__=='__main__':
     for f in F: save('m08',f,frame(f))

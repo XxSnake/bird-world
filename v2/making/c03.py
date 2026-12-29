@@ -2,6 +2,8 @@
 import sys,json;sys.path[:0]=['/home/user/bird-world/v2/making','/home/user/bird-world/v2/tools']
 from kit import *
 from dev import develop
+import tally
+N_=tally.read('rise')[0]                                                                  # counted in the scene the film is rendered from
 AU=(236,184,104)
 def ramp(t,a,b,c,d): return ease(t,a,b)*(1-ease(t,c,d))
 def seg(img,p,q,al,wd=1,col=AU):
@@ -45,16 +47,16 @@ def p03(f):
         u=t-D3A;count(img,c['tiles'],'片',t,ramp(u,.9,1.4,4.1,4.4),'城楼上的瓦',True);k=ramp(u,1.7,2.8,4.1,4.4);top=c['top'];s1=6.5
         dim(img,cam,W3(s1,c['n1']+7.5,0.),W3(s1,c['n1']+7.5,top),f'通高 {top:.1f} 米',k,(0,0),1,at=.8)
     if t<.35 or abs(t-D3A)<.16: k=ease(t,0.,.35) if t<1 else abs(t-D3A)/.16;img=img*k
-    return caption(img.astype('f4'),'03','一砖一瓦',[('一片瓦、一面坡、一座院子',.6,3.9),('三坊一照壁：白族人家的院子',4.1,7.3),('苍山门，照着实景照片一层层砌起来',7.7,D3A+D3B)],t,D3A+D3B)
+    return caption(img.astype('f4'),'03','一砖一瓦',[('一片瓦、一面坡、一座院子',.6,3.9),('三坊一照壁：白族人家的院子',4.1,7.3),(f'苍山门照着实景照片砌起来：正面 {N_["bricks"]:,} 块砖石',7.7,D3A+D3B)],t,D3A+D3B)
 D4=10.
 def p04(f):
     t=f/FPS;img=base('m04',f)*ease(t,0.,.4)*(1-ease(t,D4-.3,D4));c=notes('m04')[str(f)]
     if 'leaves' in c and t>2.2: count(img,c['leaves'],'片',t,ramp(t,2.6,3.2,9.4,9.8),'画面里的叶子')
-    return caption(img.astype('f4'),'04','一片叶子',[('先长出一片叶子的脉络',.6,3.2),('叶成枝，枝成树',3.4,6.4),('树成一条街：玉洱路的银杏',6.6,D4)],t,D4)
+    return caption(img.astype('f4'),'04','一片叶子',[('先长出一片叶子的脉络',.6,3.2),('叶成枝，枝成树',3.4,6.4),(f'树成一条街：最密的一棵银杏，长着 {N_["leaves_max"]:,} 片叶子',6.6,D4)],t,D4)
 D5=10.
 def p05(f):
     t=f/FPS;img=base('m05',f)*ease(t,0.,.4)*(1-ease(t,D5-.3,D5))
-    return caption(img.astype('f4'),'05','一街的人',[('先学会走路：每个人都有自己的步子',.6,3.),('再有身体',3.2,5.2),('最后是衣服、背篓、草帽和白族头饰',5.4,D5)],t,D5,'人物：Microsoft Rocketbox · 服饰与配件为自制')
+    return caption(img.astype('f4'),'05','一街的人',[('先学会走路：每个人都有自己的步子',.6,3.),('再有身体',3.2,5.2),(f'最后是衣服、背篓、草帽和白族头饰；结尾镜头里走着 {N_["people"]} 个人',5.4,D5)],t,D5,'人物：Microsoft Rocketbox · 服饰与配件为自制')
 if __name__=='__main__':
     p,F=sys.argv[1:3];F=list(range(int(F.split('-')[0]),int(F.split('-')[1])+1)) if '-' in F else [int(q) for q in F.split(',')]
     for f in F: save('m'+p,f,dict([('03',p03),('04',p04),('05',p05)])[p](f))

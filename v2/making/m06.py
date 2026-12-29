@@ -18,7 +18,7 @@ def frame(f):
     # which state it is: five marks, the present one bright
     for j,(k,a,b) in enumerate(ST):
         on=j==i;al=(1. if on else .42)*ease(t,.4,1.)*(1-ease(t,DUR-.4,DUR));x=W-96-5*132+j*132;yb=74;img[yb:yb+2,x:x+112]=img[yb:yb+2,x:x+112]*(1-al)+np.array((236,184,104) if on else (200,196,188),'f4')/255*al;q=text(a,'sans',22);put(img,q*1.,x+1,yb+13,(0,0,0),al*.55);put(img,q,x,yb+12,BONE,al)
-    return caption(img,'06','光与镜头',[(ST[j][2],AT[j]+(.6 if j==0 else .45),AT[j+1]+.25 if j<4 else DUR) for j in range(5)],t,DUR)
+    return caption(img,'07','光与镜头',[(ST[j][2],AT[j]+(.6 if j==0 else .45),AT[j+1]+.25 if j<4 else DUR) for j in range(5)],t,DUR)
 if __name__=='__main__':
     F=sys.argv[1];F=list(range(int(F.split('-')[0]),int(F.split('-')[1])+1)) if '-' in F else [int(q) for q in F.split(',')];o=sys.argv[2] if len(sys.argv)>2 else 'm06'
     if len(sys.argv)>3: pic_=pic;pic=lambda k,f:pic_(k,int(sys.argv[3]))                      # one frame stands for all: a look before the film is there
