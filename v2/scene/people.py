@@ -85,7 +85,7 @@ def rigid(A,B):
     a,b=A.mean(0),B.mean(0);U_,_,V=np.linalg.svd((A-a).T@(B-b));D=np.diag([1,1,np.sign(np.linalg.det(V.T@U_.T))]);R_=V.T@D@U_.T;return R_,b-R_@a
 class Person:
     def __init__(s,name,clip,seed,path=None,at=(0,0),yaw=0.,speed=None,h=None,phase=None,bai=None,grey=0.,stoop=0.):
-        r=np.random.default_rng(seed);d=data(name);s.v=d['v_'+clip];s.pel=d['p_'+clip];s.rate=1.;s.stoop=stoop
+        r=np.random.default_rng(seed);d=data(name);s.gaze=None;s.hy=s.hp=0.;s.clip=clip;s.v=d['v_'+clip];s.pel=d['p_'+clip];s.rate=1.;s.stoop=stoop
         if 'walk' not in clip and len(s.v)>250: a_=int(r.integers(0,len(s.v)-245));s.v=s.v[a_:a_+245].copy();s.pel=s.pel[a_:a_+245]
         s.fps=28
         if 'walk' not in clip and COATS[0]: s.v=s.v[::2].copy();s.pel=s.pel[::2];s.fps=14          # who stands moves slowly: every other pose is enough, and half the memory
@@ -155,7 +155,18 @@ class Person:
             L=2*(s.nf-1);f=((t+s.t0)*s.fps)%L;f=L-f if f>s.nf-1 else f;i=min(int(f),s.nf-2);w=f-i
         v=((s.v[i]*(1-w)+s.v[i+1]*w)*s.q[1]+s.q[0]);v=(s.wear(v) if s.coat else v)*s.k;p,yaw=(s.path(s.speed*t) if s.path else (s.at,s.yaw));
         if s.stoop: v=v.copy();z=v[:,2];h=np.ptp(z);u=np.clip((z-z.min()-.52*h)/(.48*h),0,1);v[:,:2]+=s.dir*(s.stoop*h*.5*u**1.4)[:,None];v[:,2]-=s.stoop*h*.10*u**1.5
-        a=yaw-math.atan2(s.dir[1],s.dir[0]);c,q=math.cos(a),math.sin(a);x=v[:,0]*c-v[:,1]*q+p[0];y=v[:,0]*q+v[:,1]*c+p[1];g0=ground(p[0],p[1]);gx=np.clip((ground(p[0]+.4,p[1])-ground(p[0]-.4,p[1]))/.8,-.09,.09);gy=np.clip((ground(p[0],p[1]+.4)-ground(p[0],p[1]-.4))/.8,-.09,.09);w3=np.stack([x,y,v[:,2]+g0+(gx*(x-p[0])+gy*(y-p[1]))*np.clip(1.2-v[:,2],0,1)],1).astype('f4');return w3,p,yaw
+        a=yaw-math.atan2(s.dir[1],s.dir[0]);c,q=math.cos(a),math.sin(a);x=v[:,0]*c-v[:,1]*q+p[0];y=v[:,0]*q+v[:,1]*c+p[1];g0=ground(p[0],p[1]);gx=np.clip((ground(p[0]+.4,p[1])-ground(p[0]-.4,p[1]))/.8,-.09,.09);gy=np.clip((ground(p[0],p[1]+.4)-ground(p[0],p[1]-.4))/.8,-.09,.09);w3=np.stack([x,y,v[:,2]+g0+(gx*(x-p[0])+gy*(y-p[1]))*np.clip(1.2-v[:,2],0,1)],1).astype('f4')
+        if s.gaze: w3=s.turn(w3,p,yaw,t)
+        return w3,p,yaw
+    def turn(s,w,p,yaw,t):
+        """something flew past: the head goes after it, as far as a neck goes, and comes back when it is gone"""
+        A=[]
+        for u in(-.42,-.30,-.18,-.06):                                                       # a head has weight: it follows a little late
+            c=s.gaze(t+u);d=np.array([c[0]-p[0],c[1]-p[1]]);D_=float(np.hypot(*d));a=(math.atan2(d[1],d[0])-yaw+math.pi)%(2*math.pi)-math.pi;e=math.atan2(c[2]-(w[:,2].max()-.12),max(D_,.8));k=np.clip((s.gz[1]-D_)/6.,0,1)*np.clip((math.radians(s.gz[2])-abs(a))/.45,0,1);k=k*k*(3-2*k);A.append((np.clip(a,-1.,1.)*k,np.clip(e,-.1,.42)*k))
+        s.hy,s.hp=np.mean(A,0)*s.gz[0]
+        if abs(s.hy)+abs(s.hp)<.01: s.hy=s.hp=0.;return w
+        z=w[:,2];lo=z.min();H=np.ptp(z);n0,n1=(.800,.850) if 'Child' in s.n else (.848,.890);k=np.clip(((z-lo)/H-n0)/(n1-n0),0,1);k=k*k*(3-2*k);on=k>0;q=w[on];pv=np.r_[np.median(q[:,:2],0),lo+n0*H];f=np.array([math.cos(yaw),math.sin(yaw)]);k=k[on];pv[:2]-=f*.015
+        x=q-pv;u=x[:,0]*f[0]+x[:,1]*f[1];v=-x[:,0]*f[1]+x[:,1]*f[0];b=s.hp*k;u,h=u*np.cos(b)-x[:,2]*np.sin(b),u*np.sin(b)+x[:,2]*np.cos(b);b=s.hy*k;u,v=u*np.cos(b)-v*np.sin(b),u*np.sin(b)+v*np.cos(b);w=w.copy();w[on]=np.stack([pv[0]+u*f[0]-v*f[1],pv[1]+u*f[1]+v*f[0],pv[2]+h],1);return w
     def update(s,t,ground=lambda x,y:0.):
         """limbs keep moving while the shutter is open"""
         a,_,_=s.pts(t-.5/24 if t<0 else max(t-.5/24,0.),ground);b,_,_=s.pts(t+.5/24,ground);morph(s.o,a,b,int(round(t*24)));w3,p,yaw=s.pts(t,ground);s.pos=p
@@ -229,8 +240,8 @@ def carry(P,v,a):
         elif kind in('tote','purse'): q=np.r_[c[:2]+l*sd*.25-d*.02,c[2]-.32];e=(0,.05*j[0],a)
         elif kind=='basket': q=np.r_[c[:2]-d*.29,c[2]-.10];e=(.09+.02*j[0],0,a+math.pi/2)
         elif kind=='muffler': q=np.r_[P.v_neck(v)];e=(0,0,a+math.pi/2)
-        elif kind in('baihat','scarf','beanie'): q=np.r_[h[:2]-d*.004,top-.086];e=(0,0,a+math.pi/2)
-        elif kind=='hat': q=np.r_[h[:2]-d*.005,top-.092];e=(0,0,a+math.pi/2)
+        elif kind in('baihat','scarf','beanie'): q=np.r_[h[:2]-d*.004,top-.086];e=(-P.hp,0,a+math.pi/2+P.hy)
+        elif kind=='hat': q=np.r_[h[:2]-d*.005,top-.092];e=(-P.hp,0,a+math.pi/2+P.hy)
         else: q=np.r_[h[:2]+l*sd*.13+d*.04,top+.12+.03*j[0]];e=(.10*j[1],.12*j[2]-.12*sd,a)
         o.location=q;o.rotation_euler=e
 def line(a,b,wob=.12,seed=0):

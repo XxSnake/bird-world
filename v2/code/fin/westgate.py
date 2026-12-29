@@ -372,6 +372,17 @@ def pits(K,T,q):
         w=q.uniform(.80,1.05);g=np.linspace(-1,1,13);X,Y=np.meshgrid(g,g);r_=np.hypot(X,Y);x,y=s+X*w,n+Y*w;z=zone(x,y)+.372+.11*np.exp(-(r_/.42)**2)+.012*np.sin(9*X+s)*np.sin(8*Y+n);V.append(np.c_[W2(x.ravel(),y.ravel()),z.ravel()]);i=np.arange(169).reshape(13,13);F.append(np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4)+k);U.append(np.c_[x.ravel(),y.ravel()]);k+=169;K.org=float(zone(np.array([s]),np.array([n]))[0])
         for e in(-1,1): K.box('kerb',s-w-.12,s+w+.12,n+e*(w+.06)-.06,n+e*(w+.06)+.06,.2,.405);K.box('kerb',s+e*(w+.06)-.06,s+e*(w+.06)+.06,n-w,n+w,.2,.405)
     F=np.concatenate(F);V=np.concatenate(V);F=F if np.cross(V[F[0,1]]-V[F[0,0]],V[F[0,2]]-V[F[0,0]])[2]>0 else F[:,::-1];mesh('pits',V,F,scan('pitsoil','rocky_terrain_02',1.7,sat=.75,val=.42,tint=(1.,.90,.76),notile=True),uv=np.concatenate(U)[F],smooth=True);K.org=0.
+def rowpits(T):
+    """the trees along the avenue stand in squares left open in the paving: trodden earth, a stone edge a finger proud of the slabs, no two quite square"""
+    q=np.random.default_rng(37);V,F,U,k=[],[],[],0;EV,EF,EU,ek=[],[],[],0
+    for t in T:
+        s,n=t[0],t[1]
+        if not 14.5<s<195.: continue
+        w,l=q.uniform(.46,.56),q.uniform(.50,.68);g=np.linspace(-1,1,9);X,Y=np.meshgrid(g,g);x,y=s+X*l,n+Y*w;r_=np.hypot(X*l,Y*w);z=profile(x,y)+.0030+.045*np.exp(-(r_/.24)**2)+.004*np.sin(7*X+s)*np.sin(6*Y+n);V.append(np.c_[W2(x.ravel(),y.ravel()),z.ravel()]);i=np.arange(81).reshape(9,9);F.append(np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4)+k);U.append(np.c_[x.ravel(),y.ravel()]);k+=81
+        for a0,a1,b0,b1 in((s-l-.10,s+l+.10,n-w-.10,n-w),(s-l-.10,s+l+.10,n+w,n+w+.10),(s-l-.10,s-l,n-w,n+w),(s+l,s+l+.10,n-w,n+w)):
+            if q.random()<.10: continue                                                      # one of the four is missing now and then
+            j=q.normal(0,.006,2);A=np.array([(a0+j[0],b0+j[1]),(a1+j[0],b0+j[1]),(a1+j[0],b1+j[1]),(a0+j[0],b1+j[1])]);h=q.uniform(.010,.026);zb=profile(A[:,0],A[:,1]);p=W2(A[:,0],A[:,1]);b=np.c_[p,zb-.03];tp=np.c_[p,zb+h];EV+=[b,tp];f=np.array([(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])+ek;EF.append(f);ek+=8;uv=np.r_[A,A+.03];EU.append(uv[f-ek+8])
+    F=np.concatenate(F);V=np.concatenate(V);F=F if np.cross(V[F[0,1]]-V[F[0,0]],V[F[0,2]]-V[F[0,0]])[2]>0 else F[:,::-1];mesh('rowpits',V,F,scan('rowsoil','rocky_terrain_02',1.7,sat=.7,val=.36,tint=(1.,.90,.76),notile=True),uv=np.concatenate(U)[F],smooth=True);mesh('rowedge',np.concatenate(EV),np.concatenate(EF),bpy.data.materials.get('k_kerb') or scan('rowkerb','large_grey_tiles',2.3,sat=.4,val=.8,notile=True),uv=np.concatenate(EU))
 def slope(name,s0,s1,ref,prof,mat,joint=0.):
     """a long stone or slab that follows the fall of the ground instead of going down in steps: prof = (n, height) across, ref = where the ground is read"""
     s=np.arange(s0,s1+.01,.5);d=np.zeros(len(s))
@@ -454,9 +465,9 @@ def forecourt():
     [bpy.data.objects.remove(o) for o in M_];V_={v[0].name:v[0] for v in fleet.variants()}
     def put(nm,s_,n_,yaw):
         o=V_[nm].copy();o.name='fcar';bpy.context.scene.collection.objects.link(o);o.animation_data_clear();o.rotation_mode='XYZ';o.location=(*W2(s_,n_),float(zone(np.array([s_]),np.array([n_]))[0])+.01);o.rotation_euler=(0,0,AX+yaw)
-    for nm,s_,n_,yaw in(('veh_tucson_white',-1.6,-16.8,2.05),('veh_mazda_silver',-6.2,-22.4,1.80),('veh_eclass_black',-8.4,20.6,-1.35),('veh_van_silver',-7.,26.6,1.72),('veh_mazda_grey',9.8,14.6,.1),('veh_model3_white',10.1,17.4,3.2)):
+    for nm,s_,n_,yaw in(('veh_tucson_white',-1.6,-16.8,2.05),('veh_mazda_silver',-6.2,-22.4,1.80),('veh_eclass_black',-8.4,20.6,-1.35),('veh_van_silver',-7.,26.6,1.72),('veh_logan_silver',9.8,14.6,.1),('veh_model3_white',10.1,17.4,3.2)):
         if nm in V_: put(nm,s_,n_,yaw)
-    for nm,s_,n_,b in(('veh_tucson_white',64.6,-3.62,0),('veh_eclass_black',103.,3.65,1),('veh_duster_white',121.,-3.62,0),('veh_model3_blue',150.,3.75,1),('veh_mazda_red',57.4,3.7,1),('veh_eclass_silver',171.,-3.62,0),('veh_q7_grey',186.,3.7,1)):
+    for nm,s_,n_,b in(('veh_tucson_white',64.6,-3.62,0),('veh_eclass_black',103.,3.65,1),('veh_duster_white',121.,-3.62,0),('veh_model3_blue',150.,3.75,1),('veh_mazda_grey',57.4,3.7,1),('veh_eclass_silver',171.,-3.62,0),('veh_q7_grey',186.,3.7,1)):
         if nm in V_: put(nm,s_,n_,math.pi*b+r.normal(0,.025));shed_on(V_[nm],s_,n_,math.pi*b,r)
     movers(V_,r);plates();roadware();stalls();print('forecourt: scooters',k)
 def hedges():
@@ -524,8 +535,8 @@ def roadware():
     """what every city road collects: patches where a pipe was dug up, iron covers, gratings along the kerb, a drip of oil where cars stand"""
     r=np.random.default_rng(29);z_=lambda s,n:profile(s,n)
     def grid(s0,s1,n0,n1,nu,nv,lift): u,v=np.meshgrid(np.linspace(s0,s1,nu),np.linspace(n0,n1,nv));P=np.stack([*np.moveaxis(W2(u,v),-1,0),z_(u,v)+lift],-1);i=np.arange(nu*nv).reshape(nv,nu);return P.reshape(-1,3),np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4)
-    g=NT('patch');P=g('NewGeometry').outputs['Position'];f=g.noise(P,46.,4,.75);m=g.noise(P,1.3,5,.6);pc=g.mix(1.,g.mix(g.ramp(m,.3,.7),(.030,.030,.031),(.058,.057,.055)),g.mix(f,(.6,.6,.6),(1.5,1.5,1.5)),'MULTIPLY');mp=g.done(g('BsdfPrincipled',Base_Color=pc,Roughness=.86,Normal=g.bump(f,.004)))
-    g=NT('seal');ms=g.done(g('BsdfPrincipled',Base_Color=(.012,.012,.013),Roughness=.45))
+    g=NT('patch');P=g('NewGeometry').outputs['Position'];f=g.noise(P,95.,3,.75);f2=g.noise(P,38.,4,.75);m=g.noise(P,1.3,5,.6);ag=g.ramp(f,.30,.70);pc=g.mix(1.,g.mix(g.ramp(m,.3,.7),(.034,.034,.035),(.066,.064,.061)),g.mix(ag,(.50,.50,.51),(1.60,1.57,1.52)),'MULTIPLY');pc=g.mix(g.math('MULTIPLY',g.ramp(g.noise(P,4.2,5,.7),.54,.70),.45),pc,(.105,.092,.074));mp=g('BsdfPrincipled',Base_Color=pc,Roughness=.90,Normal=g.bump(g.math('ADD',g.math('MULTIPLY',f,.0022),g.math('MULTIPLY',f2,.0045)),1.));g.put(mp.inputs['Specular IOR Level'],g.math('MULTIPLY',ag,.12));mp=g.done(mp)
+    g=NT('seal');ms=g('BsdfPrincipled',Base_Color=(.014,.014,.015),Roughness=.80);ms.inputs['Specular IOR Level'].default_value=.12;ms=g.done(ms)
     V,F,k=[],[],0;SV,SF,sk=[],[],0
     for s0,n0,l,w in((23.5,-2.6,3.6,1.1),(38.,1.2,1.4,1.5),(49.5,-3.9,9.5,.62),(66.,.4,2.1,1.9),(82.,-3.6,1.3,7.4),(97.5,1.7,5.2,.9),(118.,-1.1,2.4,1.6),(131.,2.2,8.,.6),(149.,-3.4,1.1,6.8),(166.,.6,3.,1.3)):
         q=r.normal(0,.04,2);v,f=grid(s0+q[0],s0+l+q[0],n0+q[1],n0+w+q[1],max(2,int(l/.5)+1),max(2,int(w/.5)+1),.006);V.append(v);F.append(f+k);k+=len(v)
@@ -533,12 +544,18 @@ def roadware():
     for s0,n0,n1,am,sl in((26.8,-4.4,1.1,.10,.4),(34.1,-1.6,4.4,.14,-.3),(56.3,-4.4,4.4,.22,.9),(61.2,.3,4.4,.10,-.5),(77.4,-4.4,-.8,.12,.2),(101.8,-4.4,3.1,.25,-1.1),(109.,1.2,4.4,.10,.3),(139.6,-2.7,4.4,.2,.7),(157.,-4.4,.4,.14,-.2),(176.,-4.4,4.4,.2,.5)):
         m_=int(abs(n1-n0)/.09)+2;y=np.linspace(n0,n1,m_);x=s0+sl*(y-n0)/8.8+np.cumsum(r.normal(0,.022,m_))+am*np.sin(y*1.3+s0);w_=np.clip(r.gamma(2.,.0042,m_)*np.sin(np.linspace(.25,2.9,m_)),.002,.03);P=np.stack([np.c_[W2(x-w_,y),z_(x-w_,y)+.0035],np.c_[W2(x+w_,y),z_(x+w_,y)+.0035]],1).reshape(-1,3);i=np.arange(2*m_).reshape(m_,2);SV.append(P);SF.append(np.stack([i[:-1,0],i[:-1,1],i[1:,1],i[1:,0]],-1)[:,::-1]+sk);sk+=2*m_
     mesh('patches',np.concatenate(V),np.concatenate(F),mp);mesh('seams',np.concatenate(SV),np.concatenate(SF),ms)
-    g=NT('iron');o=g('TexCoord').outputs['UV'];q=g('SeparateXYZ',Vector=o).outputs;M=g.math;ck=M('MULTIPLY',M('SINE',M('MULTIPLY',q[0],95.)),M('SINE',M('MULTIPLY',q[1],95.)));P=g('NewGeometry').outputs['Position'];rs=g.noise(P,7.,5,.6);mi=g.done(g('BsdfPrincipled',Base_Color=g.mix(g.ramp(rs,.35,.7),(.050,.048,.046),(.085,.058,.040)),Roughness=.5,Metallic=.4,Normal=g.bump(g.ramp(ck,.0,.3),.004)))
-    V,F,U,k=[],[],[],0;a=np.arange(28)*2*np.pi/28
+    # iron covers: a ring let into the asphalt, a lid with raised studs and two pick holes, soot and tyre rubber in the pattern, worn grey only on the studs; round it the square where the road was cut
+    g=NT('iron');o=g('TexCoord').outputs['UV'];q=g('SeparateXYZ',Vector=o).outputs;M=g.math;P=g('NewGeometry').outputs['Position'];rr=M('SQRT',M('ADD',M('POWER',q[0],2.),M('POWER',q[1],2.)));an=M('ARCTAN2',q[1],q[0]);cell=lambda a,k:M('ABSOLUTE',M('SUBTRACT',M('FRACT',M('MULTIPLY',a,k)),.5))
+    st=M('MULTIPLY',g.ramp(M('MAXIMUM',cell(M('ADD',q[0],q[1]),15.),cell(M('SUBTRACT',q[0],q[1]),15.)),.36,.27),M('LESS_THAN',rr,.262));band=M('MULTIPLY',g.ramp(M('ABSOLUTE',M('SUBTRACT',rr,.285)),.013,.009),1.);slot=g.ramp(M('ABSOLUTE',M('SUBTRACT',rr,.312)),.0065,.0035);rim=g.ramp(M('ABSOLUTE',M('SUBTRACT',rr,.334)),.017,.013);hub=M('MULTIPLY',M('LESS_THAN',rr,.085),1.);st=M('MULTIPLY',st,M('SUBTRACT',1.,hub));h_=M('MAXIMUM',M('MAXIMUM',st,band),M('MAXIMUM',rim,M('MULTIPLY',hub,.8)))
+    rs=g.noise(P,7.,5,.65);gr=g.noise(P,60.,4,.7);wr=M('MULTIPLY',M('MULTIPLY',h_,g.ramp(gr,.38,.62)),.55);c=g.mix(g.ramp(rs,.38,.66),(.022,.021,.020),(.050,.036,.027));c=g.mix(wr,c,(.088,.084,.080));c=g.mix(M('MULTIPLY',g.ramp(g.noise(P,11.,4,.6),.52,.66),M('SUBTRACT',1.,h_)),c,(.110,.090,.066));c=g.mix(slot,c,(.004,.004,.004))
+    b_=g('BsdfPrincipled',Base_Color=c,Roughness=M('SUBTRACT',.86,M('MULTIPLY',wr,.42)),Metallic=0.,Normal=g.bump(M('SUBTRACT',M('ADD',M('MULTIPLY',h_,.007),M('MULTIPLY',gr,.0012)),M('MULTIPLY',slot,.012)),1.));g.put(b_.inputs['Specular IOR Level'],M('ADD',.05,M('MULTIPLY',wr,.45)));mi=g.done(b_)
+    V,F,U,k=[],[],[],0;a=np.arange(48)*2*np.pi/48;CV,CF,ck=[],[],0;rc=np.random.default_rng(83)
     for s0,n0 in((18.,1.9),(29.3,-1.1),(44.6,2.3),(58.,-2.2),(74.2,.9),(90.5,-1.6),(107.,2.),(124.6,-.8),(143.,1.5),(161.,-2.1),(-5.,2.7),(7.,-3.6)):
-        for R0,h in((.35,.010),): s_=s0+np.r_[0,R0*np.cos(a)];n_=n0+np.r_[0,R0*np.sin(a)];V.append(np.c_[W2(s_,n_),z_(s_,n_)+h]);F.append(np.stack([np.full(28,k),k+1+np.arange(28),k+1+(np.arange(28)+1)%28],1));uv=np.c_[np.r_[0,R0*np.cos(a)],np.r_[0,R0*np.sin(a)]];U.append(uv[F[-1]-k]);k+=29
-    mesh('covers',np.concatenate(V),np.concatenate(F),mi,uv=np.concatenate(U))
-    g=NT('oil');u=g('TexCoord').outputs['UV'];q=g('VectorMath',_set={'operation':'LENGTH'},i0=u).outputs['Value'];P=g('NewGeometry').outputs['Position'];al=g.math('MULTIPLY',g.ramp(g.math('ADD',q,g.math('MULTIPLY',g.noise(P,5.,5,.7),.9)),1.25,.55),.62);d=g('BsdfPrincipled',Base_Color=(.012,.012,.012),Roughness=.4);x=g('MixShader');g.put(x.inputs[0],al);g.put(x.inputs[1],g('BsdfTransparent'));g.put(x.inputs[2],d);mo=g.done(x);V,F,U,k=[],[],[],0
+        t_=rc.random()*6.28;R0=.35;s_=s0+np.r_[0,R0*np.cos(a)];n_=n0+np.r_[0,R0*np.sin(a)];sink=rc.uniform(-.002,.006);V.append(np.c_[W2(s_,n_),z_(s_,n_)+.0085-sink*.5]);F.append(np.stack([np.full(48,k),k+1+np.arange(48),k+1+(np.arange(48)+1)%48],1));uv=np.c_[np.r_[0,R0*np.cos(a+t_)],np.r_[0,R0*np.sin(a+t_)]];U.append(uv[F[-1]-k]);k+=49
+        if s0<14: continue
+        w_=rc.uniform(.50,.62);x0,x1,y0,y1=s0-w_+rc.normal(0,.05),s0+w_+rc.normal(0,.05),n0-w_+rc.normal(0,.05),n0+w_+rc.normal(0,.05);v,f=grid(x0,x1,y0,y1,4,4,.0050);CV.append(v);CF.append(f+ck);ck+=len(v)
+    mesh('covers',np.concatenate(V),np.concatenate(F),mi,uv=np.concatenate(U));mesh('collars',np.concatenate(CV),np.concatenate(CF),mp)
+    g=NT('oil');u=g('TexCoord').outputs['UV'];q=g('VectorMath',_set={'operation':'LENGTH'},i0=u).outputs['Value'];P=g('NewGeometry').outputs['Position'];al=g.math('MULTIPLY',g.ramp(g.math('ADD',q,g.math('MULTIPLY',g.noise(P,5.,5,.7),.9)),1.25,.55),.62);d=g('BsdfPrincipled',Base_Color=(.013,.013,.013),Roughness=.78);d.inputs['Specular IOR Level'].default_value=.10;x=g('MixShader');g.put(x.inputs[0],al);g.put(x.inputs[1],g('BsdfTransparent'));g.put(x.inputs[2],d);mo=g.done(x);V,F,U,k=[],[],[],0
     for _ in range(26): s0=r.uniform(20,190);n0=r.choice([-1,1])*r.uniform(2.6,3.9) if r.random()<.7 else r.uniform(-2,2);R0=r.uniform(.18,.6);v,f=grid(s0-R0*1.5,s0+R0*1.5,n0-R0,n0+R0,3,3,.0045);uv=np.stack(np.meshgrid(np.linspace(-1,1,3),np.linspace(-1,1,3)),-1).reshape(-1,2);V.append(v);F.append(f+k);U.append(uv[f]);k+=9
     mesh('oil',np.concatenate(V),np.concatenate(F),mo,uv=np.concatenate(U))
 def profile(s,n):

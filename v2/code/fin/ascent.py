@@ -540,7 +540,11 @@ def gate_shot(part=0):
         if near(q): [bpy.data.objects.remove(x[1]) for x in q.acc];bpy.data.objects.remove(q.o)
         else: nk.append(q)
     print('too close',len(keep)-len(nk));keep=nk
-    print('people kept',len(keep),'of',len(P));P=keep
+    import functools;eye_=functools.lru_cache(4096)(lambda t:tuple(cam(t)));rg=np.random.default_rng(90);ng=0
+    for q in keep:                                                                           # some of them have noticed
+        u=rg.random();lim=rg.uniform(11.,24.);wide=rg.uniform(85,125);amt=rg.uniform(.75,1.)
+        if u<.42 and not re.search('phone|picture|bag',q.clip) and not q.stoop: q.gz=(amt,lim,wide);q.gaze=lambda t:np.array(eye_(round(float(t),4)));ng+=1
+    print('heads that turn',ng);print('people kept',len(keep),'of',len(P));P=keep
     gust=lambda t:(1.1*t+9.*(max(t-11.4,0)**2/(2.2+max(t-11.4,0))),1.1+7.*ease(t,11.4,13.))
     def shed(p):
         s_=p[:,0]*EX[0]+p[:,1]*EX[1];n_=p[:,0]*EN[0]+p[:,1]*EN[1];h_=p[:,2]-gs(s_);puff=np.clip(.5+.9*np.sin(s_*.31+1.7*np.sin(s_*.11))*np.sin(s_*.17+n_*.5+h_*.35),.05,1);return np.clip(.10+np.exp(-((np.abs(n_)-4.8)/1.7)**2),0,1)*puff*np.where(h_>8.,np.exp(-(h_-8.)/1.6),1.)*(h_>-.2)

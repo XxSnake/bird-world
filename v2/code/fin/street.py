@@ -130,13 +130,13 @@ def used(m):
     tar=M('MULTIPLY',g.ramp(g('TexVoronoi',_set={'feature':'DISTANCE_TO_EDGE'},Vector=wob,Scale=.19).outputs[0],.0072,.0035),g.ramp(g.noise(P,.085,3,.6),.47,.52));tar=M('MAXIMUM',tar,rim)
     net=M('MULTIPLY',g.ramp(g('TexVoronoi',_set={'feature':'DISTANCE_TO_EDGE'},Vector=wob,Scale=3.1).outputs[0],.030,.008),g.ramp(g.noise(P,.23,4,.65),.60,.68))
     oil=M('MULTIPLY',g.ramp(M('ABSOLUTE',M('SUBTRACT',a_,2.25)),.75,.05),g.ramp(g.noise(P,1.7,7,.78),.53,.66));spot=M('MULTIPLY',g.ramp(g('TexVoronoi',_set={'feature':'F1'},Vector=wob,Scale=.75).outputs[0],.17,.05),g.ramp(g.noise(P,.31,3),.52,.60));dust=M('MULTIPLY',g.ramp(M('ADD',a_,M('MULTIPLY',M('SUBTRACT',g.noise(P,.5,5,.7),.5),2.6)),3.1,4.5),.75);mot=g.ramp(g.noise(P,.75,9,.80),.30,.70,.35,1.45)
-    swell=M('ADD',M('MULTIPLY',g.noise(P,.55,3,.5),.020),M('ADD',M('MULTIPLY',g.noise(P,3.2,4,.6),.0035),M('ADD',M('MULTIPLY',g.noise(P,46.,3,.7),.0030),M('SUBTRACT',M('MULTIPLY',tar,.004),M('ADD',M('MULTIPLY',net,.004),M('MULTIPLY',pt,.006))))))
+    swell=M('ADD',M('MULTIPLY',g.noise(P,.55,3,.5),.020),M('ADD',M('MULTIPLY',g.noise(P,3.2,4,.6),.0035),M('ADD',M('MULTIPLY',g.noise(P,46.,3,.7),.0034),M('SUBTRACT',M('MULTIPLY',tar,.004),M('ADD',M('MULTIPLY',net,.004),M('MULTIPLY',pt,.006))))))
     for b in [q for q in g.t.nodes if q.type=='BSDF_PRINCIPLED']:
         c0,r0,n0=(b.inputs[k].links[0].from_socket if b.inputs[k].links else None for k in('Base Color','Roughness','Normal'))
         if c0:
-            c=g.mix(1.,c0,g.mix(g.noise(P,.21,6,.68),(.52,.53,.56),(1.42,1.38,1.30)),'MULTIPLY');c=g.mix(M('MULTIPLY',pt,.80),c,g.mix(c3[2],(.016,.016,.018),(.150,.143,.133)));c=g.mix(M('MULTIPLY',tk,.35),c,(.050,.050,.052));c=g.mix(dust,c,(.150,.126,.098));c=g.mix(M('MULTIPLY',M('MAXIMUM',oil,spot),.72),c,(.017,.016,.016));c=g.mix(M('MULTIPLY',net,.75),c,(.014,.013,.012));g.put(b.inputs['Base Color'],g.mix(tar,c,(.010,.010,.011)))
-        sh=M('MULTIPLY',M('ADD',M('MULTIPLY',tk,.19),M('ADD',M('MULTIPLY',oil,.10),M('ADD',M('MULTIPLY',spot,.10),M('MULTIPLY',pt,M('SUBTRACT',M('MULTIPLY',c3[1],.30),.13))))),mot);sh=M('MULTIPLY',sh,M('SUBTRACT',1.,dust))
-        g.put(b.inputs['Roughness'],M('SUBTRACT',M('SUBTRACT',r0 if r0 else .85,sh),M('MULTIPLY',M('MULTIPLY',tar,mot),.13)));g.put(b.inputs['Specular IOR Level'],M('ADD',M('ADD',M('MULTIPLY',.12,mot),sh),M('MULTIPLY',M('MULTIPLY',tar,M('SUBTRACT',mot,.62)),.12)));g.put(b.inputs['Normal'],g.bump(swell,1.,.9,n0))
+            c=g.mix(1.,c0,g.mix(g.noise(P,.21,6,.68),(.74,.75,.77),(1.20,1.18,1.14)),'MULTIPLY');agg=g.ramp(g.noise(P,95.,3,.75),.30,.70);c=g.mix(1.,c,g.mix(agg,(.66,.66,.67),(1.42,1.40,1.36)),'MULTIPLY');blo=M('MULTIPLY',g.ramp(g.noise(wob,1.15,3,.5),.585,.605),g.ramp(g.noise(P,.27,3),.46,.58));c=g.mix(M('MULTIPLY',blo,.42),c,(.030,.029,.028));drp=M('MULTIPLY',g.ramp(g.noise(wob,6.5,2,.5),.665,.685),g.ramp(M('ABSOLUTE',M('SUBTRACT',a_,2.1)),1.3,.3));c=g.mix(M('MULTIPLY',drp,.60),c,(.020,.019,.019));c=g.mix(M('MULTIPLY',pt,.80),c,g.mix(c3[2],(.016,.016,.018),(.150,.143,.133)));c=g.mix(M('MULTIPLY',tk,.35),c,(.050,.050,.052));c=g.mix(dust,c,(.150,.126,.098));c=g.mix(M('MULTIPLY',M('MAXIMUM',oil,spot),.72),c,(.017,.016,.016));c=g.mix(M('MULTIPLY',net,.75),c,(.014,.013,.012));g.put(b.inputs['Base Color'],g.mix(tar,c,(.010,.010,.011)))
+        sh=M('MULTIPLY',M('ADD',M('MULTIPLY',M('MULTIPLY',tk,M('ADD',.25,M('MULTIPLY',agg,1.2))),.085),M('ADD',M('MULTIPLY',oil,.10),M('ADD',M('MULTIPLY',spot,.10),M('MULTIPLY',pt,M('SUBTRACT',M('MULTIPLY',c3[1],.10),.06))))),mot);sh=M('MULTIPLY',sh,M('SUBTRACT',1.,dust))
+        g.put(b.inputs['Roughness'],M('SUBTRACT',M('SUBTRACT',r0 if r0 else .85,sh),M('MULTIPLY',M('MULTIPLY',tar,mot),.02)));g.put(b.inputs['Specular IOR Level'],M('ADD',M('ADD',M('MULTIPLY',.115,M('ADD',.45,M('MULTIPLY',agg,1.1))),sh),M('MULTIPLY',tar,-.05)));g.put(b.inputs['Normal'],g.bump(swell,1.,.9,n0))
 def ground_strip(K,s0,s1):
     K.sg=1;ss=np.arange(s0,s1+.1,2.);prof=[(-8.6,.17,'pave'),(-4.62,.15,'kerb'),(-4.45,.15,'kerbf'),(-4.45,0,'road'),(-2.2,.045,'road'),(0,.07,'road'),(2.2,.045,'road'),(4.45,0,'kerbf'),(4.45,.15,'kerb'),(4.62,.15,'pave'),(8.6,.17,None)];z=gs(ss)
     def ex(g,c,sz,P):
@@ -148,13 +148,13 @@ def ground_strip(K,s0,s1):
     if GATE.get('real'): used(K.M['road'])
     for (n0,h0,m),(n1,h1,_) in zip(prof[:-1],prof[1:]):
         w0,w1=W2(ss,n0+0*ss),W2(ss,n1+0*ss);a=np.c_[w0,z+h0];b=np.c_[w1,z+h1];q=np.stack([a[:-1],a[1:],b[1:],b[:-1]],1).reshape(-1,3);u=np.stack([np.stack([ss[:-1],0*ss[1:]+n0],1),np.stack([ss[1:],0*ss[1:]+n0],1),np.stack([ss[1:],0*ss[1:]+n1+(.15 if h0!=h1 and n0==n1 else 0)],1),np.stack([ss[:-1],0*ss[1:]+n1+(.15 if n0==n1 else 0)],1)],1).reshape(-1,2);K.add(m,q,u)
-def profile_z(s,n): a=np.abs(n);z=gs(s)+np.where(a>4.45,.155,.07-.0158*a);return np.where(np.asarray(s)<14.,gs(s)+.07,z) if GATE.get('real') else z
+def profile_z(s,n): a=np.abs(n);z=gs(s)+np.where(a>4.45,.155,np.interp(a,[0.,2.2,4.45],[.07,.045,0.]));return np.where(np.asarray(s)<14.,gs(s)+.07,z) if GATE.get('real') else z
 LAID=[1e9]                                                                                  # how far along the street the fallen leaves are laid: under the mist nobody sees them
 def carpet(s0,s1,n,seed=6):
     """a week nobody has swept: every tree has let its own ring of gold fall, the wind has pushed it into drifts along the kerbs and the traffic has combed it into streaks"""
     import assets;r=np.random.default_rng(seed);T=np.array(ROW[0]) if len(ROW) else np.zeros((0,5));N=n*9;s=np.where(r.random(N)<(.16 if GATE.get('real') else .40),r.uniform(s0,min(48.,s1),N),r.uniform(s0,s1,N));k=r.random(N);m=np.where(k<.34,np.sign(r.random(N)-.5)*(4.36-r.gamma(1.25,.34 if SQUARE[0] else .22,N)),np.where(k<.70,np.sign(r.random(N)-.5)*(5.45+r.normal(0,.75,N)),r.uniform(-8.35,8.35,N)));a=np.abs(m);D=np.zeros(N)
     for t in T[(T[:,0]>s0-8)&(T[:,0]<s1+8)]: d2=(s-t[0]+.8)**2+((m-t[1]*.86)*1.15)**2;D+=(.35+.65*r.random())*np.exp(-d2/(2*(1.55*t[3])**2))*(1.2 if int(t[4])!=3 else .5)
-    g=np.sin(s*.9+2.6*np.sin(s*.19+m*.4))*np.sin(m*1.7+s*.33)+.7*np.sin(s*.31+m*.9+1.)+.5*np.sin(s*2.9+m*3.1)*np.sin(s*1.3-m*2.2);dr=np.clip(.45+.62*(np.sin(s*.62+1.8*np.sin(s*.17))+.5*np.sin(s*1.9+m)),.06,1.5);dr=dr**2.4*1.2 if GATE.get('real') else dr;road=a<4.45;wheel=1-.88*np.exp(-((a-1.45)/.36)**2)-.80*np.exp(-((a-3.0)/.34)**2);mid=.22+.55*np.exp(-(a/.33)**2)
+    g=np.sin(s*.9+2.6*np.sin(s*.19+m*.4))*np.sin(m*1.7+s*.33)+.7*np.sin(s*.31+m*.9+1.)+.5*np.sin(s*2.9+m*3.1)*np.sin(s*1.3-m*2.2);dr=np.clip(.45+.62*(np.sin(s*.62+1.8*np.sin(s*.17))+.5*np.sin(s*1.9+m)),.06,1.5);dr=dr**2.4*1.2 if GATE.get('real') else dr;road=a<4.45;wheel=1-.88*np.exp(-((a-1.45)/.36)**2)-.80*np.exp(-((a-3.0)/.34)**2);mid=(.36 if GATE.get('real') else .22)+.55*np.exp(-(a/.33)**2)
     w=np.where(road,np.clip(.9*D+.06,0,1)*np.clip(wheel,.05,1)*np.clip(.55+.5*g,.05,1.2)*np.where(a<3.4,mid+.5,1.)+(1.1 if SQUARE[0] else 1.5)*dr*np.exp(-((4.42-a)/(.20+(.55*np.clip(np.sin(s*.47+1.3*np.sin(s*.21)+np.sign(m))+.35,0,1) if SQUARE[0] else .06))**1.)**2),np.clip(D+.05,0,1.1)*np.clip(.62+.45*g,.08,1.3)+.7*dr*np.exp(-((a-8.3)/.22)**2))
     if GATE.get('real'): m=np.where(s<16.,r.uniform(-8.3,8.3,N),m);w=np.where(s<14.,.008+.09*np.exp(-((s+9.)/1.2)**2)+.055*np.clip(g-.35,0,2)+.10*np.exp(-((np.abs(m)-7.6)/.35)**2)*np.clip(g,0,1),w*np.clip((s-15.)/24.,.05,1.)*np.clip(.62+.75*np.sin(s*.23+1.1*np.sign(m)+1.3*np.sin(s*.071))+.35*np.sin(s*.61+2.*np.sign(m)),.10,1.35))                 # the avenue ends before the gate: only what the wind carries lies on the open paving
     q=np.where(r.random(N)*1.15<w)[0][:n];q=q[s[q]<LAID[0]];s,m=s[q],m[q];w=w[q];n=len(s);RL_=bool(GATE.get('real'));P=np.c_[W2(s,m),profile_z(s,m)+r.gamma(1.4,.0045,n)*(1+2.2*np.clip(w-.5,0,1))+.004];th=r.random(n)*6.28;tl=r.normal(0,.30,(n,2));Z=np.c_[tl,np.ones(n)];Z/=np.linalg.norm(Z,axis=1,keepdims=True);Y=np.c_[np.cos(th),np.sin(th),np.zeros(n)];Y-=Z*(Y*Z).sum(1,keepdims=True);Y/=np.linalg.norm(Y,axis=1,keepdims=True);X=np.cross(Y,Z)
@@ -216,7 +216,7 @@ def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
                 while s>-272: T.append((s,-3.4+sd*(7.3+q_.normal(0,.2)),q_.random()*6.28,q_.uniform(.6,1.05),int(q_.integers(0,5))));s-=q_.uniform(5.,9.5)
     if tskip: T=[q for q in T if not tskip(q[0],q[1])]
     if SQUARE[0]: T=[q for q in T if not(10<q[0]<150 and q[3]<.62)]                              # no nursery cones between the old crowns
-    T=np.array(T);ROW[:]=[T];pre='gk' if gk==3 else 'gn';p=plants([f'{pre}{i}{e}' for i in range(gk) for e in('','_lv')]+['bare0'])
+    T=np.array(T);ROW[:]=[T];RL and __import__('westgate').rowpits(T);pre='gk' if gk==3 else 'gn';p=plants([f'{pre}{i}{e}' for i in range(gk) for e in('','_lv')]+['bare0'])
     for m in p[pre+'0'].data.materials:
         if 'gk_bark' in m.name:                                                               # lime-washed trunk feet
             if RL:                                                                            # seen from a wing's length: long ridges, black clefts between them, grey lichen on the weather side
@@ -260,7 +260,18 @@ def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
     pc=[o for o in ph_model('planter_box_01')];q=np.arange(46 if RL else 18,tree_to,17.)+r.uniform(-3,3,len(np.arange(46 if RL else 18,tree_to,17.)));sd=r.choice([-1,1],len(q));instances(pc[0],np.c_[W2(q,sd*7.75),profile_z(q,sd*7.75)],np.full(len(q),AX),np.ones(len(q)),'plant');L=[]
     for s in np.arange(46 if RL else 10,s1,24.): z=float(gs(s));a=np.r_[W2(s,8.2),z+7.];b=np.r_[W2(s+r.uniform(-6,6),-8.2),z+6.2];L.append((a,b));[L.append((np.r_[W2(s,sd*8.0),z+5.6+.18*j],np.r_[W2(s+24,sd*8.0),float(gs(s+24))+5.6+.18*j])) for sd in(-1,1) for j in range(3)]
     if CARPET[0]: L=[q for q in L if abs(float(np.dot(np.array(q[0])[:2]-np.array(q[1])[:2],EN)))<7.]        # seen from above and against the light a line across the street is a row of beads
-    wires(L,0);P=[]
+    if RL:                                                                                   # what hangs along every old street in Yunnan: cables tied in bundles under the eaves from house to house, slack, never two at one height, a grey box where they branch
+        q_=np.random.default_rng(71)
+        for sg_ in(1,-1):
+            hs_=sorted([t for t in K.tops if t[6]==sg_ and t[0]>14],key=lambda t:t[0]);pv=None
+            for a_,b_,n0,n1,H_,rz,_,org in hs_:
+                z_=H_-q_.uniform(.30,.45) if H_<5 else q_.uniform(4.15,4.50);k_=max(2,int((b_-a_)/2.6)+1);ps=[(x,sg_*(n0-.055),z_+q_.normal(0,.05)+org) for x in np.linspace(a_+.15,b_-.15,k_)]
+                for j in range(int(q_.integers(3,6))):
+                    pts=[np.r_[W2(x,y-sg_*.012*(j%3)),z-.022*j+.0] for x,y,z in ps];L+=[(p0,p1) for p0,p1 in zip(pts[:-1],pts[1:])];pv is not None and j<len(pv) and L.append((pv[j],pts[0]));pp_=pts if j==0 else pp_;ends=[pts[-1]] if j==0 else ends+[pts[-1]]
+                pv=ends
+                if q_.random()<.55: x=q_.uniform(a_+.5,b_-.5);y0,y1=sorted((sg_*(n0-.16),sg_*(n0-.02)));K.org=org;K.sg=1;K.box('kerb',x,x+q_.uniform(.28,.42),y0,y1,z_-.52,z_-.12)
+        K.org=0;K.flush2() if hasattr(K,'flush2') else None;K.B.clear()
+    wires(L,0,**(dict(sag=.16) if RL else {}));P=[]
     if people:
         N=[n for n in ALL if n not in('Male_Adult_12','Female_Adult_13','Male_Child_02')];r=np.random.default_rng(31);r.shuffle(N);KID=[n for n in N if 'Child' in n];W=[n for n in N if 'Female_Adult' in n or 'Business_F' in n];MN=[n for n in N if 'Male' in n and 'Child' not in n and n[0]!='F'];OLDM=[n for n in('Gardener_Male_01','Male_Adult_12','Male_Adult_08') if n in ALL+['Male_Adult_12']];cnt=dict(k=0,w=0,m=0);j=0
         def add(clip,who=None,**k):
@@ -281,8 +292,8 @@ def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
                 off=(q-.5*(len(who)-1))*r.uniform(.50,.80)+r.normal(0,.08);lag=r.normal(0,.28)+(r.uniform(.5,1.3) if w=='k' and r.random()<.6 else 0)-(r.uniform(.5,1.1) if q==3 else 0);A=W2(s+d*lag,m+off);g=GAIT['quick' if kind=='solo' else 'old' if w in('gran','gramp') else 'easy'];add(g[int(r.integers(0,len(g)))],w,path=line(A,A+(EX*d+EN*sl)*10,.10,j),phase=r.random()*4,speed=pace)
         def circle(s,m,who,talk=True):
             """people standing together, turned to one another, one speaking"""
-            n=len(who);R_=.34+.13*n;p0=r.random()*6.28
-            for q,w in enumerate(who): a_=p0+q*6.283/n+r.normal(0,.22);c=W2(s,m)+R_*r.uniform(.85,1.2)*np.array([np.cos(a_),np.sin(a_)]);add((r.choice(['gestic_talk_neutral_02','gestic_talk_relaxed_01']) if q==0 else r.choice(['gestic_listen_neutral_01','gestic_laugh_low','idle_neutral_03','hold_bag_idle'])) if talk else r.choice(['idle_waiting_01','idle_neutral_03','idle_look_around_01']),w,at=c,yaw=a_+math.pi+r.normal(0,.25))
+            n=len(who);R_=.42+.16*n;p0=r.random()*6.28
+            for q,w in enumerate(who): a_=p0+q*6.283/n+r.normal(0,.22);c=W2(s,m)+R_*r.uniform(.85,1.2)*np.array([np.cos(a_),np.sin(a_)]);add((r.choice(['gestic_talk_neutral_02','gestic_talk_relaxed_01']) if q==0 else r.choice(['gestic_listen_neutral_01','gestic_laugh_low','idle_neutral_03','hold_bag_idle'])) if talk else r.choice(['idle_waiting_01','idle_neutral_03','idle_look_around_01']),w,at=c,yaw=a_+math.pi+r.normal(0,.42))
         def still(s,m,c,w,yaw): add(c,w,at=W2(s,m),yaw=yaw)
         s=17.
         while s<206:                                                                            # pavements: knots of people and empty stretches

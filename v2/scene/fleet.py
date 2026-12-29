@@ -17,7 +17,7 @@ FLEET=dict(
  truck=('663a0953c038434a918cb85725c88ffa',5.4,0,('bodycolor',),.03,('white','blue')),
  truck2=('3be03b6a43aa41898c9ca806b8787052',5.6,180,('BODY',),.02,('white',)),
  bus=('14fe03d792914d51b6c6250b393c44fd',9.6,0,None,.0,(None,)))                # the only bus there is carries the lettering of another continent: it stays in the depot
-PAINT=dict(white=(.62,.62,.60),silver=(.34,.35,.36),grey=(.12,.125,.13),black=(.012,.012,.014),blue=(.022,.055,.13),red=(.23,.018,.015),brown=(.085,.055,.035),gold=(.30,.25,.17),green=(.03,.07,.05))
+PAINT=dict(white=(.62,.62,.60),silver=(.34,.35,.36),grey=(.12,.125,.13),black=(.012,.012,.014),blue=(.022,.055,.13),red=(.105,.0065,.0060),brown=(.085,.055,.035),gold=(.30,.25,.17),green=(.03,.07,.05))
 def paint(o,mat,col,seed=0):
     """the same model in another colour, with a clear coat and road dust along the sills"""
     d=o.data.copy();n=bpy.data.objects.new(o.name+'p',d);bpy.context.scene.collection.objects.link(n)
@@ -26,7 +26,7 @@ def paint(o,mat,col,seed=0):
         m=m.copy();d.materials[i]=m;g=NT.__new__(NT);g.t=m.node_tree;b=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED');inp=b.inputs['Base Color'];src=inp.links[0].from_socket if inp.links else None;P=g('TexCoord').outputs['Object'];z=g('SeparateXYZ',Vector=P).outputs[2]
         if src is not None: lum=g('RGBToBW',Color=src).outputs[0];c=g.mix(g.ramp(lum,.01,.07),src,PAINT[col])
         else: c=g.mix(0.,PAINT[col],PAINT[col])
-        du=g.math('MULTIPLY',g.ramp(z,.95,.25,0,.75),g.ramp(g.noise(P,2.2,5,.6),.30,.62));du=g.math('MAXIMUM',du,g.ramp(g.noise(P,3.1,6,.7),.34,.70,.05,.24));c=g.mix(du,c,(.17,.145,.11));inp.default_value=(*PAINT[col],1);g.put(inp,c);b.inputs['Metallic'].default_value=0. if col in('white','red') else .35;[b.inputs[k].links and g.t.links.remove(b.inputs[k].links[0]) for k in('Metallic','Roughness')];b.inputs['Roughness'].default_value=.38;b.inputs['Coat Weight'].default_value=.8;b.inputs['Coat Roughness'].default_value=.06
+        du=g.math('MULTIPLY',g.ramp(z,.72,.16,0,.72),g.ramp(g.noise(P,2.2,5,.6),.30,.62));du=g.math('MAXIMUM',du,g.ramp(g.noise(P,3.1,6,.7),.40,.74,.015,.11));c=g.mix(du,c,(.17,.145,.11));inp.default_value=(*PAINT[col],1);g.put(inp,c);b.inputs['Metallic'].default_value=0. if col=='white' else .55 if col=='red' else .35;[b.inputs[k].links and g.t.links.remove(b.inputs[k].links[0]) for k in('Metallic','Roughness')];b.inputs['Roughness'].default_value=.34;b.inputs['Coat Weight'].default_value=1.;b.inputs['Coat Roughness'].default_value=.025
     return n
 def lighten(o,most):
     n=len(o.data.polygons)
@@ -76,9 +76,28 @@ def model(key,most=22000):
                 for q in list(b.inputs[k].links): t.links.remove(q)
             b.inputs['Base Color'].default_value=(.012,.014,.016,1);b.inputs['Alpha'].default_value=1.;b.inputs['Transmission Weight'].default_value=0.;b.inputs['Metallic'].default_value=0.
             g=NT.__new__(NT);g.t=t;w=g.ramp(g.noise(g('TexCoord').outputs['Object'],2.6,6,.72),.36,.68);g.put(b.inputs['Base Color'],g.mix(w,(.014,.015,.017),(.050,.046,.039)));g.put(b.inputs['Roughness'],g.ramp(w,0.,1.,.05,.20))      # nobody has washed these windows since the last rain
-    return o
+    panes(o);return o
 import re
 _P={}
+def pane(name,tint,back=.0):
+    """a sheet of glass as the eye meets it: some of the street in it, more toward its edge, the rest seen through it"""
+    g=NT(name);fr=g('Fresnel',IOR=1.52).outputs[0];P=g('TexCoord').outputs['Object'];gl=g('BsdfGlossy',Color=(.95,.96,.96),Roughness=g.ramp(g.noise(P,2.6,6,.72),.40,.72,.006,.07));tr=g('BsdfTransparent',Color=tint);di=g('BsdfDiffuse',Color=(.21,.185,.15));a=g('MixShader');g.put(a.inputs[0],g.ramp(g.noise(P,1.9,6,.7),.42,.80,.01,.09));g.put(a.inputs[1],tr);g.put(a.inputs[2],di);m=g('MixShader');g.put(m.inputs[0],g.math('ADD',fr,.035));g.put(m.inputs[1],a);g.put(m.inputs[2],gl);return g.done(m)
+def panes(o):
+    """lamps lie behind clear covers; and where the maker of a model built seats and a dashboard, one sees them through the windows"""
+    d=o.data;v=np.empty(len(d.vertices)*3,'f4');d.vertices.foreach_get('co',v);v=v.reshape(-1,3);H=v[:,2].max();L=np.ptp(v[:,0]);mi=np.empty(len(d.polygons),'i4');d.polygons.foreach_get('material_index',mi);c=np.empty(len(d.polygons)*3,'f4');d.polygons.foreach_get('center',c);c=c.reshape(-1,3);nm=[m.name.lower() if m else '' for m in d.materials]
+    gl=[i for i,q in enumerate(nm) if re.search('glass|window|vitre|glas\\b',q)];ins=any(re.search('leather|salon|interior|inside|sits|seat',q) for q in nm)
+    if not gl: return
+    low=np.isin(mi,gl)&(c[:,2]<.70*H)&(np.abs(c[:,0])>.33*L);hi=np.isin(mi,gl)&~low
+    if low.any(): d.materials.append(bpy.data.materials.get('lamp_cover') or pane('lamp_cover',(.90,.90,.90)));mi[low]=len(d.materials)-1
+    if ins and hi.any(): d.materials.append(bpy.data.materials.get('car_pane') or pane('car_pane',(.46,.50,.48)));mi[hi]=len(d.materials)-1
+    d.polygons.foreach_set('material_index',mi)
+    for m in d.materials:                                                                     # red lenses: deep red plastic, not a red mirror
+        if m and re.match(r'chrome_red|brakelights?_red|tail|rearlight(?!s_white)',m.name.lower()):
+            b=next((x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'),None)
+            if b is None: continue
+            for k,q in(('Base Color',(.34,.010,.008,1)),('Metallic',0.),('Roughness',.22),('Coat Weight',1.),('Coat Roughness',.02)):
+                for l_ in list(b.inputs[k].links): m.node_tree.links.remove(l_)
+                b.inputs[k].default_value=q
 def variants(seed=4,keys=None):
     """[(object, weight)]: every model in the colours one meets it in; the prototypes stand far under the ground"""
     if 'v' in _P: return _P['v']

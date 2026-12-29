@@ -18,6 +18,7 @@ def autumn_stages(one=False):
 def wake_shot(home=False):
     import film as f
     E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK');sky('syferfontein_18d_clear_puresky',E_('LA',226));f.basin();o=bpy.data.objects['in'];v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);k=corridor(v[:,0],v[:,1],-14,410,33.)|corridor(v[:,0],v[:,1],-165,-10,8.4);v[k,2]-=1.6;o.data.vertices.foreach_set('co',v.ravel());o.data.update();bpy.context.scene.cycles.diffuse_bounces=5;bpy.context.scene.cycles.max_bounces=10
+    import people;people.WINTER[0]=True;people.COATS[0]=1.;people.ROOM[0]=True
     import ascent;after=ascent.true_gate(o)
     S0,M0,H0=82.,2.2,6.1;P=[]
     if not Q:

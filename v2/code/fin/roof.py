@@ -269,7 +269,7 @@ def roof_shot():
     if len(K.acw): q=np.array(K.acw);instances(ph_model('exterior_aircon_unit')[0],q[:,:3],q[:,3],np.ones(len(q)),'acs')
     dn=np.array([-dp[1],dp[0]]);pass
     ti=np.where(np.abs((P[:,:2]-A)@dn)<34)[0];ti=ti[(np.sin(P[ti,0]*.55+2*np.sin(P[ti,1]*.4))+r.normal(0,.5,len(ti)))>.9];ti=r.choice(ti,min(3400,len(ti)),replace=False);instances(g[0],P[ti]+[0,0,.02],r.random(len(ti))*6.28,r.lognormal(-.25,.45,len(ti)).clip(.3,1.9),'weed2',.3,r)
-    m_=900;a_=r.random(m_)*6.283;q_=(R0-20)*np.sqrt(r.random(m_));px,py=c0[0]+q_*np.cos(a_),c0[1]+q_*np.sin(a_);k_=free(px,py,1.2);px,py=px[k_][:44],py[k_][:44];from people import Person,ALL,line,dress;PP=[]
+    m_=900;a_=r.random(m_)*6.283;q_=(R0-20)*np.sqrt(r.random(m_));px,py=c0[0]+q_*np.cos(a_),c0[1]+q_*np.sin(a_);k_=free(px,py,1.2);px,py=px[k_][:44],py[k_][:44];import people;people.WINTER[0]=True;people.COATS[0]=.8;people.ROOM[0]=True;from people import Person,ALL,line,dress;PP=[]
     for i_,(a_,b_) in enumerate(zip(px,py)): nm=ALL[(i_*7)%len(ALL)];sx='f' if 'Female' in nm else 'm';w_=i_%3>0;yw=AX+r.choice([0,1.571,3.142,4.712]);PP.append(dress(Person(nm,f"{sx}_{'walk_stroll_01' if w_ else 'gestic_talk_neutral_02'}",300+i_,path=line((a_,b_),(a_+math.cos(yw)*4,b_+math.sin(yw)*4),.05,i_) if w_ else None,at=(a_,b_),yaw=yw,h=1.25 if 'Child' in nm else None),900+i_))
     top_=[];ok_=0
     for s0,s1,n0,n1,H_,org_,fr_ in sorted(K.flats,key=lambda q:abs((np.array([(q[0]+q[1])/2*q[6][0]-(q[2]+q[3])/2*q[6][1],(q[0]+q[1])/2*q[6][1]+(q[2]+q[3])/2*q[6][0]])-A)@dn)):
