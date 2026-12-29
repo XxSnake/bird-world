@@ -233,6 +233,9 @@ def gate(K):
     for n0,z1,z2,rad in((6.35,9.4,2.1,.016),(-9.4,9.4,.4,.020)): z=np.linspace(z1,z2,40);gw.tube_(V,F,world(np.full(40,D+rad),n0+.012*np.sin(z*2.1+n0),z),rad)
     mesh('gcables',np.concatenate(V),np.concatenate(F),bai_p('k_cable',(.016,.016,.017),.6));K.box('gw_g',E0+.42,E0+.66,6.12,6.62,1.45,2.15)
 def bai_p(n,c,q): import bai;return bai.m_plain_(n,c,q)
+def opal():
+    """milk glass: glows where the sun stands behind it and throws no more than half a shadow"""
+    g=NT('k_globe');b=g('BsdfPrincipled',Base_Color=(.66,.63,.55),Roughness=.22);t=g('BsdfTranslucent',Color=(.80,.76,.66));m=g('MixShader');m.inputs[0].default_value=.50;g.put(m.inputs[1],b);g.put(m.inputs[2],t);x=g('MixShader');lp=g('LightPath');g.put(x.inputs[0],g.math('MULTIPLY',lp.outputs['Is Shadow Ray'],.62));g.put(x.inputs[1],m);g.put(x.inputs[2],g('BsdfTransparent',Color=(.95,.92,.85)));return g.done(x)
 # ------------------------------------------------------------------ the ground around it
 def zone(s,n):
     """height of the paving before, in and behind the gate"""
@@ -339,7 +342,7 @@ def ivy(N=30000):
     P=np.array([(0,-.42,0),(-.40,-.36,.04),(-.58,.08,.09),(-.20,.12,.02),(0,.66,-.06),(.20,.12,.02),(.58,.08,.09),(.40,-.36,.04)]);P=P[None]*sz[:,None,None]*(1+r.normal(0,.10,(N,8,1)));V=c[:,None]+P[...,:1]*sd[:,None]+P[...,1:2]*dn[:,None]+P[...,2:]*nr[:,None];T=np.array([(0,2,1),(0,3,2),(0,4,3),(0,5,4),(0,6,5),(0,7,6)]);F=(T[None]+np.arange(N)[:,None,None]*8).reshape(-1,3);pal=np.array([(.030,.062,.018),(.045,.085,.022),(.070,.110,.030),(.022,.045,.016),(.16,.055,.022),(.13,.10,.03)]);col=pal[r.choice(6,N,p=[.32,.26,.16,.16,.05,.05])]*r.uniform(.6,1.3,(N,1));g=NT('ivyw');c_=g('VertexColor',_set={'layer_name':'Col'}).outputs[0];d=g('BsdfPrincipled',Base_Color=c_,Roughness=.42);t=g('BsdfTranslucent',Color=c_);m=g('MixShader');m.inputs[0].default_value=.30;g.put(m.inputs[1],d);g.put(m.inputs[2],t);mesh('ivyw',V.reshape(-1,3),F,g.done(m),col=np.repeat(col,6,0));print('ivy',N)
 def dflt():
     import ascent as A,roof;return dict(caihua=lambda:A.m_caihua(2.5),deck=lambda:scan('k_deck','large_grey_tiles',2.3,sat=.35,val=.44,wet=.5,notile=True,extra=roof.aged),paper=lambda:bai_p('k_paper',(.30,.245,.165),.9),gilt=lambda:bai_p('k_gilt',(.24,.155,.050),.55),dgb=lambda:bai_p('k_dgb',(.040,.165,.52),.6),dgg=lambda:bai_p('k_dgg',(.045,.235,.255),.6))
-MORE=dict(alu=lambda:bai_p('k_alu',(.27,.275,.28),.5),banner=lambda:bai_p('k_banner',(.115,.030,.040),.7),globe=lambda:bai_p('k_globe',(.62,.58,.47),.35),lampst=lambda:scan('k_lampst','grey_plaster_02',1.1,sat=.3,val=.80,wet=.5),mar=lambda:bai_p('k_mar',(.085,.022,.020),.55),whitep=lambda:bai_p('k_whitep',(.55,.55,.53),.5),lampw=lambda:bai_p('k_lampw',(.60,.56,.44),.4),cream_=lambda:bai_p('k_cream_',(.50,.47,.40),.7),ygrn=lambda:bai_p('k_ygrn',(.075,.105,.060),.5),gw_g=lambda:bai_p('k_gwg',(.21,.215,.21),.55),bed=lambda:scan('k_bed','large_grey_tiles',2.4,sat=.45,val=.66,notile=True,wet=.5))
+MORE=dict(alu=lambda:bai_p('k_alu',(.27,.275,.28),.5),banner=lambda:bai_p('k_banner',(.115,.030,.040),.7),globe=lambda:opal(),lampst=lambda:scan('k_lampst','grey_plaster_02',1.1,sat=.3,val=.80,wet=.5),mar=lambda:bai_p('k_mar',(.085,.022,.020),.55),whitep=lambda:bai_p('k_whitep',(.55,.55,.53),.5),lampw=lambda:bai_p('k_lampw',(.60,.56,.44),.4),cream_=lambda:bai_p('k_cream_',(.50,.47,.40),.7),ygrn=lambda:bai_p('k_ygrn',(.075,.105,.060),.5),gw_g=lambda:bai_p('k_gwg',(.21,.215,.21),.55),bed=lambda:scan('k_bed','large_grey_tiles',2.4,sat=.45,val=.66,notile=True,wet=.5))
 # ------------------------------------------------------------------ outside
 def paifang(K):
     """the stone and timber archway of the Third Month Street, straight across the trunk road"""
@@ -505,7 +508,7 @@ def cover(o,col,seed):
 def forecourt():
     """what is left standing about in front of the gate on a winter morning: rows of electric scooters, a few cars half on the paving, one car coming round the bastion"""
     import fleet;from basin import oglb;r=np.random.default_rng(515);M_=[scanned(u,l_,60000 if u=='078f002e' else 36000,name='fco'+u) for u,l_ in(('518a7d',1.86),('2205f4',1.72),('5e3ba095',1.74),('91b031e0',1.72),('a1b186f0',1.70),('b6c212a1',1.72))]
-    M_=M_+[cover(M_[2],c_,i_) for i_,c_ in enumerate(((.17,.18,.185),(.028,.042,.085)))]+[tinted(M_[i_],*q) for i_,q in((0,(.5,.12,.40)),(1,(.5,.12,1.25)),(1,(.95,.8,.55)),(2,(.62,2.2,.8)),(2,(.5,.6,1.9)),(3,(.5,.5,.45)),(0,(.62,.75,.6)))];k=0;pk=[]
+    M_=[M_[0],M_[2],M_[4],M_[5]]+[cover(M_[a_],c_,i_) for i_,(a_,c_) in enumerate(((2,(.17,.18,.185)),(1,(.028,.042,.085)),(2,(.10,.028,.030))))]+[tinted(M_[i_],*q) for i_,q in((0,(.5,.12,.40)),(0,(.62,.75,.6)),(0,(.5,.10,1.1)),(0,(.12,.8,.55)),(1,(.5,.12,1.2)),(1,(.95,.8,.55)),(1,(.5,.35,.85)),(1,(.60,.7,.45)),(1,(.95,.35,1.1)),(2,(.60,.9,.7)),(2,(.5,.6,1.9)),(2,(.5,.3,.45)),(3,(.47,.42,.42)),(3,(.5,.10,1.15)),(3,(.98,.75,.55)),(4,(.5,.15,.65)))]+[q for q in(M_[1],M_[3]) if bpy.data.objects.remove(q)];k=0;pk=[]
     for s0,ds,n0,dn,m,yw in((15.6,-.74,-6.9,0.,5,-math.pi/2),(3.6,-.78,-9.6,-.12,7,-math.pi/2),(6.4,-.80,8.3,.16,8,math.pi/2),(33.5,-.76,6.9,0.,5,math.pi/2),(29.,-.78,-7.0,0.,4,-math.pi/2),(-1.8,-.80,12.2,.42,5,math.pi*.75),(40.,-1.05,7.15,.03,3,math.pi/2),(85.,-1.1,-7.1,0.,2,-math.pi/2),(129.,-1.1,7.1,0.,2,math.pi/2),(160.,-1.,-7.2,0.,2,-math.pi/2)):
         for i in range(m):
             if r.random()<.18: continue
@@ -524,10 +527,11 @@ def hedges():
     s=np.r_[r.uniform(-60,-36,26),r.uniform(-70,-36,20)];m=np.r_[r.uniform(43,47,26),-r.uniform(44.5,49,20)];p=W2(s,m);plant(p[:,0],p[:,1],r.uniform(1.2,3.,len(s)),dict(ever0=.5,ever1=.3,ever3=.20),16,'hdh',z=zone(s,m)-.15,tilt=.05)
 def tinted(o,h,sa,v):
     """the same machine in other paint"""
-    n=o.copy();n.data=o.data.copy();bpy.context.scene.collection.objects.link(n)
-    for i,m in enumerate(n.data.materials):
+    n=o.copy();bpy.context.scene.collection.objects.link(n)
+    for sl in n.material_slots:
+        m=sl.material
         if m is None or not m.use_nodes: continue
-        m=m.copy();n.data.materials[i]=m;t=m.node_tree
+        m=m.copy();sl.link='OBJECT';sl.material=m;t=m.node_tree
         for b in [b for b in t.nodes if b.type=='BSDF_PRINCIPLED']:
             c=b.inputs['Base Color'];x=t.nodes.new('ShaderNodeHueSaturation');x.inputs['Hue'].default_value=h;x.inputs['Saturation'].default_value=sa;x.inputs['Value'].default_value=v
             if c.is_linked: src=c.links[0].from_socket;t.links.new(src,x.inputs['Color'])

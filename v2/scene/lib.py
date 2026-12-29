@@ -16,7 +16,9 @@ def sky(name='autumn_field_puresky',az=140,strength=1.,tilt=0.,sun=None):
     m.inputs['Rotation'].default_value[2]=(.5-u0)*2*math.pi-math.radians(90-az);v=t.outputs['Generated']
     if tilt:                                                                                 # the same afternoon a quarter of an hour later: the whole sky leans over towards the sun
         rt=n.new('ShaderNodeVectorRotate');rt.rotation_type='AXIS_ANGLE';rt.inputs['Axis'].default_value=(math.cos(math.radians(az)),-math.sin(math.radians(az)),0.);rt.inputs['Angle'].default_value=math.radians(tilt)*TILTSIGN;l.new(v,rt.inputs['Vector']);v=rt.outputs[0]
-    l.new(v,m.inputs[0]);l.new(m.outputs[0],e.inputs[0]);l.new(e.outputs[0],bg.inputs[0]);sun and disc(n,l,e,bg,sun);bg.inputs[1].default_value=strength
+    l.new(v,m.inputs[0]);l.new(m.outputs[0],e.inputs[0]);l.new(e.outputs[0],bg.inputs[0]);sun and disc(n,l,e,bg,sun);bg.inputs[1].default_value=strength;kb=float(os.environ.get('SKYB','1'))
+    if kb!=1.:                                                                              # what the lens sees of the sky is as photographed; what the sky gives to the shade is as strong as it is on a clear winter day
+        lp=n.new('ShaderNodeLightPath');mr=n.new('ShaderNodeMapRange');l.new(lp.outputs['Is Camera Ray'],mr.inputs[0]);mr.inputs[3].default_value=strength*kb;mr.inputs[4].default_value=strength;l.new(mr.outputs[0],bg.inputs[1])
     w.cycles.sampling_method='MANUAL';w.cycles.sample_map_resolution=4096;return w
 def disc(n,l,e,bg,sun):
     """the disc of the photographed sun was clipped: give it back the strength it has on a clear day, colour (r,g,b); the lens itself sees the disc as photographed"""
@@ -28,7 +30,7 @@ def cloudshade(clear,H=5200.,scale=1/2100.,cover=.50,deep=.16,seed=(0.,0.)):
 def sunlamp(power,col=(1,.80,.58),el=None):
     """direct sun for skies whose own disc was clipped when photographed"""
     if el is not None: SUN['el']=el
-    l=bpy.data.lights.new('sun','SUN');l.energy=power;l.color=col;l.angle=math.radians(float(os.environ.get('SDISC','.32')));o=bpy.data.objects.new('sun',l);bpy.context.scene.collection.objects.link(o);a,e=math.radians(SUN['az']),math.radians(SUN['el']);from mathutils import Vector
+    l=bpy.data.lights.new('sun','SUN');l.energy=power;l.color=col;l.angle=math.radians(float(os.environ.get('SDISC','.42')));o=bpy.data.objects.new('sun',l);bpy.context.scene.collection.objects.link(o);a,e=math.radians(SUN['az']),math.radians(SUN['el']);from mathutils import Vector
     o.rotation_mode='QUATERNION';o.rotation_quaternion=Vector((math.sin(a)*math.cos(e),math.cos(a)*math.cos(e),math.sin(e))).to_track_quat('Z','Y')
 BYTECOL=bool(int(os.environ.get('BYTECOL','0')))                                             # face colours in 4 bytes instead of 16: for scenes that would not fit in memory
 def mesh(name,v,f,mat=None,uv=None,col=None,fmat=None,smooth=False):

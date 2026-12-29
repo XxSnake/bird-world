@@ -26,7 +26,7 @@ def paint(o,mat,col,seed=0):
         m=m.copy();d.materials[i]=m;g=NT.__new__(NT);g.t=m.node_tree;b=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED');inp=b.inputs['Base Color'];src=inp.links[0].from_socket if inp.links else None;P=g('TexCoord').outputs['Object'];z=g('SeparateXYZ',Vector=P).outputs[2]
         if src is not None: lum=g('RGBToBW',Color=src).outputs[0];c=g.mix(g.ramp(lum,.01,.07),src,PAINT[col])
         else: c=g.mix(0.,PAINT[col],PAINT[col])
-        du=g.math('MULTIPLY',g.ramp(z,.72,.16,0,.72),g.ramp(g.noise(P,2.2,5,.6),.30,.62));du=g.math('MAXIMUM',du,g.ramp(g.noise(P,3.1,6,.7),.40,.74,.015,.11));c=g.mix(du,c,(.17,.145,.11));inp.default_value=(*PAINT[col],1);g.put(inp,c);b.inputs['Metallic'].default_value=0. if col=='white' else .55 if col=='red' else .35;[b.inputs[k].links and g.t.links.remove(b.inputs[k].links[0]) for k in('Metallic','Roughness')];b.inputs['Roughness'].default_value=.34;b.inputs['Coat Weight'].default_value=1.;b.inputs['Coat Roughness'].default_value=.025
+        du=g.math('MULTIPLY',g.ramp(z,.72,.16,0,.72),g.ramp(g.noise(P,2.2,5,.6),.30,.62));du=g.math('MAXIMUM',du,g.ramp(g.noise(P,3.1,6,.7),.40,.74,.015,.11));c=g.mix(du,c,(.17,.145,.11));inp.default_value=(*PAINT[col],1);g.put(inp,c);b.inputs['Metallic'].default_value=0. if col in('white','black') else .55 if col=='red' else .80;b.inputs['Coat IOR'].default_value=1.62;[b.inputs[k].links and g.t.links.remove(b.inputs[k].links[0]) for k in('Metallic','Roughness')];b.inputs['Roughness'].default_value=.27;b.inputs['Coat Weight'].default_value=1.;b.inputs['Coat Roughness'].default_value=.025
     return n
 def lighten(o,most):
     n=len(o.data.polygons)

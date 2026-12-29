@@ -233,6 +233,9 @@ def gate(K):
     for n0,z1,z2,rad in((6.35,9.4,2.1,.016),(-9.4,9.4,.4,.020)): z=np.linspace(z1,z2,40);gw.tube_(V,F,world(np.full(40,D+rad),n0+.012*np.sin(z*2.1+n0),z),rad)
     mesh('gcables',np.concatenate(V),np.concatenate(F),bai_p('k_cable',(.016,.016,.017),.6));K.box('gw_g',E0+.42,E0+.66,6.12,6.62,1.45,2.15)
 def bai_p(n,c,q): import bai;return bai.m_plain_(n,c,q)
+def opal():
+    """milk glass: glows where the sun stands behind it and throws no more than half a shadow"""
+    g=NT('k_globe');b=g('BsdfPrincipled',Base_Color=(.66,.63,.55),Roughness=.22);t=g('BsdfTranslucent',Color=(.80,.76,.66));m=g('MixShader');m.inputs[0].default_value=.50;g.put(m.inputs[1],b);g.put(m.inputs[2],t);x=g('MixShader');lp=g('LightPath');g.put(x.inputs[0],g.math('MULTIPLY',lp.outputs['Is Shadow Ray'],.62));g.put(x.inputs[1],m);g.put(x.inputs[2],g('BsdfTransparent',Color=(.95,.92,.85)));return g.done(x)
 # ------------------------------------------------------------------ the ground around it
 def zone(s,n):
     """height of the paving before, in and behind the gate"""
@@ -339,7 +342,7 @@ def ivy(N=30000):
     P=np.array([(0,-.42,0),(-.40,-.36,.04),(-.58,.08,.09),(-.20,.12,.02),(0,.66,-.06),(.20,.12,.02),(.58,.08,.09),(.40,-.36,.04)]);P=P[None]*sz[:,None,None]*(1+r.normal(0,.10,(N,8,1)));V=c[:,None]+P[...,:1]*sd[:,None]+P[...,1:2]*dn[:,None]+P[...,2:]*nr[:,None];T=np.array([(0,2,1),(0,3,2),(0,4,3),(0,5,4),(0,6,5),(0,7,6)]);F=(T[None]+np.arange(N)[:,None,None]*8).reshape(-1,3);pal=np.array([(.030,.062,.018),(.045,.085,.022),(.070,.110,.030),(.022,.045,.016),(.16,.055,.022),(.13,.10,.03)]);col=pal[r.choice(6,N,p=[.32,.26,.16,.16,.05,.05])]*r.uniform(.6,1.3,(N,1));g=NT('ivyw');c_=g('VertexColor',_set={'layer_name':'Col'}).outputs[0];d=g('BsdfPrincipled',Base_Color=c_,Roughness=.42);t=g('BsdfTranslucent',Color=c_);m=g('MixShader');m.inputs[0].default_value=.30;g.put(m.inputs[1],d);g.put(m.inputs[2],t);mesh('ivyw',V.reshape(-1,3),F,g.done(m),col=np.repeat(col,6,0));print('ivy',N)
 def dflt():
     import ascent as A,roof;return dict(caihua=lambda:A.m_caihua(2.5),deck=lambda:scan('k_deck','large_grey_tiles',2.3,sat=.35,val=.44,wet=.5,notile=True,extra=roof.aged),paper=lambda:bai_p('k_paper',(.30,.245,.165),.9),gilt=lambda:bai_p('k_gilt',(.24,.155,.050),.55),dgb=lambda:bai_p('k_dgb',(.040,.165,.52),.6),dgg=lambda:bai_p('k_dgg',(.045,.235,.255),.6))
-MORE=dict(alu=lambda:bai_p('k_alu',(.27,.275,.28),.5),banner=lambda:bai_p('k_banner',(.115,.030,.040),.7),globe=lambda:bai_p('k_globe',(.62,.58,.47),.35),lampst=lambda:scan('k_lampst','grey_plaster_02',1.1,sat=.3,val=.80,wet=.5),mar=lambda:bai_p('k_mar',(.085,.022,.020),.55),whitep=lambda:bai_p('k_whitep',(.55,.55,.53),.5),lampw=lambda:bai_p('k_lampw',(.60,.56,.44),.4),cream_=lambda:bai_p('k_cream_',(.50,.47,.40),.7),ygrn=lambda:bai_p('k_ygrn',(.075,.105,.060),.5),gw_g=lambda:bai_p('k_gwg',(.21,.215,.21),.55),bed=lambda:scan('k_bed','large_grey_tiles',2.4,sat=.45,val=.66,notile=True,wet=.5))
+MORE=dict(alu=lambda:bai_p('k_alu',(.27,.275,.28),.5),banner=lambda:bai_p('k_banner',(.115,.030,.040),.7),globe=lambda:opal(),lampst=lambda:scan('k_lampst','grey_plaster_02',1.1,sat=.3,val=.80,wet=.5),mar=lambda:bai_p('k_mar',(.085,.022,.020),.55),whitep=lambda:bai_p('k_whitep',(.55,.55,.53),.5),lampw=lambda:bai_p('k_lampw',(.60,.56,.44),.4),cream_=lambda:bai_p('k_cream_',(.50,.47,.40),.7),ygrn=lambda:bai_p('k_ygrn',(.075,.105,.060),.5),gw_g=lambda:bai_p('k_gwg',(.21,.215,.21),.55),bed=lambda:scan('k_bed','large_grey_tiles',2.4,sat=.45,val=.66,notile=True,wet=.5))
 # ------------------------------------------------------------------ outside
 def paifang(K):
     """the stone and timber archway of the Third Month Street, straight across the trunk road"""
@@ -418,6 +421,7 @@ def lanterns():
 def flush_more(K,T0):
     """what was added after the kit had been emptied into the scene"""
     if K.B: K.flush2();K.B={}
+    K.wares and wares(K)
     q=K.tiles[T0:]
     if q: P,X,Y=[np.concatenate(t) for t in zip(*q)];r=np.random.default_rng(78);tile_instances(P,X,Y,name='tiles2',uv=np.concatenate([K.weather(T0+i,t,r) for i,t in enumerate(q)]))
 BANN=[]
@@ -448,38 +452,86 @@ def street_lamps(K,S):
         K.org=float(gs(s))+.155;K.sg=1;d=-np.sign(n);L=lambda m,P,k=28:lathe(K,m,s,n,P,k)
         L('lampst',[(0,.17),(.10,.17),(.13,.155),(.50,.145),(.53,.175),(.57,.185),(.61,.170),(.64,.12),(.72,.092),(4.60,.072),(4.66,.095),(4.72,.105),(4.80,.10),(4.83,.07)]);[L('lampst',[(z-.02,.076),(z,.10),(z+.04,.112),(z+.08,.10),(z+.10,.076)]) for z in(1.6,2.6,3.6,4.35)];L('globe',globe)
         for e,l in((d,1.55),(-d,.85)):
-            t=np.linspace(0,1,25);bar(K,'lampst',np.c_[np.full(25,s),n+e*l*t,4.15+.10*np.sin(t*7.)],.026,.060);bar(K,'lampst',np.c_[np.full(25,s),n+e*l*t*.8,3.9+.28*t+.06*np.sin(t*9.)],.016,.036)
-            y=n+e*l;cyl(K,'lampst',s,y,3.97,4.16,.008,.008,6);lathe(K,'lampst',s,y,[(3.925,.105),(3.94,.095),(3.965,.045),(3.985,.012)],24);lathe(K,'globe',s,y,[(3.565+a,b) for a,b in silk],24);lathe(K,'lampst',s,y,[(3.52,.03),(3.535,.055),(3.565,.060)],24)
+            t=np.linspace(0,1,25);bar(K,'lampst',np.c_[np.full(25,s),n+e*l*t,4.15+.10*np.sin(t*7.)],.050,.095);bar(K,'lampst',np.c_[np.full(25,s),n+e*l*t*.8,3.9+.28*t+.06*np.sin(t*9.)],.034,.060)
+            y=n+e*l;cyl(K,'lampst',s,y,3.97,4.16,.016,.016,6);lathe(K,'lampst',s,y,[(3.925,.105),(3.94,.095),(3.965,.045),(3.985,.012)],24);lathe(K,'globe',s,y,[(3.565+a,b) for a,b in silk],24);lathe(K,'lampst',s,y,[(3.52,.03),(3.535,.055),(3.565,.060)],24)
         k_=int(abs(s)*7)%5
         for e in(() if k_==3 else (1,) if k_==1 else (1,-1)): K.box('lampst',s+.02,s+.05,n+e*.08,n+e*.62,3.42,3.45);BANN.append((s+.035,n+e*.11,n+e*.60,2.12,3.42,K.org))                  # the wind has taken some of them
     K.org=0.;banners()
+CARS_=False                                                                                     # cars on the avenue itself
+def scanned(u,l,most,px=1024,cut=None,name=None):
+    """a thing somebody photographed all round and shared: brought to size, thinned, its picture kept no larger than it will be seen"""
+    import fleet,tempfile;from basin import oglb
+    o=oglb(u,l=l,name=name or 'wr_'+u);import bmesh;b=bmesh.new();b.from_mesh(o.data);bmesh.ops.remove_doubles(b,verts=b.verts,dist=l*6e-5);b.to_mesh(o.data);b.free()      # seams sewn up first, or thinning tears the skin into splinters
+    fleet.lighten(o,most);q=o.data.attributes.get('custom_normal')
+    if q: o.data.attributes.remove(q)
+    o.data.polygons.foreach_set('use_smooth',np.ones(len(o.data.polygons),bool));o.data.set_sharp_from_angle(angle=.75)
+    for m in o.data.materials:
+        if m is None or not m.use_nodes: continue
+        for n in m.node_tree.nodes:
+            if n.type=='TEX_IMAGE' and n.image and max(n.image.size)>px: im=n.image;k=px/max(im.size);im.scale(max(1,int(im.size[0]*k)),max(1,int(im.size[1]*k)))
+            if n.type=='BSDF_PRINCIPLED' and not n.inputs['Roughness'].links: n.inputs['Roughness'].default_value=max(n.inputs['Roughness'].default_value,.45)
+    return o
+def wares(K):
+    """what the shops put out: fruit in boxes, potatoes, baskets, cabbages; shelves and crates at the back of the room"""
+    T,Bk=K.wares,K.backs
+    if not T: return
+    K.wares=[];K.backs=[];r=np.random.default_rng(97);A=lambda sg:math.atan2(EN[1],EN[0])+(-math.pi/2 if sg>0 else math.pi/2)
+    S={k:scanned(*q) for k,q in dict(fruit=('315ef0b6',1.05,26000),pot=('d02bc82a',.56,9000),pear=('f4c3ab39',.50,6000),mix=('cf9d11b2',1.25,34000),veg=('51f604eb',.46,12000),pearb=('df99c4f1',.40,9000),bask=('fa8b4476',.42,9000),cab=('a2ce58a7',.24,3000),pump=('7732bb8b',.26,3000)).items()};n_=0
+    def put(k,s,n,z,sg,org,yaw=0.,sc=1.):
+        nonlocal n_
+        o=S[k].copy();o.name='ware';bpy.context.scene.collection.objects.link(o);o.rotation_mode='XYZ';o.location=(*W2(s,n*sg),z+org);o.rotation_euler=(0,0,A(sg)+yaw);o.scale=(sc,)*3;n_+=1
+    for i,(x,w,n0,z,sg,org) in enumerate(T):
+        kd=(int(r.permutation(5)[0]) if i%5 or i==0 else 4) if i==0 else (kd+int(r.integers(1,5)))%5;c=x+w/2;j=lambda a=.05:r.normal(0,a)
+        if kd==0: put('fruit',c,n0+.36,z,sg,org,j(),min(1.15,w/1.05))
+        elif kd==1:
+            q=x+.30
+            while q<x+w-.22: put(str(r.choice(['pot','pear','pear','pot','bask'])),q,n0+.33+j(.03),z,sg,org,j(.12)+math.pi*int(r.integers(0,2)),r.uniform(.88,1.04));q+=r.uniform(.56,.64)
+        elif kd==2: put('mix',c,n0+.36,z,sg,org,j(),min(1.,w/1.25))
+        elif kd==3:
+            q=x+.25
+            while q<x+w-.15: put(str(r.choice(['veg','pearb','bask','veg'])),q,n0+.36+j(.05),z,sg,org,r.random()*6.28,r.uniform(.85,1.1));q+=r.uniform(.42,.55)
+        else:
+            for _ in range(int(w*13)): k=str(r.choice(['cab','cab','pump']));put(k,r.uniform(x+.12,x+w-.12),r.uniform(n0+.12,n0+.60),z-.01,sg,org,r.random()*6.28,r.uniform(.75,1.15))
+        if r.random()<.45: put(str(r.choice(['pot','pear'])),x+r.uniform(.2,w-.2),n0-.30,z-.72,sg,org,j(.2),r.uniform(.95,1.1))      # and one more on the ground before the table
+    if Bk:
+        b=scanned('26f01d69',3.0,24000,1024);v=np.empty(len(b.data.vertices)*3,'f4');b.data.vertices.foreach_get('co',v);d=float(v.reshape(-1,3)[:,1].max())
+        for a_,b_,n1,z,sg,org in Bk: o=b.copy();o.name='ware';bpy.context.scene.collection.objects.link(o);k=(b_-a_-.12)/3.0;o.rotation_mode='XYZ';o.scale=(k*(1 if r.random()<.5 else -1),k,min(k,1.05));o.location=(*W2((a_+b_)/2,(n1-d*k)*sg),z+org);o.rotation_euler=(0,0,A(sg));n_+=1
+        bpy.data.objects.remove(b)
+    [bpy.data.objects.remove(o) for o in S.values()];print('wares',n_,'tables',len(T),'rooms',len(Bk))
+def cover(o,col,seed):
+    """a rain cover pulled over a parked machine: highest over bars and seat, hanging in folds to the hubs"""
+    r=np.random.default_rng(seed);v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);x0,x1=v[:,0].min()-.05,v[:,0].max()+.05;nx,ny=56,40;xs=np.linspace(x0,x1,nx);i=np.clip(((v[:,0]-x0)/(x1-x0)*(nx-1)).round().astype(int),0,nx-1);H=np.zeros(nx);np.maximum.at(H,i,v[:,2]);H=np.maximum(np.convolve(np.pad(H,4,'edge'),np.hanning(11)[1:-1]/np.hanning(11).sum(),'valid')[:nx],.45);W=np.zeros(nx);np.maximum.at(W,i,np.abs(v[:,1])*(v[:,2]>.35));W=np.convolve(np.pad(W,4,'edge'),np.hanning(11)[1:-1]/np.hanning(11).sum(),'valid')[:nx].clip(.10,.40)
+    t=np.linspace(-1,1,ny);X,T=np.meshgrid(xs,t);a=np.abs(T);hh=H[None,:]+.02;ww=W[None,:]+.05;top=a<.45;ph=r.random(3)*6.28;f=.022*np.sin(X*17+ph[0]+2*np.sin(X*5))+.014*np.sin(X*31+ph[1]);u=(a-.45)/.55
+    Y=np.where(top,a/.45*ww*.62,ww*(.62+.42*np.sqrt(np.clip(u,0,1)))+f*np.clip(u,0,1)*1.6)*np.sign(T);Z=np.where(top,hh-.05*(a/.45)**2+.012*np.sin(X*9+T*4+ph[2]),hh-.05-(hh-.05-(.20+.05*np.sin(X*6+ph[1])))*np.clip(u,0,1)**1.15);e=np.minimum((X-x0),(x1-X));Z=np.where(e<.03,np.minimum(Z,.32),Z)
+    P=np.stack([X,Y,Z],-1).reshape(-1,3);k=np.arange(nx*ny).reshape(ny,nx);F=np.stack([k[:-1,:-1],k[:-1,1:],k[1:,1:],k[1:,:-1]],-1).reshape(-1,4)
+    nm='raincover%d'%seed;g=NT(nm);Q=g('TexCoord').outputs['Object'];c=g.mix(g.noise(Q,4.,5,.7),tuple(q*.72 for q in col),tuple(min(.8,q*1.2) for q in col));m=g.done(g('BsdfPrincipled',Base_Color=c,Roughness=.42,Normal=g.bump(g.noise(g.scale(Q,(9.,5.,3.)),1.,5,.62),.022,1.)));return mesh('sccover%d'%seed,P,F,m,smooth=True)
 def forecourt():
     """what is left standing about in front of the gate on a winter morning: rows of electric scooters, a few cars half on the paving, one car coming round the bastion"""
-    import fleet;from basin import oglb;r=np.random.default_rng(515);M_=[oglb(u,l=1.8,name='fco'+u) for u in('518a7d','2205f4')]
-    for o in M_: fleet.lighten(o,16000)
-    M_=M_+[tinted(o,*q) for o in M_[:2] for q in((.5,.10,.35),(.5,.15,1.35),(.98,.9,.55),(.16,.8,.8),(.36,.7,.7))];k=0
-    for s0,ds,n0,dn,m,yw in((15.6,-.74,-6.9,0.,5,-math.pi/2),(3.6,-.78,-9.6,-.12,7,-math.pi/2),(6.4,-.80,8.3,.16,8,math.pi/2),(33.5,-.76,6.9,0.,5,math.pi/2),(29.,-.78,-7.0,0.,4,-math.pi/2),(-1.8,-.80,12.2,.42,5,math.pi*.75)):
+    import fleet;from basin import oglb;r=np.random.default_rng(515);M_=[scanned(u,l_,60000 if u=='078f002e' else 36000,name='fco'+u) for u,l_ in(('518a7d',1.86),('2205f4',1.72),('5e3ba095',1.74),('91b031e0',1.72),('a1b186f0',1.70),('b6c212a1',1.72))]
+    M_=[M_[0],M_[2],M_[4],M_[5]]+[cover(M_[a_],c_,i_) for i_,(a_,c_) in enumerate(((2,(.17,.18,.185)),(1,(.028,.042,.085)),(2,(.10,.028,.030))))]+[tinted(M_[i_],*q) for i_,q in((0,(.5,.12,.40)),(0,(.62,.75,.6)),(0,(.5,.10,1.1)),(0,(.12,.8,.55)),(1,(.5,.12,1.2)),(1,(.95,.8,.55)),(1,(.5,.35,.85)),(1,(.60,.7,.45)),(1,(.95,.35,1.1)),(2,(.60,.9,.7)),(2,(.5,.6,1.9)),(2,(.5,.3,.45)),(3,(.47,.42,.42)),(3,(.5,.10,1.15)),(3,(.98,.75,.55)),(4,(.5,.15,.65)))]+[q for q in(M_[1],M_[3]) if bpy.data.objects.remove(q)];k=0;pk=[]
+    for s0,ds,n0,dn,m,yw in((15.6,-.74,-6.9,0.,5,-math.pi/2),(3.6,-.78,-9.6,-.12,7,-math.pi/2),(6.4,-.80,8.3,.16,8,math.pi/2),(33.5,-.76,6.9,0.,5,math.pi/2),(29.,-.78,-7.0,0.,4,-math.pi/2),(-1.8,-.80,12.2,.42,5,math.pi*.75),(40.,-1.05,7.15,.03,3,math.pi/2),(85.,-1.1,-7.1,0.,2,-math.pi/2),(129.,-1.1,7.1,0.,2,math.pi/2),(160.,-1.,-7.2,0.,2,-math.pi/2)):
         for i in range(m):
             if r.random()<.18: continue
-            o=M_[int(r.integers(0,len(M_)))].copy();bpy.context.scene.collection.objects.link(o);s_,n_=s0+ds*i+r.normal(0,.05),n0+dn*i+r.normal(0,.10);z=float(gs(s_))+(.155 if s_>14 else .075);o.location=(*W2(s_,n_),z);o.rotation_mode='XYZ';o.rotation_euler=(.07,0,AX+yw+r.normal(0,.11));k+=1
+            pk=pk or list(r.permutation(len(M_)));o=M_[int(pk.pop())].copy();bpy.context.scene.collection.objects.link(o);s_,n_=s0+ds*i*1.08+r.normal(0,.09),n0+dn*i+r.normal(0,.16);z=float(gs(s_))+(.155 if s_>14 else .075);o.location=(*W2(s_,n_),z);o.rotation_mode='XYZ';o.rotation_euler=(.07 if 'cover' not in o.name else 0.,0,AX+yw+r.normal(0,.17)+(math.pi if r.random()<.22 else 0));k+=1
     [bpy.data.objects.remove(o) for o in M_];V_={v[0].name:v[0] for v in fleet.variants()}
     def put(nm,s_,n_,yaw):
         o=V_[nm].copy();o.name='fcar';bpy.context.scene.collection.objects.link(o);o.animation_data_clear();o.rotation_mode='XYZ';o.location=(*W2(s_,n_),float(zone(np.array([s_]),np.array([n_]))[0])+.01);o.rotation_euler=(0,0,AX+yaw)
     for nm,s_,n_,yaw in(('veh_tucson_white',-1.6,-16.8,2.05),('veh_mazda_silver',-6.2,-22.4,1.80),('veh_eclass_black',-8.4,20.6,-1.35),('veh_van_silver',-7.,26.6,1.72),('veh_logan_silver',9.8,14.6,.1),('veh_model3_white',10.1,17.4,3.2)):
         if nm in V_: put(nm,s_,n_,yaw)
-    for nm,s_,n_,b in(('veh_tucson_white',64.6,-3.62,0),('veh_eclass_black',103.,3.65,1),('veh_duster_white',121.,-3.62,0),('veh_model3_blue',150.,3.75,1),('veh_mazda_grey',57.4,3.7,1),('veh_eclass_silver',171.,-3.62,0),('veh_q7_grey',186.,3.7,1)):
+    for nm,s_,n_,b in(('veh_eclass_black',103.,3.65,1),('veh_mazda_grey',57.4,3.7,1)) if CARS_ else ():
         if nm in V_: put(nm,s_,n_,math.pi*b+r.normal(0,.025));shed_on(V_[nm],s_,n_,math.pi*b,r)
-    movers(V_,r);plates();roadware();stalls();print('forecourt: scooters',k)
+    CARS_ and movers(V_,r);plates();roadware();stalls();print('forecourt: scooters',k)
 def hedges():
     """clipped shrubs and a little rough grass in the two beds between the bastion and the stubs of the wall, and along the lanes"""
     from basin import plant;r=np.random.default_rng(29);n=150;sd=np.where(r.random(n)<.5,1,-1);s=r.uniform(-18.0,-13.2,n);m=sd*r.uniform(19.6,31.5,n);k=(np.sin(m*1.1+s)+r.normal(0,.5,n)>-.5);s,m=s[k],m[k];p=W2(s,m);plant(p[:,0],p[:,1],r.uniform(.8,2.1,len(s)),dict(ever0=.45,ever1=.35,ever3=.20),15,'hdg',z=zone(s,m)-.15,tilt=.05)
     s=np.r_[r.uniform(-60,-36,26),r.uniform(-70,-36,20)];m=np.r_[r.uniform(43,47,26),-r.uniform(44.5,49,20)];p=W2(s,m);plant(p[:,0],p[:,1],r.uniform(1.2,3.,len(s)),dict(ever0=.5,ever1=.3,ever3=.20),16,'hdh',z=zone(s,m)-.15,tilt=.05)
 def tinted(o,h,sa,v):
     """the same machine in other paint"""
-    n=o.copy();n.data=o.data.copy();bpy.context.scene.collection.objects.link(n)
-    for i,m in enumerate(n.data.materials):
+    n=o.copy();bpy.context.scene.collection.objects.link(n)
+    for sl in n.material_slots:
+        m=sl.material
         if m is None or not m.use_nodes: continue
-        m=m.copy();n.data.materials[i]=m;t=m.node_tree
+        m=m.copy();sl.link='OBJECT';sl.material=m;t=m.node_tree
         for b in [b for b in t.nodes if b.type=='BSDF_PRINCIPLED']:
             c=b.inputs['Base Color'];x=t.nodes.new('ShaderNodeHueSaturation');x.inputs['Hue'].default_value=h;x.inputs['Saturation'].default_value=sa;x.inputs['Value'].default_value=v
             if c.is_linked: src=c.links[0].from_socket;t.links.new(src,x.inputs['Color'])
@@ -501,7 +553,7 @@ def movers(V_,r):
         if nm not in V_: continue
         o=V_[nm].copy();o.name='yecar_m';bpy.context.scene.collection.objects.link(o);o.animation_data_clear();o.rotation_mode='XYZ';dr=1 if v>0 else -1
         for f in range(-330,240,6):
-            t=f/24;s_=s0+v*t;s_=max(s_,56.) if v<0 else s_;z=float(gs(s_))+.05;gr=(float(gs(s_+1.3))-float(gs(s_-1.3)))/2.6;o.location=(*W2(s_,m+.10*math.sin(s_*.09)),z);o.rotation_euler=(0,-math.atan(gr)*dr,AX+(0 if v>0 else math.pi));o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_euler',frame=f)
+            t=f/24;s_=s0+v*t;s_=56.+3.*math.log1p(math.exp((s_-56.)/3.)) if v<0 else s_;z=float(gs(s_))+.05;gr=(float(gs(s_+1.3))-float(gs(s_-1.3)))/2.6;o.location=(*W2(s_,m+.10*math.sin(s_*.09)),z);o.rotation_euler=(0,-math.atan(gr)*dr,AX+(0 if v>0 else math.pi));o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_euler',frame=f)
 def plates():
     """blue number plates, front and back, on every car that comes near"""
     r=np.random.default_rng(17);n=60;A=Image.new('RGB',(480,140*n));ft=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',150);dg='0123456789';le='ABCDEFGHJKLMNPQRSTUVWXYZ'
@@ -538,11 +590,11 @@ def roadware():
     g=NT('patch');P=g('NewGeometry').outputs['Position'];f=g.noise(P,95.,3,.75);f2=g.noise(P,38.,4,.75);m=g.noise(P,1.3,5,.6);ag=g.ramp(f,.30,.70);pc=g.mix(1.,g.mix(g.ramp(m,.3,.7),(.034,.034,.035),(.066,.064,.061)),g.mix(ag,(.50,.50,.51),(1.60,1.57,1.52)),'MULTIPLY');pc=g.mix(g.math('MULTIPLY',g.ramp(g.noise(P,4.2,5,.7),.54,.70),.45),pc,(.105,.092,.074));mp=g('BsdfPrincipled',Base_Color=pc,Roughness=.90,Normal=g.bump(g.math('ADD',g.math('MULTIPLY',f,.0022),g.math('MULTIPLY',f2,.0045)),1.));g.put(mp.inputs['Specular IOR Level'],g.math('MULTIPLY',ag,.12));mp=g.done(mp)
     g=NT('seal');ms=g('BsdfPrincipled',Base_Color=(.014,.014,.015),Roughness=.80);ms.inputs['Specular IOR Level'].default_value=.12;ms=g.done(ms)
     V,F,k=[],[],0;SV,SF,sk=[],[],0
-    for s0,n0,l,w in((23.5,-2.6,3.6,1.1),(38.,1.2,1.4,1.5),(49.5,-3.9,9.5,.62),(66.,.4,2.1,1.9),(82.,-3.6,1.3,7.4),(97.5,1.7,5.2,.9),(118.,-1.1,2.4,1.6),(131.,2.2,8.,.6),(149.,-3.4,1.1,6.8),(166.,.6,3.,1.3)):
+    for s0,n0,l,w in((49.5,-3.9,9.5,.62),(82.,-3.6,1.1,7.4),(131.,2.2,8.,.6),(166.,.6,3.,1.3)):
         q=r.normal(0,.04,2);v,f=grid(s0+q[0],s0+l+q[0],n0+q[1],n0+w+q[1],max(2,int(l/.5)+1),max(2,int(w/.5)+1),.006);V.append(v);F.append(f+k);k+=len(v)
-        for a in((s0-.03,s0+l+.03,n0-.03,n0+.03),(s0-.03,s0+l+.03,n0+w-.03,n0+w+.03),(s0-.03,s0+.03,n0,n0+w),(s0+l-.03,s0+l+.03,n0,n0+w)): a=[a[0]+q[0],a[1]+q[0],a[2]+q[1],a[3]+q[1]];v,f=grid(*a,max(2,int((a[1]-a[0])/.5)+1),max(2,int((a[3]-a[2])/.5)+1),.008);SV.append(v);SF.append(f+sk);sk+=len(v)
-    for s0,n0,n1,am,sl in((26.8,-4.4,1.1,.10,.4),(34.1,-1.6,4.4,.14,-.3),(56.3,-4.4,4.4,.22,.9),(61.2,.3,4.4,.10,-.5),(77.4,-4.4,-.8,.12,.2),(101.8,-4.4,3.1,.25,-1.1),(109.,1.2,4.4,.10,.3),(139.6,-2.7,4.4,.2,.7),(157.,-4.4,.4,.14,-.2),(176.,-4.4,4.4,.2,.5)):
-        m_=int(abs(n1-n0)/.09)+2;y=np.linspace(n0,n1,m_);x=s0+sl*(y-n0)/8.8+np.cumsum(r.normal(0,.022,m_))+am*np.sin(y*1.3+s0);w_=np.clip(r.gamma(2.,.0042,m_)*np.sin(np.linspace(.25,2.9,m_)),.002,.03);P=np.stack([np.c_[W2(x-w_,y),z_(x-w_,y)+.0035],np.c_[W2(x+w_,y),z_(x+w_,y)+.0035]],1).reshape(-1,3);i=np.arange(2*m_).reshape(m_,2);SV.append(P);SF.append(np.stack([i[:-1,0],i[:-1,1],i[1:,1],i[1:,0]],-1)[:,::-1]+sk);sk+=2*m_
+        for a in((s0-.012,s0+l+.012,n0-.012,n0+.012),(s0-.012,s0+l+.012,n0+w-.012,n0+w+.012),(s0-.012,s0+.012,n0,n0+w),(s0+l-.012,s0+l+.012,n0,n0+w)): a=[a[0]+q[0],a[1]+q[0],a[2]+q[1],a[3]+q[1]];v,f=grid(*a,max(2,int((a[1]-a[0])/.5)+1),max(2,int((a[3]-a[2])/.5)+1),.008);SV.append(v);SF.append(f+sk);sk+=len(v)
+    for s0,n0,n1,am,sl in((34.1,-1.6,4.4,.14,-.3),(56.3,-4.4,4.4,.22,.9),(101.8,-4.4,3.1,.25,-1.1),(139.6,-2.7,4.4,.2,.7),(176.,-4.4,4.4,.2,.5)):
+        m_=int(abs(n1-n0)/.09)+2;y=np.linspace(n0,n1,m_);x=s0+sl*(y-n0)/8.8+np.cumsum(r.normal(0,.022,m_))+am*np.sin(y*1.3+s0);w_=np.clip(r.gamma(2.,.0026,m_)*np.sin(np.linspace(.25,2.9,m_)),.0012,.011);P=np.stack([np.c_[W2(x-w_,y),z_(x-w_,y)+.0035],np.c_[W2(x+w_,y),z_(x+w_,y)+.0035]],1).reshape(-1,3);i=np.arange(2*m_).reshape(m_,2);SV.append(P);SF.append(np.stack([i[:-1,0],i[:-1,1],i[1:,1],i[1:,0]],-1)[:,::-1]+sk);sk+=2*m_
     mesh('patches',np.concatenate(V),np.concatenate(F),mp);mesh('seams',np.concatenate(SV),np.concatenate(SF),ms)
     # iron covers: a ring let into the asphalt, a lid with raised studs and two pick holes, soot and tyre rubber in the pattern, worn grey only on the studs; round it the square where the road was cut
     g=NT('iron');o=g('TexCoord').outputs['UV'];q=g('SeparateXYZ',Vector=o).outputs;M=g.math;P=g('NewGeometry').outputs['Position'];rr=M('SQRT',M('ADD',M('POWER',q[0],2.),M('POWER',q[1],2.)));an=M('ARCTAN2',q[1],q[0]);cell=lambda a,k:M('ABSOLUTE',M('SUBTRACT',M('FRACT',M('MULTIPLY',a,k)),.5))
@@ -552,7 +604,7 @@ def roadware():
     V,F,U,k=[],[],[],0;a=np.arange(48)*2*np.pi/48;CV,CF,ck=[],[],0;rc=np.random.default_rng(83)
     for s0,n0 in((18.,1.9),(29.3,-1.1),(44.6,2.3),(58.,-2.2),(74.2,.9),(90.5,-1.6),(107.,2.),(124.6,-.8),(143.,1.5),(161.,-2.1),(-5.,2.7),(7.,-3.6)):
         t_=rc.random()*6.28;R0=.35;s_=s0+np.r_[0,R0*np.cos(a)];n_=n0+np.r_[0,R0*np.sin(a)];sink=rc.uniform(-.002,.006);V.append(np.c_[W2(s_,n_),z_(s_,n_)+.0085-sink*.5]);F.append(np.stack([np.full(48,k),k+1+np.arange(48),k+1+(np.arange(48)+1)%48],1));uv=np.c_[np.r_[0,R0*np.cos(a+t_)],np.r_[0,R0*np.sin(a+t_)]];U.append(uv[F[-1]-k]);k+=49
-        if s0<14: continue
+        if s0<14 or s0 not in(44.6,107.): continue
         w_=rc.uniform(.50,.62);x0,x1,y0,y1=s0-w_+rc.normal(0,.05),s0+w_+rc.normal(0,.05),n0-w_+rc.normal(0,.05),n0+w_+rc.normal(0,.05);v,f=grid(x0,x1,y0,y1,4,4,.0050);CV.append(v);CF.append(f+ck);ck+=len(v)
     mesh('covers',np.concatenate(V),np.concatenate(F),mi,uv=np.concatenate(U));mesh('collars',np.concatenate(CV),np.concatenate(CF),mp)
     g=NT('oil');u=g('TexCoord').outputs['UV'];q=g('VectorMath',_set={'operation':'LENGTH'},i0=u).outputs['Value'];P=g('NewGeometry').outputs['Position'];al=g.math('MULTIPLY',g.ramp(g.math('ADD',q,g.math('MULTIPLY',g.noise(P,5.,5,.7),.9)),1.25,.55),.62);d=g('BsdfPrincipled',Base_Color=(.013,.013,.013),Roughness=.78);d.inputs['Specular IOR Level'].default_value=.10;x=g('MixShader');g.put(x.inputs[0],al);g.put(x.inputs[1],g('BsdfTransparent'));g.put(x.inputs[2],d);mo=g.done(x);V,F,U,k=[],[],[],0
@@ -601,9 +653,19 @@ def stalls():
         nonlocal pk
         p,q=np.array(p,float),np.array(q,float);d_=(q-p)/np.linalg.norm(q-p);a=np.cross(d_,[0,0,1.] if abs(d_[2])<.9 else [1.,0,0]);a/=np.linalg.norm(a);b=np.cross(d_,a);R4=[a,b,-a,-b];PV.append(np.array([p+w*e for e in R4]+[q+w*e for e in R4]));PF.append(np.array([(i,(i+1)%4,4+(i+1)%4,4+i) for i in range(4)])+pk);pk+=8
     def cloth(s,n,z,w,h,sd,cell,al):
-        """one garment on its hanger: narrow at the neck, wide below the arms, a few soft folds"""
+        """one garment on its hanger: shoulders sloping from the collar, two sleeves hanging free, the body in soft folds; every fifth a plain length of dyed cloth over the rail"""
         nonlocal k
-        u,v=np.meshgrid(np.linspace(-1,1,nx),np.linspace(0,1,nz));pr=np.interp(v,[0,.03,.08,.30,.40,1],[.46,.80,1.,.98,.70,.80]);f=.030*np.sin(u*5.+r.random()*6)*v+r.normal(0,.004,u.shape);a=u*pr*w/2;P=np.stack([s+a*al[0]+f*al[1],n+a*al[1]+f*al[0]],-1);zz=z-v*h-.05*np.abs(u)*(v<.2);x=W2(P[...,0],P[...,1]);V.append(np.concatenate([x,(zz+float(profile(s,n)))[...,None]],-1).reshape(-1,3));i=np.arange(nx*nz).reshape(nz,nx);F.append(np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4)+k);k+=nx*nz;ci,cj=cell//8,cell%8;U.append(np.stack([(cj+.04+.92*(u+1)/2)/8,1-(ci+.03+.94*v)/2],-1).reshape(-1,2))
+        z0=float(profile(s,n));ci,cj=cell//8,cell%8;flat=r.random()<.2
+        def patch(X,Z,Yd,u_,v_):
+            nonlocal k
+            nz,nx=X.shape;x=W2(s+X*al[0]+Yd*al[1],n+X*al[1]+Yd*al[0]);V.append(np.concatenate([x,(z+Z+z0)[...,None]],-1).reshape(-1,3));i=np.arange(nx*nz).reshape(nz,nx);F.append(np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4)+k);k+=nx*nz;U.append(np.stack([(cj+.04+.92*np.clip(u_,0,1))/8,1-(ci+.03+.94*np.clip(v_,0,1))/2],-1).reshape(-1,2))
+        ph=r.random(4)*6.28;u,v=np.meshgrid(np.linspace(-1,1,13),np.linspace(0,1,10));f=(.020*np.sin(u*7.+ph[0]+v)+.012*np.sin(u*13+ph[1]))*(.25+v)+.02*np.sin(v*4+ph[2])
+        if flat: patch(u*w*.46,-v*h*r.uniform(1.,1.25)-.006*np.sin(u*9+ph[3])*v,f*1.2,(u+1)/2,v);return
+        a=np.abs(u);sl=.17*w*np.clip((a-.26)/.74,0,1)+.045*np.clip(1-a/.27,0,1)*(sd*0+1);bw=w*.31*np.interp(v,[0,.12,.45,1],[1.,.96,.90,r.uniform(.98,1.22)]);patch(u*bw,-(sl*(1-v)**1.5+v*h)+.012*np.sin(u*6+ph[3])*v,f,.18+.64*(u+1)/2,v)
+        L_=h*r.uniform(.46,.68);tw=w*.19
+        for e in(1,-1):
+            q,t=np.meshgrid(np.linspace(0,1,4),np.linspace(0,1,7));an=r.uniform(.10,.30);x=e*(w*.31-.035+q*tw*(1-.30*t)+t*L_*math.sin(an));patch(x,-(.155*w+q*.045+t*L_*math.cos(an)),.012*np.sin(q*5+t*5+ph[1])+.012,(.18-.16*q) if e<0 else (.82+.16*q),.10+.55*t)
+        hz=z0+z;b_=np.array([[-.02,.0,.0],[.02,0,.0],[.012,0,.055],[-.012,0,.055]]);pole((*W2(s,n),hz-.05),(*W2(s,n),hz+.045),.0035)
     P3=lambda s,n,z:np.r_[W2(s,n),float(profile(s,n))+z]
     for s0,s1,sd,col in((7.4,13.4,1,0),(15.,20.6,1,1),(25.5,30.5,1,2),(53.,58.,-1,3),(74.,79.,1,1),(89.,94.,-1,0),(108.,113.5,1,2),(126.,131.,-1,1),(143.,149.,1,3),(165.,170.,-1,2)):
         n=7.95*sd;B=[(.085,.085,.12),(.20,.060,.062),(.27,.235,.17),(.06,.11,.15)][col]
