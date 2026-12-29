@@ -20,11 +20,13 @@ def m_person(tex,kind,hue,sat,val,seed,bai=False,grey=0.):
         if bai: dy=g.mix(1.,g('VertexColor',_set={'layer_name':'Col'}).outputs[0],g.mix(g.ramp(V,.04,.60),(.62,.62,.62),(1.12,1.12,1.12)),'MULTIPLY')
         c=g.mix(skin,dy,g.mix(1.,c,(.86,.80,.74),'MULTIPLY'))
     elif kind=='head': c=g.mix(skin,g.mix(grey,g('HueSaturation',Hue=.5,Saturation=.6,Value=.20,Fac=1.,Color=c).outputs[0],(.30,.30,.30)),g.mix(1.,c,(.80,.71,.62) if grey else (.88,.81,.73),'MULTIPLY'))
-    else: c=g('HueSaturation',Hue=.5,Saturation=.5,Value=.16,Fac=1.,Color=c).outputs[0]
+    else: c=g('HueSaturation',Hue=.5,Saturation=.5,Value=.16 if not ROOM[0] else .24,Fac=1.,Color=c).outputs[0]
     c=g.mix(1.,c,(.82,.82,.82) if kind!='body' else (.98,.98,.98),'MULTIPLY');nf=PD+f'tex/{tex}_normal.png';N=None
     if os.path.exists(nf): ni=bpy.data.images.load(nf,check_existing=True);ni.colorspace_settings.name='Non-Color';N=g('NormalMap',Strength=1.1,Color=g('TexImage',_set={'image':ni},Vector=uv).outputs[0]).outputs[0]
     b=g('BsdfPrincipled',Base_Color=c,Roughness=.78 if kind!='head' else .74);b.inputs['Specular IOR Level'].default_value=.28 if kind!='head' else .14
-    if N is not None: g.put(b.inputs['Normal'],N)
+    if ROOM[0] and kind!='body':                                                             # hair: strands, and the long soft gleam that runs across them
+        st=g.noise(g.scale(g('TexCoord').outputs['Object'],(230.,230.,9.)),1.,4,.7);hr=M('SUBTRACT',1.,skin) if kind=='head' else 1.;g.put(b.inputs['Roughness'],g.mix(hr,(.74,)*3,g.mix(st,(.34,)*3,(.62,)*3)));g.put(b.inputs['Specular IOR Level'],M('ADD',.14,M('MULTIPLY',hr,.42)));N2=g.bump(M('MULTIPLY',st,hr),.010,.9,N);g.put(b.inputs['Normal'],N2);g.put(b.inputs['Base Color'],g.mix(hr,c,g.mix(1.,c,g.mix(st,(.45,.42,.40),(1.9,1.65,1.45)),'MULTIPLY')))
+    elif N is not None: g.put(b.inputs['Normal'],N)
     b.inputs['Sheen Weight'].default_value=dict(body=.55,head=.25).get(kind,.5);b.inputs['Sheen Roughness'].default_value=.42;b.inputs['Sheen Tint'].default_value=(.95,.92,.88,1)      # wool, down jackets and hair catch the low sun along their edges
     if kind=='head': b.inputs['Subsurface Weight'].default_value=.12;b.inputs['Subsurface Radius'].default_value=(.012,.005,.003);b.inputs['Subsurface Scale'].default_value=1.
     if kind=='opacity': m=g('MixShader');g.put(m.inputs[0],t.outputs[1]);g.put(m.inputs[1],g('BsdfTransparent'));g.put(m.inputs[2],b);return g.done(m)
@@ -37,9 +39,12 @@ def texname(n,mat):
     st=[os.path.basename(f)[:-10] for f in glob.glob(PD+'tex/*_color.png')];q=[s for s in st if c and s.startswith(c.group(1)) and s.endswith(k)] or [s for s in st if s.endswith(k)];q0=q[0]
     return (q0+'w' if WINTER[0] and q0+'w' in st else q0),k
 CN,CL=22,7
+ROOM=[False]                                                                                    # trousers with room in them, shoes with soles, bags that hang from a hand (the finale and what is drawn after it)
 COATS=[0.]                                                                                      # share of the cast in padded winter coats
 CC=[((.012,.012,.014),.28),((.50,.47,.41),.12),((.016,.022,.045),.11),((.20,.135,.075),.08),((.062,.068,.040),.09),((.30,.018,.022),.06),((.22,.13,.10),.04),((.20,.195,.19),.08),((.13,.19,.27),.04),((.045,.10,.12),.04),((.075,.050,.060),.03),((.40,.23,.05),.02)]
-_K={}
+PANTS=[(.034,.034,.038),(.050,.064,.095),(.030,.036,.055),(.115,.095,.070),(.060,.058,.056),(.028,.028,.030),(.075,.095,.130),(.045,.040,.036)]
+SHOE=[((.62,.61,.58),(.70,.69,.66)),((.030,.030,.032),(.60,.59,.56)),((.030,.028,.027),(.035,.033,.032)),((.17,.105,.060),(.30,.24,.17)),((.30,.31,.33),(.66,.65,.62)),((.05,.06,.10),(.62,.61,.58))]
+_K={};_Z={}
 def zones(n,d):
     """which vertices a coat covers, from the cut of the texture: sleeves and body, not hands, not head; and the heights of a figure standing straight"""
     if n in _K: return _K[n]
@@ -51,18 +56,33 @@ def zones(n,d):
         q=(fl==i)&body
         if skin[q].mean()>.6 and q.sum()<.16*body.sum(): keep[F[q].ravel()]=1;continue
         w=np.ones(nv) if zc[q].mean()>.56 else np.clip((z-.470)/.035,0,1);a=np.unique(F[q]);m[a]=np.maximum(m[a],w[a])
-    hd=np.unique(F[~body]);m[hd]=0;m[keep>0]=0;_K[n]=(m.astype('f4'),z.astype('f4'));return _K[n]
+    hd=np.unique(F[~body]);m[hd]=0;m[keep>0]=0;_K[n]=(m.astype('f4'),z.astype('f4'))
+    V=d[c];H=np.ptp(v[:,2]);zl=(V[:,:,2].min(0)-V[:,:,2].min())/H;leg=np.zeros(nv);bv=np.unique(F[body]);l=np.array([1.,0]);tr=d['p_'+c[2:]];q=tr[-1,:2]-tr[0,:2];l=np.array([-q[1],q[0]])/np.linalg.norm(q) if np.linalg.norm(q)>.3 else l;lat=((V[:,:,:2]-d['p_'+c[2:]][:,None,:2])@l).mean(0)/H
+    foot=np.zeros(nv,'i1');ft=bv[zl[bv]<.052];foot[ft]=np.where(lat[ft]>0,1,2);leg[bv]=1.;leg[m>.5]=0;leg[(zl>.52)|(foot>0)]=0;leg[(np.abs(lat)>np.interp(zl,[.33,.40,.47],[.130,.112,.118]))&(zl>.33)]=0;leg[keep>0]*=(zl[keep>0]<.36)      # hands hang where the thighs are
+    hand=[np.where((lat*g_>.10)&(zl>.30)&(zl<.60)&(m<.5)&(leg<.5)&(foot==0))[0] for g_ in(1,-1)];_Z[n]=dict(leg=leg.astype('f4'),foot=foot,zl=zl.astype('f4'),hand=hand);return _K[n]
 def m_coat(st,seed,col,quilt,base):
     """the figure's own cloth below, a coat over it: stitched in channels, or plain wool"""
     k=('coat',st,seed)
     if k in _T: return _T[k]
-    m=base.copy();g=NT.__new__(NT);g.t=m.node_tree;M=g.math;b=next(q for q in g.t.nodes if q.type=='BSDF_PRINCIPLED');a=g('VertexColor',_set={'layer_name':'Coat'}).outputs[0];q=g('SeparateColor',i0=a).outputs;w=g.ramp(q[0],.35,.55);uv=g('TexCoord').outputs['UV'];n=g.noise(uv,34.,5,.62);f=g.noise(uv,160.,3,.6);src=b.inputs['Base Color'].links[0].from_socket;lw=M('MULTIPLY',M('LESS_THAN',q[1],.66),M('GREATER_THAN',q[1],.13));lu=g('RGBToBW',Color=src).outputs[0];src=g.mix(M('MULTIPLY',lw,g.ramp(lu,.06,.16)),src,g.mix(n,(.040,.040,.046),(.075,.074,.078)));cc=g.mix(1.,tuple(col),g.mix(n,(.78,.78,.78),(1.18,1.18,1.18)),'MULTIPLY')
+    m=base.copy();g=NT.__new__(NT);g.t=m.node_tree;M=g.math;b=next(q for q in g.t.nodes if q.type=='BSDF_PRINCIPLED');a=g('VertexColor',_set={'layer_name':'Coat'}).outputs[0];q=g('SeparateColor',i0=a).outputs;w=g.ramp(q[0],.35,.55);uv=g('TexCoord').outputs['UV'];n=g.noise(uv,34.,5,.62);f=g.noise(uv,160.,3,.6);src=b.inputs['Base Color'].links[0].from_socket;lw=g.ramp(q[2],.25,.5);lu=g('RGBToBW',Color=src).outputs[0];src=g.mix(M('MULTIPLY',lw,g.ramp(lu,.06,.16)),src,g.mix(n,tuple(x*.72 for x in PANTS[seed%len(PANTS)]),tuple(x*1.3 for x in PANTS[seed%len(PANTS)])));cc=g.mix(1.,tuple(col),g.mix(n,(.78,.78,.78),(1.18,1.18,1.18)),'MULTIPLY')
     if quilt: ph=M('MULTIPLY',q[1],math.pi/quilt);s1=M('POWER',M('ABSOLUTE',M('SINE',M('ADD',ph,M('MULTIPLY',n,.5)))),.55);cc=g.mix(g.ramp(s1,.30,.02),cc,tuple(x*.70 for x in col));h=M('ADD',M('MULTIPLY',s1,.014),M('MULTIPLY',n,.016))
     else: h=M('ADD',M('MULTIPLY',n,.012),M('MULTIPLY',f,.002))
     g.put(b.inputs['Base Color'],g.mix(w,src,cc));g.put(b.inputs['Roughness'],g.mix(w,(.78,)*3,(.50,)*3 if quilt else (.92,)*3));old=b.inputs['Normal'].links[0].from_socket if b.inputs['Normal'].is_linked else None;bn=g.bump(h,1.,1.);
     if old is None: g.put(b.inputs['Normal'],bn)
     else: mx=g('Mix',_set={'data_type':'VECTOR'});g.put(mx.inputs[0],w);g.put(mx.inputs[4],old);g.put(mx.inputs[5],bn);g.put(b.inputs['Normal'],mx.outputs[1])
     _T[k]=m;return m
+def m_shoe(k):
+    if ('shoe',k) in _T: return _T['shoe',k]
+    up,so=SHOE[k];g=NT(f'shoe{k}');q=g('SeparateColor',i0=g('VertexColor',_set={'layer_name':'Coat'}).outputs[0]).outputs;n=g.noise(g('NewGeometry').outputs['Position'],30.,3);_T['shoe',k]=g.done(g('BsdfPrincipled',Base_Color=g.mix(g.ramp(q[2],.70,.80),g.mix(n,tuple(x*.75 for x in up),tuple(x*1.2 for x in up)),tuple(x*.85 for x in so)),Roughness=.62));return _T['shoe',k]
+SN,SK=13,14
+def last(L):
+    """a plain trainer, heel at x=0, toes at x=L: sections of an upper that sits on a sole a finger thick; the second number says how much of it is sole"""
+    t=np.linspace(0,1,SN);wd=np.interp(t,[0,.06,.25,.45,.70,.88,1.],[.030,.036,.036,.037,.049,.040,.012])*L/.27;ht=np.interp(t,[0,.05,.22,.36,.55,.80,.93,1.],[.055,.092,.098,.088,.064,.050,.040,.022])*L/.27;cy=np.interp(t,[0,.5,.75,1.],[0,.002,-.004,-.010]);V=[];S=[]
+    for x,w,h,c in zip(t*1.05-.02,wd,ht,cy):
+        e=[(-.94,0),(-1.05,.006),(-1.05,.024),(-.97,.027),(-.93,.45*h+.016),(-.62,.86*h+.004),(-.22,h),(.22,h),(.62,.86*h+.004),(.93,.45*h+.016),(.97,.027),(1.05,.024),(1.05,.006),(.94,0)];V+=[(x*L,c+a*w,z+(.012*max(0,x-.8)/.2 if z<.03 else .004*max(0,x-.8)/.2)) for a,z in e];S+=[1.,1.,1.,.9,0,0,0,0,0,0,.9,1.,1.,1.]
+    i=np.arange(SN*SK).reshape(SN,SK);F=np.stack([i[:-1],i[1:],np.roll(i[1:],-1,1),np.roll(i[:-1],-1,1)],-1).reshape(-1,4);F=np.concatenate([F[:,[0,1,2]],F[:,[0,2,3]]]);cap=[(0,j+1,j) for j in range(1,SK-1)]+[((SN-1)*SK,(SN-1)*SK+j,(SN-1)*SK+j+1) for j in range(1,SK-1)];return np.array(V),np.concatenate([F,cap]),np.array(S)
+def rigid(A,B):
+    a,b=A.mean(0),B.mean(0);U_,_,V=np.linalg.svd((A-a).T@(B-b));D=np.diag([1,1,np.sign(np.linalg.det(V.T@U_.T))]);R_=V.T@D@U_.T;return R_,b-R_@a
 class Person:
     def __init__(s,name,clip,seed,path=None,at=(0,0),yaw=0.,speed=None,h=None,phase=None,bai=None,grey=0.,stoop=0.):
         r=np.random.default_rng(seed);d=data(name);s.v=d['v_'+clip];s.pel=d['p_'+clip];s.rate=1.;s.stoop=stoop
@@ -92,26 +112,40 @@ class Person:
         s.coat=None;F_,U_,Mi_=d['F'],d['U'],d['M'];V_=s.v[0]
         if COATS[0] and not bai and np.random.default_rng(seed+9000).random()<COATS[0]:
             q=np.random.default_rng(seed+9100);m_,z_=zones(name,d);kid='Child' in name;col_=np.array(CC[q.choice(len(CC),p=np.array([x[1] for x in CC])/sum(x[1] for x in CC))][0] if not kid else [(.42,.03,.03),(.50,.32,.03),(.45,.16,.20),(.04,.10,.28),(.30,.40,.42)][int(q.integers(0,5))])*q.uniform(.8,1.25);quilt=0 if q.random()<(.2 if kid else .58) else q.uniform(.052,.090);th=(q.uniform(.020,.036) if quilt else q.uniform(.008,.016))*(.8 if kid else 1);ln=not kid and q.random()<(.40 if 'Female' in name else .22);nv=len(m_);H_=np.ptp(s.v[0][:,2])/1.7
-            ct=np.zeros((nv+(CN*CL if ln else 0),4),'f4');ct[:nv,0]=m_;ct[:nv,1]=z_*1.7;ct[:,3]=1.
+            ct=np.zeros((nv+(CN*CL if ln else 0),4),'f4');ct[:nv,0]=m_;ct[:nv,1]=z_*1.7;ct[:nv,2]=np.maximum(_Z[name]['leg'],_Z[name]['foot']>0);ct[:,3]=1.
             if ln:
                 ct[nv:,0]=1.;ct[nv:,1]=np.repeat(np.linspace(.54,.54-.17,CL)*1.7,CN);i=np.arange(CN*CL).reshape(CL,CN)+nv;a_=np.stack([i[:-1],np.roll(i[:-1],-1,1),np.roll(i[1:],-1,1),i[1:]],-1).reshape(-1,4);t_=np.concatenate([a_[:,[0,2,1]],a_[:,[0,3,2]]]);bi=next(j for j,m in enumerate(d['mats']) if 'body' in str(m).lower());uu=np.stack([np.tile(np.arange(CN)/CN,CL),np.repeat(np.arange(CL)/CL,CN)],-1)*.3;F_=np.concatenate([F_,t_]);U_=np.concatenate([U_,uu[t_-nv]]);Mi_=np.concatenate([Mi_,np.full(len(t_),bi)])
             s.coat=dict(m=m_,F=d['F'],th=th*H_,ln=ln,hood=q.uniform(.03,.055)*H_ if (quilt and q.random()<.75) or kid else 0.,z=z_,lv=(.53-(q.uniform(.12,.21))*np.linspace(0,1,CL)) if ln else None,nv=nv);M=[m_coat(texname(name,str(x))[0],seed,col_,quilt,y) if 'body' in str(x).lower() else y for x,y in zip(d['mats'],M)];V_=s.wear(s.v[0])
+        if s.coat and ROOM[0]:
+            q=np.random.default_rng(seed+9200);Z_=_Z[name];v0=s.v[0];H_=np.ptp(v0[:,2])/1.7;x_=v0/H_;fem='Female' in name;kid='Child' in name;zl=Z_['zl'];wv=sum(np.sin(x_@(q.normal(0,1,3)*k_)+q.random()*6.28)/math.sqrt(2.) for k_ in(14.,26.,40.));rm=q.uniform(.35,.85) if fem else q.uniform(.75,1.35);hem=np.clip((.17-zl)/.06,0,1)*np.sin(zl*1.7*2*math.pi/.050+x_@(q.normal(0,1,3)*9.));pt=Z_['leg']*np.interp(zl,[.03,.09,.20,.30,.40,.50],[.026,.026,.021,.014,.012,.004])*(1+.30*wv)*rm+Z_['leg']*.0055*hem*rm;s.coat['pt']=(pt*H_).astype('f4');s.coat['m']=s.coat['m']*np.clip(.80+.34*wv+(.22*np.abs(np.sin(zl*1.7*math.pi/quilt)) if quilt else 0.),.25,1.6);s.coat['shoe']=[]
+            nv0=len(V_);sv=[];sf=[];sh=[];zall=s.v[:,:,2].min()
+            for g_ in(1,2):
+                ix=np.where(Z_['foot']==g_)[0]
+                if len(ix)<12: continue
+                A_=s.v[:,ix];zf=A_[:,:,2];i0=int(np.argmin(np.sort(zf,1)[:,:max(4,len(ix)//3)].max(1)+zf.mean(1)*.5));A=A_[i0].astype('f8');lo=A[np.argsort(A[:,2])[:max(6,len(ix)//2)]];c_=A[:,:2].mean(0);_,_,VT=np.linalg.svd(lo[:,:2]-lo[:,:2].mean(0));x=VT[0]*np.sign(VT[0]@s.dir+1e-9);y=np.array([-x[1],x[0]]);u=(A[:,:2]-c_)@x;L=float(np.clip(np.ptp(u)+.012*H_,.19*H_,.30*H_));Y,Fs,So=last(L);y0=np.median((A[:,:2]-c_)@y);Y=np.c_[c_+np.outer(Y[:,0]+u.min()-.004,x)+np.outer(Y[:,1]*(1. if g_==1 else -1.)+y0,y),Y[:,2]+zall]
+                if g_==2: Fs=Fs[:,::-1]
+                s.coat['shoe'].append((ix,A,Y,A.mean(0)));sf.append(Fs+nv0+sum(len(k_) for k_ in sv));sv.append(Y);sh.append(So)
+            if sv:
+                M=M+[m_shoe(int(q.choice(len(SHOE),p=[.24,.22,.26,.12,.08,.08])))];nf_=sum(len(k_) for k_ in sf);F_=np.concatenate([F_]+sf);U_=np.concatenate([U_,np.zeros((nf_,3,2),U_.dtype)]);Mi_=np.concatenate([Mi_,np.full(nf_,len(M)-1)]);c2=np.zeros((sum(len(k_) for k_ in sv),4),'f4');c2[:,2]=np.concatenate(sh);c2[:,3]=1.;ct=np.concatenate([ct,c2])
+            V_=s.wear(s.v[0])
         s.o=mesh(f'{name}_{seed}',V_,F_,M,uv=U_,fmat=Mi_,smooth=True,**({'col':col} if col is not None else {}))
         if s.coat: a=s.o.data.color_attributes.new('Coat','FLOAT_COLOR','POINT');a.data.foreach_set('color',ct.ravel())
         lo=float(s.v.min());hi=float(s.v.max());s.q=(lo,(hi-lo)/65535);s.v=np.round((s.v-lo)/s.q[1]).astype(np.uint16)     # a crowd of long clips: two bytes a number instead of four
     def wear(s,v):
         """put the padding on: outward along the skin, a hood behind the neck, a skirt to the knee that wraps both legs"""
-        k=s.coat;F=k['F'];n=np.cross(v[F[:,1]]-v[F[:,0]],v[F[:,2]]-v[F[:,0]]);N=np.stack([np.bincount(F.ravel(),np.repeat(n[:,j],3),len(v)) for j in range(3)],1);N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9;w=v+N*(k['m']*k['th'])[:,None]
+        k=s.coat;F=k['F'];n=np.cross(v[F[:,1]]-v[F[:,0]],v[F[:,2]]-v[F[:,0]]);N=np.stack([np.bincount(F.ravel(),np.repeat(n[:,j],3),len(v)) for j in range(3)],1);N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9;w=v+N*(k['m']*k['th']+(k['pt'] if 'pt' in k else 0.))[:,None];E_=[]
+        for ix,A,Y,c in k.get('shoe',()): R_,t_=rigid(A,v[ix].astype('f8'));E_.append(Y@R_.T+t_);m_=R_@c+t_;w[ix]=m_+(w[ix]-m_)*np.array([.55,.55,.45])
         if k['hood']: h=np.exp(-((k['z']-.845)/.022)**2)*k['m']*np.clip(-(N[:,:2]@s.dir)*1.4,0,1)*k['hood'];w[:,:2]-=s.dir[None]*h[:,None];w[:,2]+=h*.25
         if k['ln']:
-            H=np.ptp(v[:,2]);z0=v[:,2].min();a=np.arange(CN)*2*np.pi/CN;u=np.stack([np.cos(a),np.sin(a)],1);zz=(v[:,2]-z0)/H;leg=k['z']<.56;R=[];C=[]
+            H=np.ptp(v[:,2]);z0=v[:,2].min();a=np.arange(CN)*2*np.pi/CN;u=np.stack([np.cos(a),np.sin(a)],1);zz=(v[:,2]-z0)/H;leg=(_Z[s.n]['leg']>.5) if ROOM[0] else k['z']<.56;R=[];C=[]
             for l in k['lv']:
                 q=w[leg&(np.abs(zz-l)<.035)][:,:2]
                 if len(q)<6: q=w[leg&(np.abs(zz-l)<.09)][:,:2]
                 c=(q.max(0)+q.min(0))/2;C.append(c);R.append(((q-c)@u.T).max(0))
-            R=np.array(R);C=np.array(C);R=(R+np.roll(R,1,1)+np.roll(R,-1,1))/3;R[1:]=np.maximum(R[1:],R[:1]*.92);R=R*np.linspace(1.0,1.05,CL)[:,None]+k['th']*.9
+            R=np.array(R);C=np.array(C);R=(R+np.roll(R,1,1)+np.roll(R,-1,1))/3;R[1:]=np.maximum(R[1:],R[:1]*.92);R=R*np.linspace(.96 if ROOM[0] else 1.0,1.05,CL)[:,None]+k['th']*(np.linspace(.3,1.1,CL)[:,None] if ROOM[0] else .9)
             # close the ring to its convex outline: distance along u of the support polygon
             du=np.cos(a[:,None]-a[None]);X=np.stack([np.where(du>.2,R[i][None]/np.maximum(du,.2),9.).min(1) for i in range(CL)]);S=np.concatenate([np.c_[C[i]+u*X[i][:,None],np.full(CN,z0+k['lv'][i]*H)] for i in range(CL)]);w=np.concatenate([w,S])
+        if E_: w=np.concatenate([w]+E_)
         return w.astype('f4')
     def v_neck(s,v):
         return np.r_[v[s.ic].mean(0)[:2]*.45+v[s.ih].mean(0)[:2]*.55,v[s.ih][:,2].max()-.265*s.o_h]
@@ -167,7 +201,7 @@ def acc_mesh(kind,seed):
         for R_,z in((.10,-.22),(.125,-.20),(.150,-.05),(.180,.12),(.198,.215),(.206,.225),(.190,.222),(.150,.14)): V.append(np.stack([R_*np.cos(a),R_*np.sin(a)*.82,np.full(n,z)],1))
         V=np.concatenate(V);i=np.arange(len(V)).reshape(-1,n);F=np.stack([i[:-1],np.roll(i[:-1],-1,1),np.roll(i[1:],-1,1),i[1:]],-1).reshape(-1,4);ob=g('TexCoord').outputs['Object'];z_=g('SeparateXYZ',Vector=ob);an=g.math('ARCTAN2',z_.outputs[1],z_.outputs[0]);wv=g.math('MULTIPLY',g.math('SINE',g.math('MULTIPLY',an,34.)),g.math('SINE',g.math('MULTIPLY',z_.outputs[2],260.)));bc=g.mix(g.ramp(wv,-.6,.7),(.12,.085,.045),(.42,.32,.18));m0=g.done(g('BsdfPrincipled',Base_Color=bc,Roughness=.8,Normal=g.bump(wv,.004)));k=70;A=r.random(k)*6.28;R_=.16*np.sqrt(r.random(k));c=np.stack([R_*np.cos(A),R_*np.sin(A)*.8,.17+.05*r.random(k)],1);d=r.normal(0,1,(k,3))*np.array([.10,.10,.05])+np.array([0,0,.10]);w_=np.cross(d,[0,0,1.]);w_/=np.linalg.norm(w_,axis=1,keepdims=True).clip(1e-6);w_*=.028;L=np.stack([c-w_*.4,c+d*.5-w_,c+d,c+d*.5+w_],1).reshape(-1,3);h=NT('greens');m1=h.done(h('BsdfPrincipled',Base_Color=h.mix(h.noise(h('NewGeometry').outputs['Position'],14.,2),(.05,.12,.02),(.22,.34,.10)),Roughness=.6));o=mesh('basket',np.concatenate([V,L]),np.concatenate([F,np.arange(4*k).reshape(-1,4)+len(V)]),[m0,m1],fmat=np.r_[np.zeros(len(F),int),np.ones(k,int)],smooth=True)
     else:                                                                                    # shoulder tote / shopping bag
-        V=np.array([(-.15,-.05,-.34),(.15,-.05,-.34),(.15,.05,-.34),(-.15,.05,-.34),(-.17,-.03,0),(.17,-.03,0),(.17,.03,0),(-.17,.03,0),(-.07,0,.0),(-.055,0,.0),(-.02,0,.30),(-.03,0,.32),(.07,0,.0),(.055,0,.0),(.02,0,.30),(.03,0,.32)],float);F=[(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(0,3,2,1),(8,9,10,11),(12,13,14,15)];tc=[(.55,.50,.40),(.62,.62,.60),(.10,.12,.25),(.40,.12,.10),(.05,.05,.05),(.35,.42,.30)][seed%6];o=mesh('tote',V,F,[g.done(g('BsdfPrincipled',Base_Color=tc,Roughness=.8))])
+        V=np.array([(-.15,-.05,-.34),(.15,-.05,-.34),(.15,.05,-.34),(-.15,.05,-.34),(-.17,-.03,0),(.17,-.03,0),(.17,.03,0),(-.17,.03,0),(-.07,0,.0),(-.055,0,.0),(-.02,0,.30),(-.03,0,.32),(.07,0,.0),(.055,0,.0),(.02,0,.30),(.03,0,.32)],float);V[8:,2]*=.5 if ROOM[0] else 1.;V[:8]*=(1.,1.5,.95) if ROOM[0] else (1.,1.,1.);V[:8]*=(1,1,1) if seed%3 else (.72,.9,.8);F=[(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(0,3,2,1),(8,9,10,11),(12,13,14,15)];tc=[(.55,.50,.40),(.62,.62,.60),(.10,.12,.25),(.40,.12,.10),(.05,.05,.05),(.35,.42,.30)][seed%6];o=mesh('tote',V,F,[g.done(g('BsdfPrincipled',Base_Color=tc,Roughness=.8))])
     d=o.data;bpy.data.objects.remove(o);_A[k]=d;return d
 def dress(P,seed):
     """give a walking or standing person things to carry"""
@@ -191,6 +225,7 @@ def carry(P,v,a):
     c=v[P.ic].mean(0);h=v[P.ih].mean(0);top=v[P.ih][:,2].max();d=np.array([math.cos(a),math.sin(a)]);l=np.array([-d[1],d[0]])
     for kind,o,sd,j in P.acc:
         if kind=='pack': q=np.r_[c[:2]-d*.215,c[2]-.02];e=(.10+.02*j[0],0,a+math.pi/2)
+        elif kind in('tote','purse') and ROOM[0] and len(_Z.get(P.n,{}).get('hand',[[],[]])[0 if sd>0 else 1])>5: ix=_Z[P.n]['hand'][0 if sd>0 else 1];hp=v[ix];q=np.r_[hp[:,:2].mean(0),hp[:,2].min()+.02-.17];e=(.05*j[1],.06*j[0],a+math.pi/2+.25*j[2])
         elif kind in('tote','purse'): q=np.r_[c[:2]+l*sd*.25-d*.02,c[2]-.32];e=(0,.05*j[0],a)
         elif kind=='basket': q=np.r_[c[:2]-d*.29,c[2]-.10];e=(.09+.02*j[0],0,a+math.pi/2)
         elif kind=='muffler': q=np.r_[P.v_neck(v)];e=(0,0,a+math.pi/2)

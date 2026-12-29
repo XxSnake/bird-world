@@ -28,18 +28,27 @@ def sunflare(x,amt=1.,sun=None,gh=1.):
     for q,r,c,g,ring in((.42,.011,(.35,1.,.55),.05,0),(.78,.030,(.55,.75,1.),.018,1),(1.22,.018,(1.,.55,.35),.030,0),(1.55,.055,(.45,1.,.75),.012,1),(1.92,.026,(.75,.5,1.),.022,0)):
         px,py=sx+(cx-sx)*q,sy+(cy-sy)*q;d=np.hypot((xx-px),(yy-py)*1.03)/w/r;m=1/(1+np.exp(np.clip((d-1)*(8 if r<.03 else 4.2),-60,60)));m=m*(.35+.65*np.clip(d,0,1)**4) if ring else m;o+=m[...,None]*np.array(c,'f4')*g*.42*gh*vis
     return x+o*amt
-def shoot(lin,seed=0,exp=1.,bake=0.,wb=(1.02,1,.97),noise=.0022,ca=.0005,vig=.16,bloom=.028,sat=1.0,con=1.05,sharp=.25,veil=0.,fill=.42,flare=0.,sun=None,nr=0.,ev=None,fr=None,soft=0.,ghost=1.,knee=0.):
+def _n1(t,seed):
+    """smooth noise along time, one knot a unit"""
+    i=int(np.floor(t));u=t-i;u=u*u*u*(u*(6*u-15)+10);g=lambda k:np.random.default_rng((seed*7919+k+100000)%2**31).uniform(-1,1);return g(i)*(1-u)+g(i+1)*u
+def sway(t,amt):
+    """what a head held still by a flying bird cannot quite take out: shift (share of the width) and roll (degrees) at time t in seconds"""
+    f=lambda s,*q:sum(a*_n1(t*h,s+i) for i,(h,a) in enumerate(q));return amt*f(11,(.9,.0033),(2.3,.0016),(6.1,.0006)),amt*f(23,(.8,.0038),(2.7,.0020),(7.3,.0011)),amt*f(37,(.6,.52),(1.9,.24),(5.2,.09))
+def shoot(lin,seed=0,exp=1.,bake=0.,wb=(1.02,1,.97),noise=.0022,ca=.0005,vig=.16,bloom=.028,sat=1.0,con=1.05,sharp=.25,veil=0.,fill=.42,flare=0.,sun=None,nr=0.,ev=None,fr=None,soft=0.,ghost=1.,knee=0.,wob=0.,wob0=0,shade=0.,dark=0.):
     c_=lambda q:float(np.interp(fr or 0,*zip(*q))) if isinstance(q,(list,tuple)) else q;fill,sharp,noise=c_(fill),c_(sharp),c_(noise)
     if ev and fr is not None: exp=exp*2**float(np.interp(fr,*zip(*ev)))                      # the iris: [frame, stops] pairs
     h,w=lin.shape[:2];x=np.nan_to_num(lin.astype('f4'));x=(sunflare(x,flare/exp,sun,ghost) if flare else x)*exp*np.array(wb,'f4');x=openshade(np.minimum(x,40),fill) if fill else np.minimum(x,40);b=np.minimum(x,9);g=sum(cv2.GaussianBlur(b,(0,0),w*s)*k for s,k in((.0025,.5),(.012,.3),(.07,.2)));x=x*(1-bloom)+g*bloom+veil
     if isinstance(soft,(list,tuple)): soft=float(np.interp(fr or 0,*zip(*soft)))
     if isinstance(sat,(list,tuple)): sat=float(np.interp(fr or 0,*zip(*sat)))
     if soft: x=cv2.GaussianBlur(np.minimum(x,6.),(0,0),soft*w/1920)                          # no lens draws the rim of a white opening as a staircase: light bleeds a photosite or so over it
+    if wob and fr is not None:
+        a_=c_(wob);dx,dy,ro=sway((fr+wob0)/24.,a_);M_=cv2.getRotationMatrix2D(((w-1)/2,(h-1)/2),ro,1.024);M_[:,2]+=(dx*w,dy*w);x=np.maximum(cv2.warpAffine(x.astype('f4'),M_,(w,h),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT),0)
+    if shade: l_=(x@np.array([.2126,.7152,.0722],'f4'))[...,None];k_=shade*np.exp(-l_/.12);x=x*(1-k_)+k_*(l_+(x-l_)*np.array([.55,.8,.45],'f4'))          # a camera's own white balance never leaves open shade as blue as the sky that lights it
     yy,xx=np.mgrid[0:h,0:w].astype('f4');cx,cy=(w-1)/2,(h-1)/2;r2=((xx-cx)**2+(yy-cy)**2)/(cx*cx+cy*cy);x*=(1/(1+vig*r2)**2)[...,None]
     if ca:
         for i,k in((0,1+ca),(2,1-ca)): x[...,i]=cv2.remap(x[...,i],cx+(xx-cx)*k,cy+(yy-cy)*k,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
     r=np.random.default_rng(seed)
-    if noise: n=cv2.GaussianBlur(r.standard_normal((h,w,3)).astype('f4'),(0,0),.55)*1.45;x=np.maximum(x+n*np.sqrt(np.maximum(x,0)*.9+.004)*noise*3.2,0)
+    if noise: n=cv2.GaussianBlur(r.standard_normal((h,w,3)).astype('f4'),(0,0),.55)*1.45;x=np.maximum(x+n*np.sqrt(np.maximum(x,0)*.9+.004+.02*dark)*noise*3.2*(1+dark*np.exp(-x/.05)),0)
     if knee: r_=1.02-knee;x=np.where(x>knee,knee+r_*(1-np.exp(-np.maximum(x-knee,0)/r_)),x)       # log footage: the brightest three stops are folded in, so the sky climbs to white instead of running into it
     s,l=tone(x,con);l=(s@np.array([.2126,.7152,.0722],'f4'))[...,None];s=l+(s-l)*sat
     if nr:                                                                                   # a small sensor's own noise reduction: faint texture melts, firm edges stay, colour is softer than light
