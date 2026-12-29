@@ -42,7 +42,7 @@ def shoot(lin,seed=0,exp=1.,bake=0.,wb=(1.02,1,.97),noise=.0022,ca=.0005,vig=.16
     if isinstance(sat,(list,tuple)): sat=float(np.interp(fr or 0,*zip(*sat)))
     if soft: x=cv2.GaussianBlur(np.minimum(x,6.),(0,0),soft*w/1920)                          # no lens draws the rim of a white opening as a staircase: light bleeds a photosite or so over it
     if wob and fr is not None:
-        a_=c_(wob);dx,dy,ro=sway((fr+wob0)/24.,a_);M_=cv2.getRotationMatrix2D(((w-1)/2,(h-1)/2),ro,1.024);M_[:,2]+=(dx*w,dy*w);x=np.maximum(cv2.warpAffine(x.astype('f4'),M_,(w,h),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT),0)
+        a_=float(np.interp(fr+wob0,*zip(*wob))) if isinstance(wob,(list,tuple)) else wob;dx,dy,ro=sway((fr+wob0)/24.,a_);M_=cv2.getRotationMatrix2D(((w-1)/2,(h-1)/2),ro,1.024);M_[:,2]+=(dx*w,dy*w);x=np.maximum(cv2.warpAffine(x.astype('f4'),M_,(w,h),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT),0)
     if shade: l_=(x@np.array([.2126,.7152,.0722],'f4'))[...,None];k_=shade*np.exp(-l_/.12);x=x*(1-k_)+k_*(l_+(x-l_)*np.array([.55,.8,.45],'f4'))          # a camera's own white balance never leaves open shade as blue as the sky that lights it
     yy,xx=np.mgrid[0:h,0:w].astype('f4');cx,cy=(w-1)/2,(h-1)/2;r2=((xx-cx)**2+(yy-cy)**2)/(cx*cx+cy*cy);x*=(1/(1+vig*r2)**2)[...,None]
     if ca:
