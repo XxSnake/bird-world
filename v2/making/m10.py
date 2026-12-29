@@ -23,11 +23,14 @@ def roofs():
             i=np.where(sel)[0];n=np.maximum(2,(l[i]/st).astype(int));o=np.repeat(i,n);t=(np.arange(len(o))-np.repeat(np.cumsum(n)-n,n)+.5)/np.repeat(n,n);out_.append(np.c_[X[o,j]*(1-t)+X[o,k]*t,Y[o,j]*(1-t)+Y[o,k]*t,A[o,2]+.25]);w.append(rk[o])
     return np.concatenate(out_).astype('f4'),np.concatenate(w).astype('f4')
 def cat(P,lift): i=order(P);rk=np.empty(len(P),'f4');rk[i]=np.arange(len(P))/len(P);Q=P[:,:3].astype('f4').copy();Q[:,2]+=lift;return Q,rk
+def crowns(m=700):
+    """the ginkgos' crowns, as sparks in the leaves"""
+    r=np.random.default_rng(8);G=WH['ginkgo'][order(WH['ginkgo'])];d=r.normal(size=(len(G)*m,3));d/=np.linalg.norm(d,axis=1)[:,None];d*=r.random((len(d),1))**.33*np.array([2.3,2.3,3.8]);Q=np.repeat(G,m,0)+d+np.array([0,0,6.6]);return Q.astype('f4'),((np.repeat(np.arange(len(G)),m)+r.random(len(Q))*3)/(len(G)+3)).astype('f4')
 _C=[]
 def cats():
     """points, rank, colour, size in the world (m), leeway behind what hides it (m), from, to, number, unit, name"""
     if not _C:
-        h,hr=roofs();T=[('trees',*cat(WH['trees'],3.),GRN,1.5,7.,.7,3.5,N['trees'],'棵','树'),('houses',h,hr,BLU,.12,1.6,3.3,5.3,N['houses'],'栋','房子'),('heaters',*cat(WH['heaters'],1.),WRM,.8,2.5,5.1,6.5,N['heaters'],'台','屋顶太阳能'),('tiles',*cat(WH['tiles'],.15),SAN,.30,.9,6.3,8.5,N['tiles'],'片','瓦'),('cars',*cat(WH['cars'],1.2),RED,1.3,3.,8.3,9.5,N['cars'],'辆','车'),('leaves',*cat(WH['ginkgo'],7.),GLD,2.2,7.,9.3,11.,N['leaves'],'片',f'银杏叶，长在 {N["ginkgo"]} 棵树上')]
+        h,hr=roofs();T=[('trees',*cat(WH['trees'],4.5),GRN,1.5,13.,.7,3.5,N['trees'],'棵','树'),('houses',h,hr,BLU,.12,1.6,3.3,5.3,N['houses'],'栋','房子'),('heaters',*cat(WH['heaters'],1.),WRM,.8,2.5,5.1,6.5,N['heaters'],'台','屋顶太阳能'),('tiles',*cat(WH['tiles'],.15),SAN,.30,.9,6.3,8.5,N['tiles'],'片','瓦'),('cars',*cat(WH['cars'],1.2),RED,1.3,3.,8.3,9.5,N['cars'],'辆','车'),('leaves',*crowns(),GLD,.22,5.,9.3,11.,N['leaves'],'片',f'银杏叶，长在 {N["ginkgo"]} 棵树上')]
         _C.extend(T)
     return _C
 @njit(parallel=True,fastmath=True)
@@ -75,7 +78,7 @@ def frame(f):
     else: s=float(ease(t,11.3,12.7));num(img,round(N['faces']/1e8*s,1),'亿个多边形','全部摆开以后，这个镜头里一共有',60,ease(t,11.3,11.6)*ap)
     for row,j in enumerate(reversed(range(i if t<11.3 else len(C)))): num(img,C[j][8],C[j][9],C[j][10],236+row*46,.85*ap*ease(t,C[j+1][6] if j+1<len(C) else 11.3,(C[j+1][6] if j+1<len(C) else 11.3)+.35),False)
     e=ease(t,11.9,12.5)*ap;s_=f'同一个模型反复摆放，每摆一次算一次；不重复的有 {N["faces_once"]/1e4:,.0f} 万个';put(img,text(s_,'sans',20),W-96-font('sans',20).getlength(s_),236+len(C)*46+18,(190,186,176),e*.9)
-    return caption(img,NO,'清点',[('从高空倒着飞回来，把结尾这个镜头里的东西数一遍',.6,4.6),('远处的山林、街巷，到屋顶上的每一片瓦',4.9,8.9),('每个亮点，都是它在场景里真实的位置',9.2,DUR)],t,DUR,'数字由正式渲染用的场景文件逐项统计')
+    return caption(img,NO,'清点',[('从高空倒着飞回来，把结尾这个镜头里的东西数一遍',.6,4.6),('远处的山林、街巷，到屋顶上的每一片瓦',4.9,8.9),('亮点标出的，是它们在场景里的真实位置',9.2,DUR)],t,DUR,'数字由正式渲染用的场景文件逐项统计')
 if __name__=='__main__':
     import time
     F=sys.argv[1];F=list(range(int(F.split('-')[0]),int(F.split('-')[1])+1)) if '-' in F else [int(q) for q in F.split(',')]
