@@ -470,7 +470,7 @@ def gate_shot(part=0):
     K,P=build(s1=215.,tree_to=190.,gk=5,people=not Q,tskip=None if part==1 else TS)
     if OTH: O_=np.array(OTH);q=W2(O_[:,0],O_[:,1]);plant(q[:,0],q[:,1],O_[:,2],dict(ever0=.12,ever1=.28,euc0=.20,ever3=.32,gold0=.08),61,'avn',z=gs(O_[:,0])+.15,tilt=.05)
     import westgate;TN=len(K.tiles);Q or westgate.square(K);Q or westgate.paifang(K);westgate.ground_real(K,grime);westgate.beside(K,1);westgate.ivy();westgate.lanterns();westgate.flush_more(K,TN)
-    T_=[t[0] for t in K.tiles];weeds(np.concatenate(T_[K.gate_tiles[0]:K.gate_tiles[1]]),420);weeds(np.concatenate(T_[K.gate_tiles[1]:]),2600,4);part==1 or litter(-72.,-34.,15000,9,dry=True);strays();westgate.forecourt();Q or westgate.hedges();Q or westgate.fill();part==1 and [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith('sol')];autumn_stages(part==1);[close.thin([f'gn{i}_lv'],E_('KP',.62) if part==1 else k_,4+i) for i,k_ in enumerate((.92,.60,.82,.38,.88))];spurs([f'gn{i}_lv' for i in range(5)],size=E_('LFS',.43) if part==1 else .62,stalk=part!=2);n1=f.noise1
+    T_=[t[0] for t in K.tiles];weeds(np.concatenate(T_[K.gate_tiles[0]:K.gate_tiles[1]]),420);weeds(np.concatenate(T_[K.gate_tiles[1]:]),2600,4);litter(-72.,-34.,15000,9,dry=True);strays();westgate.forecourt();Q or westgate.hedges();Q or westgate.fill();part==1 and [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name.startswith('sol')];autumn_stages(part==1);[close.thin([f'gn{i}_lv'],E_('KP',.62) if part==1 else k_,4+i) for i,k_ in enumerate((.92,.60,.82,.38,.88))];spurs([f'gn{i}_lv' for i in range(5)],size=E_('LFS',.43) if part==1 else .62,stalk=part!=2);n1=f.noise1
     if os.environ.get('DUMP'):                                                               # for laying out the flight: the trees and what their crowns look like
         C_={}
         np.savez(os.environ['DUMP'],T=ROW[0])
@@ -558,6 +558,17 @@ def gate_shot(part=0):
     for q in keep:                                                                           # some of them have noticed
         u=rg.random();lim=rg.uniform(11.,24.);wide=rg.uniform(85,125);amt=rg.uniform(.75,1.)
         if u<.42 and not re.search('phone|picture|bag',q.clip) and not q.stoop: q.gz=(amt,lim,wide);q.gaze=lambda t:np.array(eye_(round(float(t),4)));ng+=1
+    if part==1:                                                                              # beyond the arch both halves of the flight must show the same people (tools/outside.py), or they would vanish as the bird comes out
+        import people,json;at_=lambda q,t=8.54:np.asarray(q.path(q.speed*t)[0] if q.path else q.at,float)[:2];out_=[q for q in keep if at_(q)@EX<-30. and abs(at_(q)@EN)<9.]
+        for q in out_: keep.remove(q);[bpy.data.objects.remove(x[1]) for x in q.acc];bpy.data.objects.remove(q.o)
+        for d_ in json.load(open('outside.json')):
+            q=people.Person(d_['n'],d_['clip'],d_['seed'],path=line(*d_['line']) if d_['line'] else None,**d_['k'])
+            if at_(q)@EX>-30.: bpy.data.objects.remove(q.o);continue
+            people.dress(q,d_['dress'])
+            for x in q.acc:
+                if x[0]=='parasol': bpy.data.objects.remove(x[1])
+            q.acc=[x for x in q.acc if x[0]!='parasol'];keep.append(q)
+        print('beyond the arch',len(out_),'gone, as the other scene has them:',[round(float(at_(q)@EX),1) for q in keep if at_(q)@EX<-30.])
     print('heads that turn',ng);print('people kept',len(keep),'of',len(P));P=keep
     gust=lambda t:(1.1*t+9.*(max(t-11.4,0)**2/(2.2+max(t-11.4,0))),1.1+7.*ease(t,11.4,13.))
     def shed(p):

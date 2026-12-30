@@ -1,9 +1,9 @@
-"""mend.py shot patchshot a b x0,y0,z0,x1,y1,z1 [try] - lays re-rendered parts (film.py PATCH=...) into finished frames. The seam runs through picture that is the same on both sides and is spread over a soft edge;
+"""mend.py shot patchshot a b x0,y0,z0,x1,y1,z1|box [try] - lays re-rendered parts (film.py PATCH=...) into finished frames. The seam runs through picture that is the same on both sides and is spread over a soft edge;
 a last small difference in light between the two is taken out along that edge. The frames as they were go to film/<shot>/unmended once."""
 import sys,os,json,shutil,numpy as np,cv2;sys.path.insert(0,'/home/user/bird-world/v2/tools');import OpenEXR
 from camera import load,pick
-F='/home/user/bird-world/v2/film/';s,q,a,b=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]);X=[float(x) for x in sys.argv[5].split(',')];T=len(sys.argv)>6
-J=json.load(open(f'{F}{q}/raw/space.json'));B=np.array([[X[i],X[j],X[k]] for i in(0,3) for j in(1,4) for k in(2,5)]);os.makedirs(f'{F}{s}/unmended',exist_ok=True)
+F='/home/user/bird-world/v2/film/';s,q,a,b=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]);T=len(sys.argv)>6
+J=json.load(open(f'{F}{q}/raw/space.json'));X=[float(x) for x in sys.argv[5].split(',')] if sys.argv[5]!='box' else [];B=np.array([[X[i],X[j],X[k]] for i in(0,3) for j in(1,4) for k in(2,5)] if X else json.load(open(f'{F}{q}/raw/box.json')));os.makedirs(f'{F}{s}/unmended',exist_ok=True)
 for f in range(a,b+1):
     p,r=f'{F}{s}/{f:04d}.exr',f'{F}{q}/{f:04d}.exr'
     if not(os.path.exists(p) and os.path.exists(r) and str(f) in J): print(f,'missing');continue

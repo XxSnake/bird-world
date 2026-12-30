@@ -52,7 +52,8 @@ class Shot:
             t0=time.time()
             if s.upd: s.upd(f/FPS)
             sc.frame_set(f);k=int(os.environ.get('TILES','1'))
-            if os.environ.get('PATCH') and not patch(sc,o,s.lens,W,H): print('frame',f,'nothing to patch',flush=True);continue
+            BOX[0]=f'{out}/box.json'
+            if os.environ.get('PATCH') and f<=int(os.environ.get('PATCHTO',10**6)) and not patch(sc,o,s.lens,W,H): print('frame',f,'nothing to patch',flush=True);continue
             sc.cycles.samples=N
             for q_ in filter(None,os.environ.get('SPPS','').split(',')):                      # SPPS=161-204:24 - more samples where the picture is dark
                 r_,n_=q_.split(':');a_,b_=map(int,r_.split('-'));sc.cycles.samples=int(n_) if a_<=f<=b_ else sc.cycles.samples
@@ -70,9 +71,14 @@ class Shot:
                 for kv in q.split(','): n_,v_=kv.split('=');h_=sc.cycles if hasattr(sc.cycles,n_) else sc.render;old[n_]=(h_,getattr(h_,n_));setattr(h_,n_,eval(v_))
                 sc.render.filepath=p[:-4]+f'_probe{iq}.exr';t0=time.time();bpy.ops.render.render(write_still=True);print('frame probe',q,round(time.time()-t0,1),flush=True)
                 for n_,(h_,v_) in old.items(): setattr(h_,n_,v_)
+BOX=[None]
 def patch(sc,o,lens,W,H,m=56):
     """PATCH=x0,y0,z0,x1,y1,z1 - only the part of the frame that shows this box of the world, and m pixels around it, is rendered anew (tools/mend.py lays it into the finished frame)"""
-    q=[float(x) for x in os.environ['PATCH'].split(',')];B=np.array([[q[i],q[j],q[k]] for i in(0,3) for j in(1,4) for k in(2,5)]);M=np.array(o.matrix_world);c=(B-M[:3,3])@M[:3,:3];d=-c[:,2]
+    e=os.environ['PATCH'];q=[float(x) for x in e.replace('s:','').split(',')]
+    if e.startswith('s:'):                                                                   # the box in street metres: along the road, across it, over the ground
+        from bai import W2,gs;B=np.array([[*W2(q[i],q[j]),float(gs(q[i]))+q[k]] for i in(0,3) for j in(1,4) for k in(2,5)])
+    else: B=np.array([[q[i],q[j],q[k]] for i in(0,3) for j in(1,4) for k in(2,5)])
+    __import__('json').dump(B.tolist(),open(BOX[0],'w')) if BOX[0] else None;M=np.array(o.matrix_world);c=(B-M[:3,3])@M[:3,:3];d=-c[:,2]
     if d.max()<.1: return False
     if d.min()<.3: u=(0.,1.);v=(0.,.6)
     else: x=.5+c[:,0]/d*lens/36;y=.5+c[:,1]/d*lens/36*W/H;u=(x.min(),x.max());v=(y.min(),y.max())

@@ -1,0 +1,1845 @@
+00:00.788  cycles           | WARNING CUEW initialization failed: Error opening the library
+buildings 17316 faces 303675
+trees 43391
+forest 243529
+tiles 5499
+ward houses measured 14 added 31
+03:39:07 | INFO: Data are loaded, start creating Blender stuff
+03:39:07 | INFO: Blender create Mesh node potted_plant_01_base_low
+03:39:07 | INFO: Blender create Mesh node Circle.008
+03:39:07 | INFO: Blender create Mesh node Circle.002
+03:39:07 | INFO: Blender create Mesh node Plane.070
+03:39:07 | INFO: glTF import finished in 0.25s
+03:39:07 | INFO: Data are loaded, start creating Blender stuff
+03:39:07 | INFO: Blender create Mesh node Circle
+03:39:07 | INFO: Blender create Mesh node Circle.001
+03:39:07 | INFO: Blender create Mesh node low.008
+03:39:07 | INFO: glTF import finished in 0.11s
+03:39:07 | INFO: Data are loaded, start creating Blender stuff
+03:39:07 | INFO: Blender create Mesh node HaworthiaScan_Model_2.001
+03:39:07 | INFO: Blender create Mesh node Plane.118
+03:39:07 | INFO: Blender create Mesh node Plane.116
+03:39:07 | INFO: Blender create Mesh node Mesh
+03:39:07 | INFO: glTF import finished in 0.03s
+03:39:07 | INFO: Data are loaded, start creating Blender stuff
+03:39:07 | INFO: Blender create Mesh node Plane.001
+03:39:07 | INFO: glTF import finished in 0.03s
+poles 8 bare ones left out 0
+tin patches 7
+03:39:08 | INFO: Data are loaded, start creating Blender stuff
+03:39:08 | INFO: Blender create Mesh node Object_0
+03:39:08 | INFO: Blender create Mesh node Object_1
+03:39:08 | INFO: Blender create Mesh node Object_2
+03:39:08 | INFO: Blender create Mesh node Object_3
+03:39:08 | INFO: Blender create Mesh node Object_4
+03:39:08 | INFO: Blender create Mesh node Object_5
+03:39:08 | INFO: Blender create Mesh node Object_6
+03:39:08 | INFO: Blender create Mesh node Object_7
+03:39:08 | INFO: Blender create Mesh node Object_8
+03:39:08 | INFO: Blender create Mesh node Object_9
+03:39:08 | INFO: Blender create Mesh node Object_10
+03:39:08 | INFO: Blender create Mesh node Object_11
+03:39:08 | INFO: Blender create Mesh node Object_12
+03:39:08 | INFO: Blender create Mesh node Object_13
+03:39:08 | INFO: Blender create Mesh node Object_14
+03:39:08 | INFO: Blender create Mesh node Object_15
+03:39:08 | INFO: Blender create Mesh node Object_16
+03:39:08 | INFO: Blender create Mesh node Object_17
+03:39:08 | INFO: Blender create Mesh node Object_18
+03:39:08 | INFO: Blender create Mesh node Object_19
+03:39:08 | INFO: Blender create Mesh node Object_20
+03:39:08 | INFO: Blender create Mesh node Object_21
+03:39:08 | INFO: Blender create Mesh node Object_22
+03:39:08 | INFO: Blender create Mesh node Object_23
+03:39:08 | INFO: Blender create Mesh node Object_24
+03:39:08 | INFO: Blender create Mesh node Object_25
+03:39:08 | INFO: Blender create Mesh node Object_26
+03:39:08 | INFO: Blender create Mesh node Object_27
+03:39:08 | INFO: Blender create Mesh node Object_28
+03:39:08 | INFO: Blender create Mesh node Object_29
+03:39:08 | INFO: Blender create Mesh node Object_30
+03:39:08 | INFO: Blender create Mesh node Object_31
+03:39:08 | INFO: Blender create Mesh node Object_32
+03:39:08 | INFO: Blender create Mesh node Object_33
+03:39:08 | INFO: Blender create Mesh node Object_34
+03:39:08 | INFO: Blender create Mesh node Object_35
+03:39:08 | INFO: Blender create Mesh node Object_36
+03:39:08 | INFO: Blender create Mesh node Object_37
+03:39:08 | INFO: Blender create Mesh node Object_38
+03:39:08 | INFO: Blender create Mesh node Object_39
+03:39:08 | INFO: Blender create Mesh node Object_40
+03:39:08 | INFO: Blender create Mesh node Object_41
+03:39:08 | INFO: Blender create Mesh node Object_42
+03:39:08 | INFO: Blender create Mesh node Object_43
+03:39:08 | INFO: Blender create Mesh node Object_44
+03:39:08 | INFO: Blender create Mesh node Object_45
+03:39:08 | INFO: Blender create Mesh node Object_46
+03:39:08 | INFO: Blender create Mesh node Object_47
+03:39:08 | INFO: glTF import finished in 0.38s
+03:39:09 | INFO: Data are loaded, start creating Blender stuff
+03:39:09 | INFO: Blender create Mesh node Plane.037
+03:39:09 | INFO: Blender create Mesh node Plane.038
+03:39:09 | INFO: Blender create Mesh node Plane.039
+03:39:09 | INFO: Blender create Mesh node Plane.042
+03:39:09 | INFO: Blender create Mesh node Plane.043
+03:39:09 | INFO: Blender create Mesh node Plane.045
+03:39:09 | INFO: Blender create Mesh node Plane.047
+03:39:09 | INFO: Blender create Mesh node Plane.048
+03:39:09 | INFO: Blender create Mesh node Plane.050
+03:39:09 | INFO: Blender create Mesh node Plane.051
+03:39:09 | INFO: Blender create Mesh node Plane.053
+03:39:09 | INFO: Blender create Mesh node Plane.054
+03:39:09 | INFO: Blender create Mesh node Plane.055
+03:39:09 | INFO: Blender create Mesh node Plane.056
+03:39:09 | INFO: Blender create Mesh node Plane.057
+03:39:09 | INFO: Blender create Mesh node Plane.058
+03:39:09 | INFO: Blender create Mesh node Plane.059
+03:39:09 | INFO: glTF import finished in 0.09s
+tiles 13937
+ward houses measured 35 added 73
+poles 26 bare ones left out 2
+tin patches 11
+03:39:15 | INFO: Data are loaded, start creating Blender stuff
+03:39:15 | INFO: Blender create Mesh node Object_0
+03:39:15 | INFO: Blender create Mesh node Object_1
+03:39:15 | INFO: Blender create Mesh node Object_2
+03:39:15 | INFO: Blender create Mesh node Object_3
+03:39:15 | INFO: Blender create Mesh node Object_4
+03:39:15 | INFO: Blender create Mesh node Object_5
+03:39:15 | INFO: Blender create Mesh node Object_6
+03:39:15 | INFO: Blender create Mesh node Object_7
+03:39:15 | INFO: Blender create Mesh node Object_8
+03:39:15 | INFO: Blender create Mesh node Object_9
+03:39:15 | INFO: Blender create Mesh node Object_10
+03:39:15 | INFO: Blender create Mesh node Object_11
+03:39:15 | INFO: Blender create Mesh node Object_12
+03:39:15 | INFO: Blender create Mesh node Object_13
+03:39:15 | INFO: Blender create Mesh node Object_14
+03:39:15 | INFO: Blender create Mesh node Object_15
+03:39:15 | INFO: Blender create Mesh node Object_16
+03:39:15 | INFO: Blender create Mesh node Object_17
+03:39:15 | INFO: Blender create Mesh node Object_18
+03:39:15 | INFO: Blender create Mesh node Object_19
+03:39:15 | INFO: Blender create Mesh node Object_20
+03:39:15 | INFO: Blender create Mesh node Object_21
+03:39:15 | INFO: Blender create Mesh node Object_22
+03:39:15 | INFO: Blender create Mesh node Object_23
+03:39:15 | INFO: Blender create Mesh node Object_24
+03:39:15 | INFO: Blender create Mesh node Object_25
+03:39:15 | INFO: Blender create Mesh node Object_26
+03:39:15 | INFO: Blender create Mesh node Object_27
+03:39:15 | INFO: Blender create Mesh node Object_28
+03:39:15 | INFO: Blender create Mesh node Object_29
+03:39:15 | INFO: Blender create Mesh node Object_30
+03:39:15 | INFO: Blender create Mesh node Object_31
+03:39:15 | INFO: Blender create Mesh node Object_32
+03:39:15 | INFO: Blender create Mesh node Object_33
+03:39:15 | INFO: Blender create Mesh node Object_34
+03:39:15 | INFO: Blender create Mesh node Object_35
+03:39:15 | INFO: Blender create Mesh node Object_36
+03:39:15 | INFO: Blender create Mesh node Object_37
+03:39:15 | INFO: Blender create Mesh node Object_38
+03:39:15 | INFO: Blender create Mesh node Object_39
+03:39:15 | INFO: Blender create Mesh node Object_40
+03:39:15 | INFO: Blender create Mesh node Object_41
+03:39:15 | INFO: Blender create Mesh node Object_42
+03:39:15 | INFO: Blender create Mesh node Object_43
+03:39:15 | INFO: Blender create Mesh node Object_44
+03:39:15 | INFO: Blender create Mesh node Object_45
+03:39:15 | INFO: Blender create Mesh node Object_46
+03:39:15 | INFO: Blender create Mesh node Object_47
+03:39:15 | INFO: glTF import finished in 0.41s
+outside trees 4865
+grass on the strip 5052
+03:39:16 | INFO: Data are loaded, start creating Blender stuff
+03:39:16 | INFO: Blender create Mesh node street_lamp_01_post_mesh
+03:39:16 | INFO: glTF import finished in 0.08s
+03:39:16 | INFO: Data are loaded, start creating Blender stuff
+03:39:16 | INFO: Blender create Mesh node hub_rb_hub_rb.0_0
+03:39:16 | INFO: Blender create Mesh node hub_lb_hub_rb.0_0
+03:39:16 | INFO: Blender create Mesh node hub_rf_hub_rf.0_0
+03:39:17 | INFO: Blender create Mesh node hub_rf_hub_rf.1_0
+03:39:17 | INFO: Blender create Mesh node hub_lf_hub_rf.0_0
+03:39:17 | INFO: Blender create Mesh node hub_lf_hub_rf.1_0
+03:39:17 | INFO: Blender create Mesh node dvorright_dvorright.0_0
+03:39:17 | INFO: Blender create Mesh node dvorleft_dvorright.0_0
+03:39:17 | INFO: Blender create Mesh node movsteer_1.0_movsteer_1.0.1_0
+03:39:17 | INFO: Blender create Mesh node movsteer_1.0_movsteer_1.0.0_0
+03:39:17 | INFO: Blender create Mesh node movsteer_1.0_dvorright.0_0
+03:39:17 | INFO: Blender create Mesh node chassis_chassis.0_0
+03:39:17 | INFO: Blender create Mesh node JUST_BLACK_JUST_BLACK.0_0
+03:39:17 | INFO: Blender create Mesh node JUST_BLACK.001_JUST_BLACK.0_0
+03:39:17 | INFO: Blender create Mesh node body_primary_0
+03:39:17 | INFO: Blender create Mesh node bodysills_primary.001_0
+03:39:17 | INFO: Blender create Mesh node black_lights_black_lights.0_0
+03:39:17 | INFO: Blender create Mesh node _satin_black_134_black_lights.0_0
+03:39:17 | INFO: Blender create Mesh node _plastic_black_124_black_lights.0_0
+03:39:17 | INFO: Blender create Mesh node back_chrome_light_back_chrome_light.0_0
+03:39:17 | INFO: Blender create Mesh node pantulans_pantulans.0_0
+03:39:17 | INFO: Blender create Mesh node rear_lights_right rear light_0
+03:39:17 | INFO: Blender create Mesh node light_breake_breaklight l_0
+03:39:17 | INFO: Blender create Mesh node chrome_foglight_r_foglight r_0
+03:39:17 | INFO: Blender create Mesh node chrome_foglight_l_foglight l_0
+03:39:17 | INFO: Blender create Mesh node chrome_Lights_head_l_right front light_0
+03:39:17 | INFO: Blender create Mesh node chrome_Lights_head_l_left front light_0
+03:39:17 | INFO: Blender create Mesh node chrome_movsteer_1.0.1_0
+03:39:17 | INFO: Blender create Mesh node breake_int_breaklight l_0
+03:39:17 | INFO: Blender create Mesh node aluminium_light_aluminium_light.0_0
+03:39:17 | INFO: Blender create Mesh node tembus red_tembus red.0_0
+03:39:17 | INFO: Blender create Mesh node interiorlights_light night_0
+03:39:17 | INFO: Blender create Mesh node turn_indicat_l_indicator lf_0
+03:39:17 | INFO: Blender create Mesh node turn_indicat_r_indicator rf_0
+03:39:17 | INFO: Blender create Mesh node base_dvorright.0_0
+03:39:17 | INFO: Blender create Mesh node hitam_dvorright.0_0
+03:39:17 | INFO: Blender create Mesh node hitam.001_dvorright.0_0
+03:39:17 | INFO: Blender create Mesh node hitam.002_hitam.0_0
+03:39:17 | INFO: Blender create Mesh node Plastic_Plastic.0_0
+03:39:17 | INFO: Blender create Mesh node belt_belt.0_0
+03:39:17 | INFO: Blender create Mesh node black_black_lights.0_0
+03:39:17 | INFO: Blender create Mesh node satin_red_satin_red.0_0
+03:39:17 | INFO: Blender create Mesh node paint_black_dvorright.0_0
+03:39:17 | INFO: Blender create Mesh node cahrome_movsteer_1.0.1_0
+03:39:17 | INFO: Blender create Mesh node suspensi_suspensi.0_0
+03:39:17 | INFO: Blender create Mesh node suspensi_suspensi.1_0
+03:39:17 | INFO: Blender create Mesh node chrome__movsteer_1.0.1_0
+03:39:17 | INFO: Blender create Mesh node chrome1_movsteer_1.0.1_0
+03:39:17 | INFO: Blender create Mesh node chrome2_movsteer_1.0.1_0
+03:39:17 | INFO: Blender create Mesh node hitam.003_dvorright.0_0
+03:39:17 | INFO: Blender create Mesh node hitam.004_dvorright.0_0
+03:39:17 | INFO: Blender create Mesh node aluminium_movsteer_1.0.1_0
+03:39:17 | INFO: Blender create Mesh node hitam.005_Plastic.0_0
+03:39:17 | INFO: Blender create Mesh node hitam.006_black_lights.0_0
+03:39:17 | INFO: Blender create Mesh node texture_Leather_movsteer_1.0.0_0
+03:39:17 | INFO: Blender create Mesh node texture_Leather.001_movsteer_1.0.0_0
+03:39:17 | INFO: Blender create Mesh node aluminium2_aluminium2.0_0
+03:39:17 | INFO: Blender create Mesh node frunkplastic_dvorright.0_0
+03:39:17 | INFO: Blender create Mesh node Putih_Putih.0_0
+03:39:17 | INFO: Blender create Mesh node whiteleather_Putih.0_0
+03:39:17 | INFO: Blender create Mesh node Putih.001_Putih.0_0
+03:39:17 | INFO: Blender create Mesh node Putih.002_Putih.0_0
+03:39:17 | INFO: Blender create Mesh node Carpet_Carpet.0_0
+03:39:17 | INFO: Blender create Mesh node black.001_Plastic.0_0
+03:39:17 | INFO: Blender create Mesh node black.002_Plastic.0_0
+03:39:17 | INFO: Blender create Mesh node black.003_black_lights.0_0
+03:39:17 | INFO: Blender create Mesh node black.004_JUST_BLACK.0_0
+03:39:17 | INFO: Blender create Mesh node black.005_black_lights.0_0
+03:39:17 | INFO: Blender create Mesh node Carpet_Light_Carpet_Light.0_0
+03:39:17 | INFO: Blender create Mesh node chromeBELT_movsteer_1.0.1_0
+03:39:17 | INFO: Blender create Mesh node suspensi2_suspensi.0_0
+03:39:17 | INFO: Blender create Mesh node suspensi2_suspensi.1_0
+03:39:17 | INFO: Blender create Mesh node texture_Buttons_texture_Buttons.0_0
+03:39:17 | INFO: Blender create Mesh node LCDs_LCDs.0_0
+03:39:17 | INFO: Blender create Mesh node Seat Leather white_Seat Leather white.0_0
+03:39:17 | INFO: Blender create Mesh node Leather_white_Seat Leather white.0_0
+03:39:17 | INFO: Blender create Mesh node mirror_inside_mirror_inside.0_0
+03:39:17 | INFO: Blender create Mesh node glass_glass.0_0
+03:39:17 | INFO: Blender create Mesh node glass_glass.1_0
+03:39:17 | INFO: Blender create Mesh node black_boot_black_lights.0_0
+03:39:17 | INFO: Blender create Mesh node boot_primary_0
+03:39:17 | INFO: Blender create Mesh node platnomor_JUST_BLACK.0_0
+03:39:17 | INFO: Blender create Mesh node platnomor_platnomor.1_0
+03:39:17 | INFO: Blender create Mesh node platnomor_hitam.0_0
+03:39:17 | INFO: Blender create Mesh node platnomor_platnomor.2_0
+03:39:17 | INFO: Blender create Mesh node chrome.001_movsteer_1.0.1_0
+03:39:17 | INFO: Blender create Mesh node light_turn_rr_boot_indicator rr_0
+03:39:17 | INFO: Blender create Mesh node light_turn_lr_boot_indicator lr_0
+03:39:17 | INFO: Blender create Mesh node chrome_light_back_chrome_light.0_0
+03:39:17 | INFO: Blender create Mesh node rear_lightsr_right rear light_0
+03:39:17 | INFO: Blender create Mesh node rear_lightsl_left rear light_0
+03:39:17 | INFO: Blender create Mesh node lightrevese_boot_revlight L_0
+03:39:17 | INFO: Blender create Mesh node tembus_boot_ok_tembus red.0_0
+03:39:17 | INFO: Blender create Mesh node door_lf_JUST_BLACK.0_0
+03:39:17 | INFO: Blender create Mesh node door_lf_texture_Buttons.0_0
+03:39:17 | INFO: Blender create Mesh node door_lf_movsteer_1.0.1_0
+03:39:17 | INFO: Blender create Mesh node door_lf_movsteer_1.0.0_0
+03:39:17 | INFO: Blender create Mesh node door_lf_Putih.0_0
+03:39:17 | INFO: Blender create Mesh node door_lf_Plastic.0_0
+03:39:17 | INFO: Blender create Mesh node door_lf_aluminium2.0_0
+03:39:17 | INFO: Blender create Mesh node door_lf_dvorright.0_0
+03:39:17 | INFO: Blender create Mesh node door_lf_door_lf.0_0
+03:39:17 | INFO: Blender create Mesh node door_lf_door_lf.5_0
+03:39:17 | INFO: Blender create Mesh node door_lf_glass.0_0
+03:39:17 | INFO: Blender create Mesh node door_lf_mirror_inside.0_0
+03:39:17 | INFO: Blender create Mesh node door_lf_primary_0
+03:39:17 | INFO: Blender create Mesh node door_lf_primary.002_0
+03:39:17 | INFO: Blender create Mesh node door_lf_ok_primary_0
+03:39:17 | INFO: Blender create Mesh node door_lr_JUST_BLACK.0_0
+03:39:17 | INFO: Blender create Mesh node door_lr_texture_Buttons.0_0
+03:39:17 | INFO: Blender create Mesh node door_lr_primary.004_0
+03:39:17 | INFO: Blender create Mesh node door_lr_movsteer_1.0.1_0
+03:39:17 | INFO: Blender create Mesh node door_lr_movsteer_1.0.0_0
+03:39:17 | INFO: Blender create Mesh node door_lr_Putih.0_0
+03:39:17 | INFO: Blender create Mesh node door_lr_Plastic.0_0
+03:39:17 | INFO: Blender create Mesh node door_lr_aluminium2.0_0
+03:39:17 | INFO: Blender create Mesh node door_lr_dvorright.0_0
+03:39:17 | INFO: Blender create Mesh node door_lr_glass.0_0
+03:39:17 | INFO: Blender create Mesh node door_lr_primary_0
+03:39:17 | INFO: Blender create Mesh node door_lr_primary.002_0
+03:39:17 | INFO: Blender create Mesh node door_lr_ok_primary_0
+03:39:17 | INFO: Blender create Mesh node door_rf_JUST_BLACK.0_0
+03:39:17 | INFO: Blender create Mesh node door_rf_texture_Buttons.0_0
+03:39:17 | INFO: Blender create Mesh node door_rf_movsteer_1.0.1_0
+03:39:17 | INFO: Blender create Mesh node door_rf_movsteer_1.0.0_0
+03:39:17 | INFO: Blender create Mesh node door_rf_Putih.0_0
+03:39:17 | INFO: Blender create Mesh node door_rf_Plastic.0_0
+03:39:17 | INFO: Blender create Mesh node door_rf_aluminium2.0_0
+03:39:17 | INFO: Blender create Mesh node door_rf_dvorright.0_0
+03:39:17 | INFO: Blender create Mesh node door_rf_door_lf.0_0
+03:39:17 | INFO: Blender create Mesh node door_rf_glass.0_0
+03:39:17 | INFO: Blender create Mesh node door_rf_mirror_inside.0_0
+03:39:17 | INFO: Blender create Mesh node door_rf_primary_0
+03:39:17 | INFO: Blender create Mesh node door_rf_primary.002_0
+03:39:17 | INFO: Blender create Mesh node door_rf_ok_primary_0
+03:39:17 | INFO: Blender create Mesh node door_rr_JUST_BLACK.0_0
+03:39:17 | INFO: Blender create Mesh node door_rr_texture_Buttons.0_0
+03:39:17 | INFO: Blender create Mesh node door_rr_movsteer_1.0.1_0
+03:39:17 | INFO: Blender create Mesh node door_rr_movsteer_1.0.0_0
+03:39:17 | INFO: Blender create Mesh node door_rr_Putih.0_0
+03:39:17 | INFO: Blender create Mesh node door_rr_Plastic.0_0
+03:39:18 | INFO: Blender create Mesh node door_rr_aluminium2.0_0
+03:39:18 | INFO: Blender create Mesh node door_rr_dvorright.0_0
+03:39:18 | INFO: Blender create Mesh node door_rr_glass.0_0
+03:39:18 | INFO: Blender create Mesh node door_rr_primary_0
+03:39:18 | INFO: Blender create Mesh node door_rr_primary.002_0
+03:39:18 | INFO: Blender create Mesh node door_rr_ok_primary.002_0
+03:39:18 | INFO: Blender create Mesh node windscreen_ok_glass.0_0
+03:39:18 | INFO: Blender create Mesh node front_black_front_black.0_0
+03:39:18 | INFO: Blender create Mesh node chrome.002_back_chrome_light.0_0
+03:39:18 | INFO: Blender create Mesh node foglights_r_foglight r_0
+03:39:18 | INFO: Blender create Mesh node foglights_l_foglight l_0
+03:39:18 | INFO: Blender create Mesh node indicator_lights_r_indicator rf_0
+03:39:18 | INFO: Blender create Mesh node indicator_lights_l_indicator lf_0
+03:39:18 | INFO: Blender create Mesh node tembus_depan_ok_tembus red.0_0
+03:39:18 | INFO: Blender create Mesh node front_bumper_ok_primary_0
+03:39:18 | INFO: Blender create Mesh node rear_bumper_movsteer_1.0.1_0
+03:39:18 | INFO: Blender create Mesh node rear_bumper_ok_primary_0
+03:39:18 | INFO: Blender create Mesh node light_pantulan_light_pantulan.0_0
+03:39:18 | INFO: Blender create Mesh node tembus_belakang_tembus red.0_0
+03:39:18 | INFO: Blender create Mesh node bonnet_ok_primary_0
+03:39:18 | INFO: Blender create Mesh node chrome_bonnet_ok_movsteer_1.0.1_0
+03:39:18 | INFO: Blender create Mesh node wheels_wheels.2_0
+03:39:18 | INFO: Blender create Mesh node wheels_wheels.0_0
+03:39:18 | INFO: Blender create Mesh node wheels_wheels.1_0
+03:39:18 | INFO: Blender create Mesh node wheels_movsteer_1.0.1_0
+03:39:18 | INFO: Blender create Mesh node wheels_wheels.3_0
+03:39:18 | INFO: Blender create Mesh node wheels_wheels.4_0
+03:39:18 | INFO: Blender create Mesh node wheels_wheels.6_0
+03:39:18 | INFO: Blender create Mesh node wheels.001_wheels.2_0
+03:39:18 | INFO: Blender create Mesh node wheels.001_wheels.0_0
+03:39:18 | INFO: Blender create Mesh node wheels.001_wheels.1_0
+03:39:18 | INFO: Blender create Mesh node wheels.001_movsteer_1.0.1_0
+03:39:18 | INFO: Blender create Mesh node wheels.001_wheels.3_0
+03:39:18 | INFO: Blender create Mesh node wheels.001_wheels.4_0
+03:39:18 | INFO: Blender create Mesh node wheels.001_wheels.6_0
+03:39:18 | INFO: glTF import finished in 1.45s
+03:39:23 | INFO: Data are loaded, start creating Blender stuff
+03:39:23 | INFO: Blender create Mesh node mesh_BrakeFL_mat_brakes_0
+03:39:23 | INFO: Blender create Mesh node mesh_BrakeFR_mat_brakes_0
+03:39:23 | INFO: Blender create Mesh node mesh_BrakeRL_mat_brakes_0
+03:39:23 | INFO: Blender create Mesh node mesh_BrakeRR_mat_brakes_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFL_mat_rubber_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFL_mat_glass_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFL_mat_plastic_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFL_mat_chrome_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFL_mat_lights_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFL_mat_leather_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFL_mat_inside_panel_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFL_mat_salon_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFL_mat_body_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFR_mat_body_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFR_mat_rubber_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFR_mat_glass_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFR_mat_plastic_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFR_mat_chrome_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFR_mat_lights_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFR_mat_leather_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFR_mat_inside_panel_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorFR_mat_salon_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRL_mat_rubber_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRL_mat_glass_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRL_mat_plastic_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRL_mat_chrome_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRL_mat_leather_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRL_mat_inside_panel_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRL_mat_salon_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRL_mat_body_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRR_mat_body_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRR_mat_rubber_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRR_mat_glass_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRR_mat_plastic_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRR_mat_chrome_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRR_mat_leather_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRR_mat_inside_panel_0
+03:39:23 | INFO: Blender create Mesh node mesh_DoorRR_mat_salon_0
+03:39:23 | INFO: Blender create Mesh node mesh_Hood_mat_body_0
+03:39:23 | INFO: Blender create Mesh node mesh_Hood_mat_plastic_0
+03:39:23 | INFO: Blender create Mesh node mesh_Hood_mat_chrome_0
+03:39:23 | INFO: Blender create Mesh node mesh_Trunk_mat_plastic_0
+03:39:23 | INFO: Blender create Mesh node mesh_Trunk_mat_chrome_0
+03:39:23 | INFO: Blender create Mesh node mesh_Trunk_mat_lights_glass_0
+03:39:23 | INFO: Blender create Mesh node mesh_Trunk_mat_lights_glass2_0
+03:39:23 | INFO: Blender create Mesh node mesh_Trunk_mat_lights_0
+03:39:23 | INFO: Blender create Mesh node mesh_Trunk_mat_body_0
+03:39:23 | INFO: Blender create Mesh node mesh_WheelFL_mat_wheels_0
+03:39:23 | INFO: Blender create Mesh node mesh_WheelFL_mat_tires_0
+03:39:23 | INFO: Blender create Mesh node mesh_WheelFR_mat_wheels_0
+03:39:23 | INFO: Blender create Mesh node mesh_WheelFR_mat_tires_0
+03:39:23 | INFO: Blender create Mesh node mesh_WheelRR_mat_wheels_0
+03:39:23 | INFO: Blender create Mesh node mesh_WheelRR_mat_tires_0
+03:39:23 | INFO: Blender create Mesh node mesh_WheelRR_mat_wheels_0
+03:39:23 | INFO: Blender create Mesh node mesh_WheelRR_mat_tires_0
+03:39:23 | INFO: Blender create Mesh node mesh_Wipper1_mat_plastic_0
+03:39:23 | INFO: Blender create Mesh node mesh_Wipper2_1_mat_plastic_0
+03:39:23 | INFO: Blender create Mesh node mesh_Wipper2_2_mat_plastic_0
+03:39:23 | INFO: Blender create Mesh node mesh_Wipper2_mat_plastic_0
+03:39:23 | INFO: Blender create Mesh node mesh_Body_mat_body_0
+03:39:23 | INFO: Blender create Mesh node mesh_Body_mat_bottom_0
+03:39:23 | INFO: Blender create Mesh node mesh_Body_mat_glass_0
+03:39:23 | INFO: Blender create Mesh node mesh_Body_mat_plastic_0
+03:39:23 | INFO: Blender create Mesh node mesh_Body_mat_chrome_0
+03:39:23 | INFO: Blender create Mesh node mesh_Body_mat_lights_glass_0
+03:39:23 | INFO: Blender create Mesh node mesh_Body_mat_lights_glass2_0
+03:39:23 | INFO: Blender create Mesh node mesh_Body_mat_lights_0
+03:39:23 | INFO: Blender create Mesh node mesh_Body_mat_inside_gauges_0
+03:39:23 | INFO: Blender create Mesh node mesh_Body_mat_leather_0
+03:39:23 | INFO: Blender create Mesh node mesh_Body_mat_inside_panel_0
+03:39:23 | INFO: Blender create Mesh node mesh_Body_mat_salon_0
+03:39:23 | INFO: Blender create Mesh node mesh_Body_mat_rubber_0
+03:39:23 | INFO: Blender create Mesh node mesh_Pedal001_mat_inside_panel_0
+03:39:23 | INFO: Blender create Mesh node mesh_Pedal001_mat_salon_0
+03:39:23 | INFO: Blender create Mesh node mesh_Pedal002_mat_inside_panel_0
+03:39:23 | INFO: Blender create Mesh node mesh_Pedal_003_mat_inside_panel_0
+03:39:23 | INFO: Blender create Mesh node mesh_SteeringWheel_mat_inside_gauges_0
+03:39:23 | INFO: Blender create Mesh node mesh_SteeringWheel_mat_leather_0
+03:39:23 | INFO: Blender create Mesh node mesh_SteeringWheel_mat_inside_panel_0
+03:39:23 | INFO: Blender create Mesh node mesh_SteeringWheel_mat_salon_0
+03:39:23 | INFO: Blender create Mesh node mesh_Gauge_Temp_mat_inside_gauges_0
+03:39:23 | INFO: Blender create Mesh node mesh_Gauge_Speed_mat_inside_gauges_0
+03:39:23 | INFO: Blender create Mesh node mesh_Gauge_RPM_mat_inside_gauges_0
+03:39:23 | INFO: Blender create Mesh node mesh_Gauge_Fuel_mat_inside_gauges_0
+03:39:23 | INFO: Blender create Mesh node mesh_BrakeDiskRL_mat_brakes_0
+03:39:23 | INFO: Blender create Mesh node mesh_BrakeDiskRR_mat_brakes_0
+03:39:23 | INFO: Blender create Mesh node mesh_BrakeDiskFR_mat_brakes_0
+03:39:23 | INFO: Blender create Mesh node mesh_BrakeDiskFL_mat_brakes_0
+03:39:23 | INFO: glTF import finished in 0.91s
+03:39:26 | INFO: Data are loaded, start creating Blender stuff
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Body_Clearcoat_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Body_Metallic_Black_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Body_Black_Diffuse_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Body_Windows_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Body_Side_Mirrors_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Body_Alloy_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Body_Chrome_Red_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Body_Black_Specularless_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Body_Grill_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Body_Chrome_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Whl.000_Tires_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Whl.000_Alloy_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Whl.002_Tires_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Whl.002_Alloy_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Whl.001_Tires_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Whl.001_Alloy_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Whl.003_Tires_0
+03:39:26 | INFO: Blender create Mesh node Mazda_3.Whl.003_Alloy_0
+03:39:26 | INFO: glTF import finished in 0.13s
+03:39:26 | INFO: Data are loaded, start creating Blender stuff
+03:39:26 | INFO: Blender create Mesh node Bak_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Dno_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Dno_1_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Dno_2_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Dno_3_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Vihlop_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Salon_1_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Salon_2_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Salon_3_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Salon_4_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Podkrilok_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Sidenie_1_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Sidenie_2_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Sidenie_3_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Nomer_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Ramka_nomera_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Bolt_low_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Glass_low_glass_0
+03:39:26 | INFO: Blender create Mesh node Fara_1_low_glass_0
+03:39:26 | INFO: Blender create Mesh node Kuzov_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Kapot_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Povorotnik_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Antana_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Omivatel_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Bagajnik_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Bagajnik_zamok_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Bamper_zad_1_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Bamper_zad_2_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Bamper_pered_1_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Bamper_pered_2_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Protivotumanki_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Bamper_pered_3_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Bamper_pered_4_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Dver_1_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Dver_2_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Fara_2_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Fara_lamp_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Fonar_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Plastic_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Dvorniki_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Lable_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Rezina_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Disk_low_Kuzov1_0
+03:39:26 | INFO: Blender create Mesh node Dop_Podveska_Salon_0
+03:39:26 | INFO: Blender create Mesh node Kuzov_Bak_low_Kuzov1_0
+03:39:26 | INFO: glTF import finished in 0.24s
+03:39:27 | INFO: Data are loaded, start creating Blender stuff
+03:39:27 | INFO: Blender create Mesh node Object_0
+03:39:27 | INFO: Blender create Mesh node Object_1
+03:39:27 | INFO: Blender create Mesh node Object_2
+03:39:27 | INFO: Blender create Mesh node Object_3
+03:39:27 | INFO: Blender create Mesh node Object_4
+03:39:27 | INFO: Blender create Mesh node Object_5
+03:39:27 | INFO: Blender create Mesh node Object_6
+03:39:27 | INFO: Blender create Mesh node Object_7
+03:39:27 | INFO: Blender create Mesh node Object_8
+03:39:27 | INFO: Blender create Mesh node Object_9
+03:39:27 | INFO: Blender create Mesh node Object_10
+03:39:27 | INFO: Blender create Mesh node Object_11
+03:39:27 | INFO: Blender create Mesh node Object_12
+03:39:27 | INFO: Blender create Mesh node Object_13
+03:39:27 | INFO: Blender create Mesh node Object_14
+03:39:27 | INFO: Blender create Mesh node Object_15
+03:39:27 | INFO: Blender create Mesh node Object_16
+03:39:27 | INFO: Blender create Mesh node Object_17
+03:39:27 | INFO: Blender create Mesh node Object_18
+03:39:27 | INFO: Blender create Mesh node Object_19
+03:39:27 | INFO: Blender create Mesh node Object_20
+03:39:27 | INFO: Blender create Mesh node Object_21
+03:39:27 | INFO: Blender create Mesh node Object_22
+03:39:27 | INFO: Blender create Mesh node Object_23
+03:39:27 | INFO: Blender create Mesh node Object_24
+03:39:27 | INFO: Blender create Mesh node Object_25
+03:39:27 | INFO: Blender create Mesh node Object_26
+03:39:27 | INFO: Blender create Mesh node Object_27
+03:39:27 | INFO: Blender create Mesh node Object_28
+03:39:27 | INFO: Blender create Mesh node Object_29
+03:39:27 | INFO: Blender create Mesh node Object_30
+03:39:27 | INFO: Blender create Mesh node Object_31
+03:39:27 | INFO: Blender create Mesh node Object_32
+03:39:27 | INFO: Blender create Mesh node Object_33
+03:39:27 | INFO: Blender create Mesh node Object_34
+03:39:27 | INFO: Blender create Mesh node Object_35
+03:39:28 | INFO: Blender create Mesh node Object_36
+03:39:28 | INFO: Blender create Mesh node Object_37
+03:39:28 | INFO: Blender create Mesh node Object_38
+03:39:28 | INFO: Blender create Mesh node Object_39
+03:39:28 | INFO: Blender create Mesh node Object_40
+03:39:28 | INFO: Blender create Mesh node Object_41
+03:39:28 | INFO: Blender create Mesh node Object_42
+03:39:28 | INFO: Blender create Mesh node Object_43
+03:39:28 | INFO: Blender create Mesh node Object_44
+03:39:28 | INFO: glTF import finished in 0.91s
+03:39:30 | INFO: Data are loaded, start creating Blender stuff
+03:39:30 | INFO: Blender create Mesh node duster-11_side_left_blinker_glass_blinker_lamps_0
+03:39:30 | INFO: Blender create Mesh node duster-11_side_right_blinker_blinker_lamps_0
+03:39:30 | INFO: Blender create Mesh node duster-11_rearlamps_glass_rearlights_white_0
+03:39:30 | INFO: Blender create Mesh node duster-11_frontlights_right_blinker_glass_blinker_lamps_0
+03:39:30 | INFO: Blender create Mesh node duster-11_frontlights_left_blinker_glass_blinker_lamps_0
+03:39:30 | INFO: Blender create Mesh node duster-11_frontlamps_glass_front_lamps_0
+03:39:30 | INFO: Blender create Mesh node duster-11_brakelights_glass_brakelights_red_0
+03:39:30 | INFO: Blender create Mesh node duster-11_backlights_right_blinker_glass_back_blinkers_0
+03:39:30 | INFO: Blender create Mesh node duster-11_backlights_left_blinker_glass_back_blinkers_0
+03:39:30 | INFO: Blender create Mesh node duster-11_FR_wheel_metal_0
+03:39:30 | INFO: Blender create Mesh node duster-11_FR_wheel_wheel_rubber_0
+03:39:30 | INFO: Blender create Mesh node duster-11_FR_wheel_brakes_0
+03:39:31 | INFO: Blender create Mesh node duster-11_FR_wheel_metal_dark_0
+03:39:31 | INFO: Blender create Mesh node duster-11_BR_wheel_metal_0
+03:39:31 | INFO: Blender create Mesh node duster-11_BR_wheel_wheel_rubber_0
+03:39:31 | INFO: Blender create Mesh node duster-11_BR_wheel_brakes_0
+03:39:31 | INFO: Blender create Mesh node duster-11_BR_wheel_metal_dark_0
+03:39:31 | INFO: Blender create Mesh node duster-11_BL_wheel_metal_0
+03:39:31 | INFO: Blender create Mesh node duster-11_BL_wheel_wheel_rubber_0
+03:39:31 | INFO: Blender create Mesh node duster-11_BL_wheel_brakes_0
+03:39:31 | INFO: Blender create Mesh node duster-11_BL_wheel_metal_dark_0
+03:39:31 | INFO: Blender create Mesh node duster-11_FL_wheel_metal_0
+03:39:31 | INFO: Blender create Mesh node duster-11_FL_wheel_wheel_rubber_0
+03:39:31 | INFO: Blender create Mesh node duster-11_FL_wheel_brakes_0
+03:39:31 | INFO: Blender create Mesh node duster-11_FL_wheel_metal_dark_0
+03:39:31 | INFO: Blender create Mesh node duster-11_driving_wheel_sits_leather_0
+03:39:31 | INFO: Blender create Mesh node duster-11_interior_sits_leather_0
+03:39:31 | INFO: Blender create Mesh node duster-11_interior_black_plastic_0
+03:39:31 | INFO: Blender create Mesh node duster-11_interior_chrome_0
+03:39:31 | INFO: Blender create Mesh node duster-11_interior_interior_0
+03:39:31 | INFO: Blender create Mesh node duster-11_interior_panel_0
+03:39:31 | INFO: Blender create Mesh node duster-11_backlights_chrome_0
+03:39:31 | INFO: Blender create Mesh node duster-11_backlights_glass_0
+03:39:31 | INFO: Blender create Mesh node duster-11_backlights_black_plastic_0
+03:39:31 | INFO: Blender create Mesh node duster-11_frontlights_chrome_0
+03:39:31 | INFO: Blender create Mesh node duster-11_frontlights_black_plastic_0
+03:39:31 | INFO: Blender create Mesh node duster-11_frontlights_glass_0
+03:39:31 | INFO: Blender create Mesh node duster-11_exterior_black_plastic_0
+03:39:31 | INFO: Blender create Mesh node duster-11_exterior_varnish_0
+03:39:31 | INFO: Blender create Mesh node duster-11_exterior_metal_0
+03:39:31 | INFO: Blender create Mesh node duster-11_exterior_chrome_0
+03:39:31 | INFO: Blender create Mesh node duster-11_exterior_mirror_left_0
+03:39:31 | INFO: Blender create Mesh node duster-11_exterior_glass_0
+03:39:31 | INFO: Blender create Mesh node duster-11_exterior_mirror_right_0
+03:39:31 | INFO: glTF import finished in 0.26s
+03:39:31 | INFO: Data are loaded, start creating Blender stuff
+03:39:31 | INFO: Blender create Mesh node q7-15_backlights_right_blinker_glass_back_blinkers_0
+03:39:31 | INFO: Blender create Mesh node q7-15_backlights_left_blinker_glass_back_blinkers_0
+03:39:31 | INFO: Blender create Mesh node q7-15_rearlamps_glass_rearlights_white_0
+03:39:31 | INFO: Blender create Mesh node q7-15_brakelights_glass_brakelights_red_0
+03:39:31 | INFO: Blender create Mesh node q7-15_backlights_black_plastic_0
+03:39:31 | INFO: Blender create Mesh node q7-15_backlights_glass_0
+03:39:31 | INFO: Blender create Mesh node q7-15_mirror_right_blinker_blinker_lamps_0
+03:39:31 | INFO: Blender create Mesh node q7-15_mirror_right_blinker_glass_blinker_lamps_0
+03:39:31 | INFO: Blender create Mesh node q7-15_mirror_left_blinker_glass_blinker_lamps_0
+03:39:31 | INFO: Blender create Mesh node q7-15_frontlights_right_blinker_glass_blinker_lamps_0
+03:39:31 | INFO: Blender create Mesh node q7-15_frontlights_left_blinker_glass_blinker_lamps_0
+03:39:31 | INFO: Blender create Mesh node q7-15_frontlamps_glass_front_lamps_0
+03:39:31 | INFO: Blender create Mesh node q7-15_frontlights_black_plastic_0
+03:39:31 | INFO: Blender create Mesh node q7-15_frontlights_glass_0
+03:39:31 | INFO: Blender create Mesh node q7-15_frontlights_chrome_0
+03:39:31 | INFO: Blender create Mesh node q7-15_FR_wheel_metal_0
+03:39:31 | INFO: Blender create Mesh node q7-15_FR_wheel_black_plastic_0
+03:39:31 | INFO: Blender create Mesh node q7-15_FR_wheel_chrome_0
+03:39:31 | INFO: Blender create Mesh node q7-15_FR_wheel_wheel_rubber_0
+03:39:31 | INFO: Blender create Mesh node q7-15_FR_wheel_brakes_0
+03:39:31 | INFO: Blender create Mesh node q7-15_FR_wheel_metal_dark_0
+03:39:31 | INFO: Blender create Mesh node q7-15_BR_wheel_metal_0
+03:39:31 | INFO: Blender create Mesh node q7-15_BR_wheel_black_plastic_0
+03:39:31 | INFO: Blender create Mesh node q7-15_BR_wheel_chrome_0
+03:39:31 | INFO: Blender create Mesh node q7-15_BR_wheel_wheel_rubber_0
+03:39:31 | INFO: Blender create Mesh node q7-15_BR_wheel_brakes_0
+03:39:31 | INFO: Blender create Mesh node q7-15_BR_wheel_metal_dark_0
+03:39:31 | INFO: Blender create Mesh node q7-15_BL_wheel_metal_0
+03:39:31 | INFO: Blender create Mesh node q7-15_BL_wheel_black_plastic_0
+03:39:31 | INFO: Blender create Mesh node q7-15_BL_wheel_chrome_0
+03:39:31 | INFO: Blender create Mesh node q7-15_BL_wheel_wheel_rubber_0
+03:39:31 | INFO: Blender create Mesh node q7-15_BL_wheel_brakes_0
+03:39:31 | INFO: Blender create Mesh node q7-15_BL_wheel_metal_dark_0
+03:39:31 | INFO: Blender create Mesh node q7-15_FL_wheel_metal_0
+03:39:31 | INFO: Blender create Mesh node q7-15_FL_wheel_black_plastic_0
+03:39:31 | INFO: Blender create Mesh node q7-15_FL_wheel_chrome_0
+03:39:31 | INFO: Blender create Mesh node q7-15_FL_wheel_wheel_rubber_0
+03:39:31 | INFO: Blender create Mesh node q7-15_FL_wheel_brakes_0
+03:39:31 | INFO: Blender create Mesh node q7-15_FL_wheel_metal_dark_0
+03:39:31 | INFO: Blender create Mesh node q7-15_driving_wheel_sits_leather_0
+03:39:31 | INFO: Blender create Mesh node q7-15_driving_wheel_black_plastic_0
+03:39:31 | INFO: Blender create Mesh node q7-15_interior_black_plastic_0
+03:39:31 | INFO: Blender create Mesh node q7-15_interior_interior_0
+03:39:31 | INFO: Blender create Mesh node q7-15_interior_panel_0
+03:39:31 | INFO: Blender create Mesh node q7-15_interior_metal_0
+03:39:31 | INFO: Blender create Mesh node q7-15_interior_sits_leather_0
+03:39:31 | INFO: Blender create Mesh node q7-15_interior_chrome_0
+03:39:31 | INFO: Blender create Mesh node q7-15_exterior_varnish_0
+03:39:31 | INFO: Blender create Mesh node q7-15_exterior_black_plastic_0
+03:39:31 | INFO: Blender create Mesh node q7-15_exterior_metal_0
+03:39:31 | INFO: Blender create Mesh node q7-15_exterior_chrome_0
+03:39:31 | INFO: Blender create Mesh node q7-15_exterior_glass_0
+03:39:31 | INFO: Blender create Mesh node q7-15_exterior_mirror_left_0
+03:39:31 | INFO: Blender create Mesh node q7-15_exterior_mirror_right_0
+03:39:31 | INFO: glTF import finished in 0.31s
+03:39:32 | INFO: Data are loaded, start creating Blender stuff
+03:39:32 | INFO: Blender create Mesh node tucson-15_FR_wheel_metal_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_FR_wheel_black_plastic_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_FR_wheel_chrome_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_FR_wheel_brakes_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_FR_wheel_metal_dark_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_FR_wheel_wheel_rubber_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_BR_wheel_metal_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_BR_wheel_black_plastic_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_BR_wheel_chrome_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_BR_wheel_brakes_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_BR_wheel_metal_dark_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_BR_wheel_wheel_rubber_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_BL_wheel_metal_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_BL_wheel_black_plastic_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_BL_wheel_chrome_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_BL_wheel_brakes_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_BL_wheel_metal_dark_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_BL_wheel_wheel_rubber_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_rearlamps_glass_rearlights_white_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_back_right_blinker_glass_back_blinkers_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_back_left_blinker_glass_back_blinkers_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_backlights_black_plastic_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_backlights_chrome_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_backlights_glass_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_brakelights_glass_brakelights_red_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_mirror_right_blinker_glass_blinker_lamps_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_mirror_left_blinker_glass_blinker_lamps_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_frontlights_right_blinker_glass_blinker_lamps_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_frontlights_left_blinker_glass_blinker_lamps_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_frontlamps_glass_front_lamps_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_frontlights_black_plastic_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_frontlights_chrome_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_frontlights_glass_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_driving_wheel_sits_leather_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_driving_wheel_panel_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_driving_wheel_black_plastic_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_interior_black_plastic_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_interior_interior_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_interior_panel_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_interior_sits_leather_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_interior_chrome_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_FL_wheel_metal_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_FL_wheel_black_plastic_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_FL_wheel_chrome_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_FL_wheel_brakes_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_FL_wheel_metal_dark_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_FL_wheel_wheel_rubber_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_exterior_varnish_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_exterior_chrome_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_exterior_black_plastic_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_exterior_metal_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_exterior_mirror_left_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_exterior_glass_0
+03:39:32 | INFO: Blender create Mesh node tucson-15_exterior_mirror_right_0
+03:39:32 | INFO: glTF import finished in 0.32s
+03:39:33 | INFO: Data are loaded, start creating Blender stuff
+03:39:33 | INFO: Blender create Mesh node Object_0
+03:39:33 | INFO: Blender create Mesh node Object_1
+03:39:33 | INFO: Blender create Mesh node Object_2
+03:39:33 | INFO: Blender create Mesh node Object_3
+03:39:33 | INFO: Blender create Mesh node Object_4
+03:39:33 | INFO: Blender create Mesh node Object_5
+03:39:33 | INFO: Blender create Mesh node Object_6
+03:39:33 | INFO: Blender create Mesh node Object_7
+03:39:33 | INFO: Blender create Mesh node Object_8
+03:39:33 | INFO: Blender create Mesh node Object_9
+03:39:33 | INFO: Blender create Mesh node Object_10
+03:39:33 | INFO: Blender create Mesh node Object_11
+03:39:33 | INFO: Blender create Mesh node Object_12
+03:39:33 | INFO: Blender create Mesh node Object_13
+03:39:33 | INFO: Blender create Mesh node Object_14
+03:39:33 | INFO: Blender create Mesh node Object_15
+03:39:33 | INFO: Blender create Mesh node Object_16
+03:39:33 | INFO: Blender create Mesh node Object_17
+03:39:33 | INFO: Blender create Mesh node Object_18
+03:39:33 | INFO: Blender create Mesh node Object_19
+03:39:33 | INFO: Blender create Mesh node Object_20
+03:39:33 | INFO: Blender create Mesh node Object_21
+03:39:33 | INFO: Blender create Mesh node Object_22
+03:39:33 | INFO: Blender create Mesh node Object_23
+03:39:33 | INFO: Blender create Mesh node Object_24
+03:39:33 | INFO: Blender create Mesh node Object_25
+03:39:33 | INFO: Blender create Mesh node Object_26
+03:39:33 | INFO: Blender create Mesh node Object_27
+03:39:33 | INFO: Blender create Mesh node Object_28
+03:39:33 | INFO: Blender create Mesh node Object_29
+03:39:33 | INFO: Blender create Mesh node Object_30
+03:39:33 | INFO: Blender create Mesh node Object_31
+03:39:33 | INFO: Blender create Mesh node Object_32
+03:39:33 | INFO: Blender create Mesh node Object_33
+03:39:33 | INFO: Blender create Mesh node Object_34
+03:39:33 | INFO: Blender create Mesh node Object_35
+03:39:33 | INFO: Blender create Mesh node Object_36
+03:39:33 | INFO: Blender create Mesh node Object_37
+03:39:33 | INFO: Blender create Mesh node Object_38
+03:39:33 | INFO: Blender create Mesh node Object_39
+03:39:33 | INFO: Blender create Mesh node Object_40
+03:39:33 | INFO: Blender create Mesh node Object_41
+03:39:33 | INFO: Blender create Mesh node Object_42
+03:39:33 | INFO: Blender create Mesh node Object_43
+03:39:33 | INFO: Blender create Mesh node Object_44
+03:39:33 | INFO: Blender create Mesh node Object_45
+03:39:33 | INFO: Blender create Mesh node Object_46
+03:39:33 | INFO: Blender create Mesh node Object_47
+03:39:33 | INFO: Blender create Mesh node Object_48
+03:39:33 | INFO: Blender create Mesh node Object_49
+03:39:33 | INFO: Blender create Mesh node Object_50
+03:39:33 | INFO: Blender create Mesh node Object_51
+03:39:33 | INFO: Blender create Mesh node Object_52
+03:39:33 | INFO: Blender create Mesh node Object_53
+03:39:33 | INFO: Blender create Mesh node Object_54
+03:39:33 | INFO: Blender create Mesh node Object_55
+03:39:33 | INFO: Blender create Mesh node Object_56
+03:39:33 | INFO: Blender create Mesh node Object_57
+03:39:33 | INFO: Blender create Mesh node Object_58
+03:39:33 | INFO: glTF import finished in 0.51s
+03:39:35 | INFO: Data are loaded, start creating Blender stuff
+03:39:35 | INFO: Blender create Mesh node ducato-14_brakelights_glass_brakelights_red_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_backlights_right_blinker_glass_back_blinkers_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_backlights_left_blinker_glass_back_blinkers_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_rearlamps_glass_rearlights_white_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_backlights_chrome_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_backlights_black_plastic_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_backlights_glass_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_mirror_right_blinker_glass_blinker_lamps_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_mirror_left_blinker_glass_blinker_lamps_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_frontlights_right_blinker_glass_blinker_lamps_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_frontlights_left_blinker_glass_blinker_lamps_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_frontlamps_glass_front_lamps_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_frontlights_black_plastic_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_frontlights_glass_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_frontlights_chrome_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_driving_wheel_sits_leather_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_driving_wheel_black_plastic_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_interior_interior_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_interior_varnish_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_interior_black_plastic_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_interior_panel_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_interior_metal_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_interior_sits_leather_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_FR_wheel_metal_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_FR_wheel_black_plastic_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_FR_wheel_chrome_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_FR_wheel_wheel_rubber_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_FR_wheel_brakes_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_FR_wheel_metal_dark_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_BR_wheel_metal_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_BR_wheel_black_plastic_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_BR_wheel_chrome_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_BR_wheel_wheel_rubber_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_BR_wheel_brakes_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_BR_wheel_metal_dark_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_BL_wheel_metal_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_BL_wheel_black_plastic_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_BL_wheel_chrome_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_BL_wheel_wheel_rubber_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_BL_wheel_brakes_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_BL_wheel_metal_dark_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_FL_wheel_metal_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_FL_wheel_black_plastic_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_FL_wheel_chrome_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_FL_wheel_wheel_rubber_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_FL_wheel_brakes_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_FL_wheel_metal_dark_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_exterior_black_plastic_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_exterior_varnish_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_exterior_metal_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_exterior_glass_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_exterior_chrome_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_exterior_mirror_left_0
+03:39:35 | INFO: Blender create Mesh node ducato-14_exterior_mirror_right_0
+03:39:35 | INFO: glTF import finished in 0.34s
+03:39:36 | INFO: Data are loaded, start creating Blender stuff
+03:39:36 | INFO: Blender create Mesh node body_bodycolor_0
+03:39:36 | INFO: Blender create Mesh node Windshield_UCB_GLASS_CLEAN_0
+03:39:36 | INFO: Blender create Mesh node Headlights_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Taillights_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node wheel_FL_wheel_truck_stamp_0
+03:39:36 | INFO: Blender create Mesh node wheel_FL_tier_1o_0
+03:39:36 | INFO: Blender create Mesh node wheel_RL_tier_1o_0
+03:39:36 | INFO: Blender create Mesh node wheel_RL_wheel_truck_stamp_0
+03:39:36 | INFO: Blender create Mesh node wheel_RR_tier_1o_0
+03:39:36 | INFO: Blender create Mesh node wheel_RR_wheel_truck_stamp_0
+03:39:36 | INFO: Blender create Mesh node wheel_FR_wheel_truck_stamp_0
+03:39:36 | INFO: Blender create Mesh node wheel_FR_tier_1o_0
+03:39:36 | INFO: Blender create Mesh node Sweepers_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Windshield_trim_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Door_inner_Left_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Cargodoor_left_inner_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Cargo_box_Frame_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Frame_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Exhaust_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Bottom_stuff_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Door_Glass_Left_UCB_GLASS_CLEAN_0
+03:39:36 | INFO: Blender create Mesh node Bottom_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Bumper_front_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Grill_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Glass_Turnsignal_Front_krmlgtbdy85_headlights_0
+03:39:36 | INFO: Blender create Mesh node Headlights_Glass_krmlgtbdy85_headlights_0
+03:39:36 | INFO: Blender create Mesh node Brakelights_Glass_krmlgtbdy85_headlights_0
+03:39:36 | INFO: Blender create Mesh node Turnsignals_glass_rear_krmlgtbdy85_headlights_0
+03:39:36 | INFO: Blender create Mesh node Stoplights_Glass_krmlgtbdy85_headlights_0
+03:39:36 | INFO: Blender create Mesh node Numberplate_Front_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Spare_tire_tier_1o_0
+03:39:36 | INFO: Blender create Mesh node Badge_grill_GENERIC_BADGES_0
+03:39:36 | INFO: Blender create Mesh node Badge_body_GENERIC_BADGES_0
+03:39:36 | INFO: Blender create Mesh node Cargo_box_bodycolor_0
+03:39:36 | INFO: Blender create Mesh node Door_Left_bodycolor_0
+03:39:36 | INFO: Blender create Mesh node Doorcard_left_GEN4DR_INTERIOR_0
+03:39:36 | INFO: Blender create Mesh node Interior_GEN4DR_INTERIOR_0
+03:39:36 | INFO: Blender create Mesh node Steering_column_GEN4DR_INTERIOR_0
+03:39:36 | INFO: Blender create Mesh node Steering_wheel_GEN4DR_INTERIOR_0
+03:39:36 | INFO: Blender create Mesh node Gearknob_GEN4DR_INTERIOR_0
+03:39:36 | INFO: Blender create Mesh node Dashboard_GEN4DR_INTERIOR_0
+03:39:36 | INFO: Blender create Mesh node Seats_GEN4DR_INTERIOR_0
+03:39:36 | INFO: Blender create Mesh node Sidemirror_left_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Sidemirror_Right_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Door_Right_bodycolor_0
+03:39:36 | INFO: Blender create Mesh node Door_Glass_Right_UCB_GLASS_CLEAN_0
+03:39:36 | INFO: Blender create Mesh node Door_inner_Right_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Doorcard_Right_GEN4DR_INTERIOR_0
+03:39:36 | INFO: Blender create Mesh node Suspension_rear_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Suspension_Front_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Bumper_rear_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Cargodoor_left_bodycolor_0
+03:39:36 | INFO: Blender create Mesh node Cargodoor_right_inner_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Cargodoor_right_bodycolor_0
+03:39:36 | INFO: Blender create Mesh node Cargobox_inner_UCB_BOTTOM_0
+03:39:36 | INFO: Blender create Mesh node Numberplate_front_Numberplates_0
+03:39:36 | INFO: Blender create Mesh node Numberplate_rear_Numberplates_0
+03:39:36 | INFO: glTF import finished in 0.34s
+03:39:37 | INFO: Data are loaded, start creating Blender stuff
+03:39:37 | INFO: Blender create Mesh node BODY_BODY_0
+03:39:37 | INFO: Blender create Mesh node interior_VOID_0
+03:39:37 | INFO: Blender create Mesh node bottom_BOTTOM_0
+03:39:37 | INFO: Blender create Mesh node bottom_07 - Default_0
+03:39:37 | INFO: Blender create Mesh node LIGHTS_LIGHT_0
+03:39:37 | INFO: Blender create Mesh node LIGHTS_LIGHTS_GLASS_0
+03:39:37 | INFO: Blender create Mesh node GLASS_GLASS_0
+03:39:37 | INFO: Blender create Mesh node CABIN_PLASTIC_PLASTIC_0
+03:39:37 | INFO: Blender create Mesh node CABIN_PLASTIC_METALL_0
+03:39:37 | INFO: Blender create Mesh node BOX_METAL_METALL_0
+03:39:37 | INFO: Blender create Mesh node wheel_01_RIM_0
+03:39:37 | INFO: Blender create Mesh node wheel_01_TIRE_0
+03:39:37 | INFO: Blender create Mesh node wheel_02_TIRE_0
+03:39:37 | INFO: Blender create Mesh node wheel_02_RIM_0
+03:39:37 | INFO: Blender create Mesh node wheel_003_TIRE_0
+03:39:37 | INFO: Blender create Mesh node wheel_003_RIM_0
+03:39:37 | INFO: Blender create Mesh node wheel_004_RIM_0
+03:39:37 | INFO: Blender create Mesh node wheel_004_TIRE_0
+03:39:37 | INFO: Blender create Mesh node BUMPER_FRONT_INNER_BOTTOM_0
+03:39:37 | INFO: Blender create Mesh node BUMPER_FRONT_PLASTIC_0
+03:39:37 | INFO: glTF import finished in 0.18s
+03:39:38 | INFO: Data are loaded, start creating Blender stuff
+03:39:38 | INFO: Blender create Mesh node Object_0
+03:39:38 | INFO: Blender create Mesh node Object_1
+03:39:38 | INFO: Blender create Mesh node Object_2
+03:39:38 | INFO: Blender create Mesh node Object_3
+03:39:38 | INFO: Blender create Mesh node Object_4
+03:39:38 | INFO: Blender create Mesh node Object_5
+03:39:38 | INFO: Blender create Mesh node Object_6
+03:39:38 | INFO: Blender create Mesh node Object_7
+03:39:38 | INFO: Blender create Mesh node Object_8
+03:39:38 | INFO: Blender create Mesh node Object_9
+03:39:38 | INFO: Blender create Mesh node Object_10
+03:39:38 | INFO: Blender create Mesh node Object_11
+03:39:38 | INFO: Blender create Mesh node Object_12
+03:39:38 | INFO: Blender create Mesh node Object_13
+03:39:38 | INFO: Blender create Mesh node Object_14
+03:39:38 | INFO: Blender create Mesh node Object_15
+03:39:38 | INFO: Blender create Mesh node Object_16
+03:39:38 | INFO: Blender create Mesh node Object_17
+03:39:38 | INFO: Blender create Mesh node Object_18
+03:39:38 | INFO: Blender create Mesh node Object_19
+03:39:38 | INFO: Blender create Mesh node Object_20
+03:39:38 | INFO: Blender create Mesh node Object_21
+03:39:38 | INFO: Blender create Mesh node Object_22
+03:39:38 | INFO: Blender create Mesh node Object_23
+03:39:38 | INFO: Blender create Mesh node Object_24
+03:39:38 | INFO: Blender create Mesh node Object_25
+03:39:38 | INFO: Blender create Mesh node Object_26
+03:39:38 | INFO: Blender create Mesh node Object_27
+03:39:38 | INFO: Blender create Mesh node Object_28
+03:39:38 | INFO: Blender create Mesh node Object_29
+03:39:38 | INFO: Blender create Mesh node Object_30
+03:39:38 | INFO: Blender create Mesh node Object_31
+03:39:38 | INFO: Blender create Mesh node Object_32
+03:39:38 | INFO: Blender create Mesh node Object_33
+03:39:38 | INFO: glTF import finished in 0.33s
+cars on the move 136
+03:40:02 | INFO: Data are loaded, start creating Blender stuff
+03:40:02 | INFO: Blender create Mesh node Object_0
+03:40:02 | INFO: Blender create Mesh node Object_1
+03:40:02 | INFO: Blender create Mesh node Object_2
+03:40:02 | INFO: glTF import finished in 0.20s
+03:40:03 | INFO: Data are loaded, start creating Blender stuff
+03:40:03 | INFO: Blender create Mesh node Plane003_Main Body_0
+03:40:03 | INFO: Blender create Mesh node Plane003_SmallParts_0
+03:40:03 | INFO: Blender create Mesh node Plane003_Lamp & Glass_0
+03:40:03 | INFO: Blender create Mesh node Plane003_Glass_0
+03:40:03 | INFO: Blender create Mesh node Plane003_Tire_0
+03:40:03 | INFO: Blender create Mesh node Sphere001_SmallParts_0
+03:40:03 | INFO: Blender create Mesh node Sphere001_Main Body_0
+03:40:03 | INFO: Blender create Mesh node Sphere001_Glass_0
+03:40:03 | INFO: Blender create Mesh node Sphere001_Tire_0
+03:40:03 | INFO: Blender create Mesh node Sticker_Sticker_0
+03:40:03 | INFO: glTF import finished in 0.30s
+signs and scooters 14
+cars 304
+bricks 7354 arch 144
+03:40:13 | INFO: Data are loaded, start creating Blender stuff
+03:40:13 | INFO: Blender create Mesh node exterior_aircon_unit
+03:40:13 | INFO: Blender create Mesh node exterior_aircon_unit_rusted
+03:40:13 | INFO: glTF import finished in 0.14s
+tiles 121863
+03:40:15 | INFO: Data are loaded, start creating Blender stuff
+03:40:15 | INFO: Blender create Mesh node Cube.070
+03:40:15 | INFO: Blender create Mesh node Cube.071
+03:40:15 | INFO: Blender create Mesh node Cube.068
+03:40:15 | INFO: Blender create Mesh node Cube.069
+03:40:15 | INFO: Blender create Mesh node Cube.064
+03:40:15 | INFO: Blender create Mesh node Cube.065
+03:40:15 | INFO: Blender create Mesh node Cube.067
+03:40:16 | INFO: glTF import finished in 0.94s
+carpet 141831
+03:40:22 | INFO: Data are loaded, start creating Blender stuff
+03:40:22 | INFO: Blender create Mesh node Plane.003
+03:40:22 | INFO: glTF import finished in 0.12s
+03:40:39 | INFO: Data are loaded, start creating Blender stuff
+03:40:39 | INFO: Blender create Mesh node Bag_Default_0
+03:40:39 | INFO: glTF import finished in 0.19s
+03:40:39 | INFO: Data are loaded, start creating Blender stuff
+03:40:39 | INFO: Blender create Mesh node LeatherThings_Low_02 - Default_0
+03:40:39 | INFO: Blender create Mesh node StrapForBuckle_Low_02 - Default_0
+03:40:39 | INFO: Blender create Mesh node ShoulderStraps_Low_02 - Default_0
+03:40:39 | INFO: Blender create Mesh node BottomLeather_Low_02 - Default_0
+03:40:39 | INFO: Blender create Mesh node CanvasStraps_Low_02 - Default_0
+03:40:39 | INFO: Blender create Mesh node LeatherTag_Low_02 - Default_0
+03:40:39 | INFO: Blender create Mesh node Body_Low_02 - Default_0
+03:40:39 | INFO: Blender create Mesh node RightPocket_Low_02 - Default_0
+03:40:40 | INFO: Blender create Mesh node TopFlap_Low_02 - Default_0
+03:40:40 | INFO: Blender create Mesh node FrontPocket_Low_02 - Default_0
+03:40:40 | INFO: Blender create Mesh node FrontPocketFlap_Low_02 - Default_0
+03:40:40 | INFO: Blender create Mesh node LeftPocket_Low_02 - Default_0
+03:40:40 | INFO: Blender create Mesh node RightPocketFlap_Low_02 - Default_0
+03:40:40 | INFO: Blender create Mesh node LeftPocketFlap_Low_02 - Default_0
+03:40:40 | INFO: Blender create Mesh node ShoulderStraps_Low001_02 - Default_0
+03:40:40 | INFO: Blender create Mesh node StrapForBuckle_Low001_02 - Default_0
+03:40:40 | INFO: Blender create Mesh node Buckle02_Low002_02 - Default_0
+03:40:40 | INFO: Blender create Mesh node Object001_02 - Default_0
+03:40:40 | INFO: Blender create Mesh node LongBuckle_Low001_02 - Default_0
+03:40:40 | INFO: Blender create Mesh node LongBuckle_Low002_02 - Default_0
+03:40:40 | INFO: Blender create Mesh node BottomLeather_Low001_02 - Default_0
+03:40:40 | INFO: glTF import finished in 0.73s
+03:40:42 | INFO: Data are loaded, start creating Blender stuff
+03:40:42 | INFO: Blender create Mesh node Bag_Default_0
+03:40:42 | INFO: glTF import finished in 0.19s
+03:40:43 | INFO: Data are loaded, start creating Blender stuff
+03:40:43 | INFO: Blender create Mesh node bag_r_low_main bag_0
+03:40:43 | INFO: glTF import finished in 0.22s
+03:40:43 | INFO: Data are loaded, start creating Blender stuff
+03:40:43 | INFO: Blender create Mesh node LeatherThings_Low_02 - Default_0
+03:40:43 | INFO: Blender create Mesh node StrapForBuckle_Low_02 - Default_0
+03:40:43 | INFO: Blender create Mesh node ShoulderStraps_Low_02 - Default_0
+03:40:43 | INFO: Blender create Mesh node BottomLeather_Low_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node CanvasStraps_Low_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node LeatherTag_Low_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node Body_Low_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node RightPocket_Low_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node TopFlap_Low_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node FrontPocket_Low_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node FrontPocketFlap_Low_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node LeftPocket_Low_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node RightPocketFlap_Low_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node LeftPocketFlap_Low_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node ShoulderStraps_Low001_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node StrapForBuckle_Low001_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node Buckle02_Low002_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node Object001_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node LongBuckle_Low001_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node LongBuckle_Low002_02 - Default_0
+03:40:44 | INFO: Blender create Mesh node BottomLeather_Low001_02 - Default_0
+03:40:44 | INFO: glTF import finished in 0.71s
+03:40:46 | INFO: Data are loaded, start creating Blender stuff
+03:40:46 | INFO: Blender create Mesh node bag_r_low_main bag_0
+03:40:47 | INFO: glTF import finished in 0.24s
+people 194
+ivy 25495
+03:40:54 | INFO: Data are loaded, start creating Blender stuff
+03:40:54 | INFO: Blender create Mesh node Object_0
+03:40:55 | INFO: Blender create Mesh node Object_1
+03:40:55 | INFO: Blender create Mesh node Object_2
+03:40:55 | INFO: glTF import finished in 0.61s
+unlit -> material0001
+unlit -> material0002
+unlit -> material0000
+03:40:57 | INFO: Data are loaded, start creating Blender stuff
+03:40:57 | INFO: Blender create Mesh node potatos_Default OBJ.005_0
+03:40:58 | INFO: glTF import finished in 0.25s
+03:40:58 | INFO: Data are loaded, start creating Blender stuff
+03:40:58 | INFO: Blender create Mesh node  Pear Crate_Pear Crate_0
+03:40:59 | INFO: glTF import finished in 0.22s
+03:40:59 | INFO: Data are loaded, start creating Blender stuff
+03:40:59 | INFO: Blender create Mesh node Object_0
+03:40:59 | INFO: Blender create Mesh node Object_1
+03:40:59 | INFO: Blender create Mesh node Object_2
+03:40:59 | INFO: Blender create Mesh node Object_3
+03:40:59 | INFO: Blender create Mesh node Object_4
+03:40:59 | INFO: Blender create Mesh node Object_5
+03:41:00 | INFO: Blender create Mesh node Object_6
+03:41:00 | INFO: glTF import finished in 0.70s
+03:41:02 | INFO: Data are loaded, start creating Blender stuff
+03:41:02 | INFO: Blender create Mesh node Object_0
+03:41:02 | INFO: Blender create Mesh node Object_1
+03:41:02 | INFO: Blender create Mesh node Object_2
+03:41:02 | INFO: Blender create Mesh node Object_3
+03:41:03 | INFO: Blender create Mesh node Object_4
+03:41:03 | INFO: Blender create Mesh node Object_5
+03:41:03 | INFO: Blender create Mesh node Object_6
+03:41:03 | INFO: glTF import finished in 1.26s
+03:41:09 | INFO: Data are loaded, start creating Blender stuff
+03:41:09 | INFO: Blender create Mesh node Object_0
+03:41:09 | INFO: Blender create Mesh node Object_1
+03:41:10 | INFO: glTF import finished in 0.54s
+03:41:11 | INFO: Data are loaded, start creating Blender stuff
+03:41:11 | INFO: Blender create Mesh node Object_0
+03:41:11 | INFO: Blender create Mesh node Object_1
+03:41:11 | INFO: glTF import finished in 0.42s
+03:41:13 | INFO: Data are loaded, start creating Blender stuff
+03:41:13 | INFO: Blender create Mesh node Object_0
+03:41:13 | INFO: glTF import finished in 0.27s
+03:41:14 | INFO: Data are loaded, start creating Blender stuff
+03:41:14 | INFO: Blender create Mesh node Object_0
+03:41:14 | INFO: Blender create Mesh node Object_1
+03:41:14 | INFO: glTF import finished in 0.28s
+03:41:15 | INFO: Data are loaded, start creating Blender stuff
+03:41:15 | INFO: Blender create Mesh node Object_0
+03:41:15 | INFO: Blender create Mesh node Object_1
+03:41:15 | INFO: Blender create Mesh node Object_2
+03:41:16 | INFO: glTF import finished in 0.49s
+wares 543 tables 106 rooms 53
+litter 9846
+strays removed 40
+03:41:19 | INFO: Data are loaded, start creating Blender stuff
+03:41:19 | INFO: Blender create Mesh node Object_0
+03:41:19 | INFO: Blender create Mesh node Object_1
+03:41:19 | INFO: Blender create Mesh node Object_2
+03:41:19 | INFO: glTF import finished in 0.39s
+03:41:21 | INFO: Data are loaded, start creating Blender stuff
+03:41:21 | INFO: Blender create Mesh node Plane003_Main Body_0
+03:41:21 | INFO: Blender create Mesh node Plane003_SmallParts_0
+03:41:21 | INFO: Blender create Mesh node Plane003_Lamp & Glass_0
+03:41:21 | INFO: Blender create Mesh node Plane003_Glass_0
+03:41:21 | INFO: Blender create Mesh node Plane003_Tire_0
+03:41:21 | INFO: Blender create Mesh node Sphere001_SmallParts_0
+03:41:21 | INFO: Blender create Mesh node Sphere001_Main Body_0
+03:41:21 | INFO: Blender create Mesh node Sphere001_Glass_0
+03:41:21 | INFO: Blender create Mesh node Sphere001_Tire_0
+03:41:21 | INFO: Blender create Mesh node Sticker_Sticker_0
+03:41:21 | INFO: glTF import finished in 0.67s
+03:41:23 | INFO: Data are loaded, start creating Blender stuff
+03:41:23 | INFO: Blender create Mesh node BIKE_BIKE_0
+03:41:23 | INFO: Blender create Mesh node HEAD_BIKE_0
+03:41:23 | INFO: Blender create Mesh node REAR_BIKE_0
+03:41:24 | INFO: glTF import finished in 0.32s
+unlit -> BIKE
+03:41:24 | INFO: Data are loaded, start creating Blender stuff
+03:41:24 | INFO: Blender create Mesh node Cube.002_BODY_MAIN_0
+03:41:24 | INFO: Blender create Mesh node Cube.002_RUBBER_A_0
+03:41:24 | INFO: Blender create Mesh node Cube.002_LEATHER_A_0
+03:41:24 | INFO: Blender create Mesh node Cube.002_BODY_SEC_0
+03:41:25 | INFO: Blender create Mesh node Cube.002_BODY_SEC_0
+03:41:25 | INFO: Blender create Mesh node Cube.002_EMISSIVE_A_0
+03:41:25 | INFO: Blender create Mesh node Cube.002_RUBBER_B_0
+03:41:25 | INFO: Blender create Mesh node Cube.002_EMISSIVE_B_0
+03:41:25 | INFO: Blender create Mesh node Cube.002_TEXTURED_PROPS_0
+03:41:25 | INFO: Blender create Mesh node Cube.002_EMISSIVE_C_0
+03:41:25 | INFO: Blender create Mesh node Cylinder__0
+03:41:25 | INFO: glTF import finished in 0.77s
+03:41:27 | INFO: Data are loaded, start creating Blender stuff
+03:41:27 | INFO: Blender create Mesh node frame__0
+03:41:27 | INFO: Blender create Mesh node stearing___0
+03:41:27 | INFO: Blender create Mesh node stearing__2__0
+03:41:27 | INFO: Blender create Mesh node Cylinder__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_2__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_3__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_4__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_5__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_6__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_7__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_8__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_9__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_10__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_11__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_12__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_13__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_14__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_15__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_16__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_17__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_18__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_19__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_20__0
+03:41:27 | INFO: Blender create Mesh node Cylinder_21__0
+03:41:28 | INFO: Blender create Mesh node stearing__1__0
+03:41:28 | INFO: Blender create Mesh node motor__0
+03:41:28 | INFO: Blender create Mesh node kickstand__0
+03:41:28 | INFO: Blender create Mesh node rear_wheel__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_22__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_23__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_24__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_25__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_26__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_27__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_28__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_29__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_30__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_31__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_32__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_33__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_34__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_35__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_36__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_37__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_38__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_39__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_40__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_41__0
+03:41:28 | INFO: Blender create Mesh node Cylinder_42__0
+03:41:28 | INFO: Blender create Mesh node shock__0
+03:41:28 | INFO: Blender create Mesh node shock_2__0
+03:41:28 | INFO: glTF import finished in 1.66s
+03:41:35 | INFO: Data are loaded, start creating Blender stuff
+03:41:35 | INFO: Blender create Mesh node Object_0
+03:41:35 | INFO: glTF import finished in 0.29s
+plates 70
+garments 711
+forecourt: scooters 37
+fill 2489
+thinned gn0_lv 129717 to 80424
+thinned gn1_lv 81786 to 50707
+thinned gn2_lv 90528 to 56127
+thinned gn3_lv 26540 to 16455
+thinned gn4_lv 62233 to 38584
+spurs gn0_lv 129717 -> 152864
+spurs gn1_lv 81786 -> 96249
+spurs gn2_lv 90528 -> 106625
+spurs gn3_lv 26540 -> 31340
+spurs gn4_lv 62233 -> 73428
+at the gate 10 gone
+too close 104
+beyond the arch 10 gone, as the other scene has them: [-95.4, -83.0, -84.4, -87.8, -70.5]
+heads that turn 22
+people kept 67 of 194
+falling 1467
+flutter [152864, 96249, 106625, 31340, 73428]
+at the origin basket basket [-0.26 -0.2  -0.22] [0.28 0.27 0.43]
+at the origin basket.003 basket.003 [-0.38 -0.36 -0.22] [0.32 0.24 0.44]
+at the origin basket.012 basket.012 [-0.29 -0.28 -0.22] [0.23 0.28 0.44]
+at the origin basket.013 basket.013 [-0.36 -0.32 -0.22] [0.32 0.25 0.39]
+at the origin basket.014 basket.014 [-0.23 -0.22 -0.22] [0.32 0.31 0.39]
+at the origin beanie beanie [-0.11 -0.1  -0.04] [0.11 0.1  0.12]
+at the origin beanie.001 beanie.001 [-0.11 -0.1  -0.04] [0.11 0.1  0.12]
+at the origin beanie.002 beanie.002 [-0.11 -0.1  -0.04] [0.11 0.1  0.12]
+at the origin beanie.003 beanie.003 [-0.11 -0.1  -0.04] [0.11 0.1  0.12]
+at the origin beanie.006 beanie.001 [-0.11 -0.1  -0.04] [0.11 0.1  0.12]
+at the origin beanie.022 beanie.002 [-0.11 -0.1  -0.04] [0.11 0.1  0.12]
+at the origin beanie.023 beanie [-0.11 -0.1  -0.04] [0.11 0.1  0.12]
+at the origin beanie.025 beanie [-0.11 -0.1  -0.04] [0.11 0.1  0.12]
+at the origin Business_Female_02_138 Business_Female_02_138 [-0.28 -0.23 -0.  ] [0.32 0.34 1.73]
+at the origin Business_Female_02_155 Business_Female_02_155 [-0.3  -0.23 -0.09] [0.33 0.36 1.73]
+at the origin Business_Female_02_240 Business_Female_02_240 [-0.3  -0.24 -0.09] [0.29 0.36 1.73]
+at the origin cyp0 cyp0 [-2.08 -2.03 -0.41] [ 2.05  2.04 13.13]
+at the origin cyp2 cyp2 [-2.39 -2.38 -0.4 ] [ 2.18  2.12 11.12]
+at the origin Female_Adult_01_110 Female_Adult_01_110 [-0.27 -0.22 -0.  ] [0.31 0.32 1.74]
+at the origin Female_Adult_01_123 Female_Adult_01_123 [-0.29 -0.27 -0.  ] [0.32 0.26 1.74]
+at the origin Female_Adult_01_156 Female_Adult_01_156 [-0.29 -0.24 -0.  ] [0.28 0.35 1.74]
+at the origin Female_Adult_01_243 Female_Adult_01_243 [-0.29 -0.17 -0.  ] [0.3  0.32 1.74]
+at the origin Female_Adult_01_274 Female_Adult_01_274 [-0.29 -0.19 -0.01] [0.27 0.23 1.74]
+at the origin Female_Adult_04_106 Female_Adult_04_106 [-0.29 -0.23 -0.  ] [0.3  0.32 1.77]
+at the origin Female_Adult_04_223 Female_Adult_04_223 [-0.27 -0.21 -0.  ] [0.28 0.26 1.77]
+at the origin Female_Adult_04_254 Female_Adult_04_254 [-0.28 -0.22 -0.  ] [0.27 0.26 1.77]
+at the origin Female_Adult_04_294 Female_Adult_04_294 [-0.44 -0.2   0.  ] [0.33 0.19 1.76]
+at the origin Female_Adult_05_111 Female_Adult_05_111 [-0.24 -0.18 -0.  ] [0.26 0.31 1.73]
+at the origin Female_Adult_05_125 Female_Adult_05_125 [-0.27 -0.24 -0.  ] [0.26 0.31 1.73]
+at the origin Female_Adult_05_228 Female_Adult_05_228 [-0.25 -0.25 -0.  ] [0.27 0.31 1.73]
+at the origin Female_Adult_05_244 Female_Adult_05_244 [-0.24 -0.22 -0.  ] [0.26 0.31 1.73]
+at the origin Female_Adult_08_103 Female_Adult_08_103 [-0.28 -0.23 -0.  ] [0.3  0.32 1.73]
+at the origin Female_Adult_08_148 Female_Adult_08_148 [-0.26 -0.2  -0.02] [0.29 0.31 1.74]
+at the origin Female_Adult_08_284 Female_Adult_08_284 [-0.32 -0.32  0.  ] [0.26 0.19 1.72]
+at the origin Female_Adult_09_104 Female_Adult_09_104 [-0.29 -0.16 -0.  ] [0.28 0.32 1.73]
+at the origin Female_Adult_09_129 Female_Adult_09_129 [-0.23 -0.18 -0.  ] [0.26 0.29 1.73]
+at the origin Female_Adult_09_150 Female_Adult_09_150 [-0.26 -0.16 -0.  ] [0.29 0.32 1.73]
+at the origin Female_Adult_09_162 Female_Adult_09_162 [-0.27 -0.26 -0.  ] [0.27 0.35 1.74]
+at the origin Female_Adult_09_195 Female_Adult_09_195.001 [-0.27 -0.17 -0.  ] [0.31 0.32 1.73]
+at the origin Female_Adult_09_267 Female_Adult_09_267 [-0.29 -0.19 -0.  ] [0.24 0.19 1.74]
+at the origin Female_Adult_09_285 Female_Adult_09_285 [-0.29 -0.19 -0.01] [0.29 0.23 1.74]
+at the origin Female_Adult_09_287 Female_Adult_09_287 [-0.22 -0.27  0.01] [0.3  0.21 1.73]
+at the origin Female_Adult_11_105 Female_Adult_11_105 [-0.3  -0.24 -0.01] [0.32 0.27 1.73]
+at the origin Female_Adult_11_118 Female_Adult_11_118 [-0.29 -0.17 -0.  ] [0.28 0.33 1.73]
+at the origin Female_Adult_11_136 Female_Adult_11_136 [-0.27 -0.22 -0.  ] [0.32 0.33 1.73]
+at the origin Female_Adult_11_163 Female_Adult_11_163 [-0.28 -0.24 -0.  ] [0.31 0.36 1.74]
+at the origin Female_Adult_11_197 Female_Adult_11_197.001 [-0.27 -0.26 -0.01] [0.31 0.27 1.73]
+at the origin Female_Adult_11_289 Female_Adult_11_289 [-0.31 -0.33  0.  ] [0.28 0.21 1.76]
+at the origin Female_Adult_14_108 Female_Adult_14_108 [-0.25 -0.18 -0.  ] [0.26 0.32 1.74]
+at the origin Female_Adult_14_120 Female_Adult_14_120 [-0.25 -0.2  -0.  ] [0.25 0.3  1.74]
+at the origin Female_Adult_14_159 Female_Adult_14_159 [-0.29 -0.2  -0.  ] [0.32 0.31 1.74]
+at the origin Female_Adult_14_265 Female_Adult_14_265 [-0.28 -0.21 -0.01] [0.3  0.21 1.74]
+at the origin Female_Adult_14_278 Female_Adult_14_278 [-0.26 -0.18 -0.  ] [0.22 0.17 1.74]
+at the origin Female_Adult_14_288 Female_Adult_14_288 [-0.27 -0.25  0.  ] [0.27 0.17 1.74]
+at the origin Female_Adult_15_112 Female_Adult_15_112 [-0.28 -0.21 -0.  ] [0.32 0.33 1.74]
+at the origin Female_Adult_15_146 Female_Adult_15_146 [-0.29 -0.23 -0.01] [0.29 0.27 1.74]
+at the origin Female_Adult_15_158 Female_Adult_15_158 [-0.28 -0.24 -0.  ] [0.29 0.36 1.74]
+at the origin Female_Adult_15_264 Female_Adult_15_264 [-0.29 -0.2  -0.01] [0.25 0.24 1.74]
+at the origin Female_Adult_15_279 Female_Adult_15_279 [-0.29 -0.18 -0.  ] [0.25 0.22 1.74]
+at the origin Female_Child_01_116 Female_Child_01_116 [-0.21 -0.14 -0.  ] [0.22 0.26 1.43]
+at the origin Female_Child_01_255 Female_Child_01_255 [-0.21 -0.19 -0.01] [0.22 0.21 1.43]
+at the origin Female_Child_02_109 Female_Child_02_109 [-0.22 -0.23 -0.  ] [0.23 0.22 1.43]
+at the origin Female_Child_02_241 Female_Child_02_241 [-0.21 -0.24 -0.  ] [0.24 0.22 1.43]
+at the origin Gardener_Male_01_152 Gardener_Male_01_152 [-0.32 -0.3  -0.  ] [0.35 0.21 1.79]
+at the origin Gardener_Male_01_205 Gardener_Male_01_205.001 [-0.34 -0.33 -0.  ] [0.38 0.23 1.79]
+at the origin Gardener_Male_01_271 Gardener_Male_01_271 [-0.33 -0.26 -0.01] [0.29 0.18 1.8 ]
+at the origin Gardener_Male_01_277 Gardener_Male_01_277 [-0.34 -0.26 -0.01] [0.32 0.2  1.81]
+at the origin hat hat [-0.19 -0.17 -0.05] [0.19 0.17 0.11]
+at the origin hat.002 hat.002 [-0.17 -0.15 -0.07] [0.17 0.15 0.09]
+at the origin Male_Adult_02_139 Male_Adult_02_139 [-0.29 -0.31 -0.01] [0.32 0.2  1.81]
+at the origin Male_Adult_04_263 Male_Adult_04_263.001 [-0.33 -0.3  -0.  ] [0.33 0.2  1.85]
+at the origin Male_Adult_05_151 Male_Adult_05_151 [-0.33 -0.24 -0.  ] [0.33 0.29 1.82]
+at the origin Male_Adult_05_234 Male_Adult_05_234 [-0.31 -0.29 -0.  ] [0.35 0.23 1.79]
+at the origin Male_Adult_05_275 Male_Adult_05_275 [-0.41 -0.27 -0.03] [0.38 0.19 1.81]
+at the origin Male_Adult_06_283 Male_Adult_06_283 [-0.33 -0.27 -0.  ] [0.31 0.16 1.83]
+at the origin Male_Adult_07_224 Male_Adult_07_224 [-0.33 -0.27 -0.01] [0.34 0.18 1.81]
+at the origin Male_Adult_07_256 Male_Adult_07_256 [-0.31 -0.29 -0.  ] [0.36 0.24 1.8 ]
+at the origin Male_Adult_08_117 Male_Adult_08_117 [-0.34 -0.3  -0.01] [0.37 0.19 1.81]
+at the origin Male_Adult_08_126 Male_Adult_08_126 [-0.31 -0.25 -0.  ] [0.35 0.27 1.82]
+at the origin Male_Adult_08_161 Male_Adult_08_161 [-0.33 -0.27 -0.  ] [0.34 0.18 1.81]
+at the origin Male_Adult_10_135 Male_Adult_10_135 [-0.34 -0.25 -0.  ] [0.32 0.3  1.84]
+at the origin Male_Adult_12_272 Male_Adult_12_272 [-0.35 -0.26  0.  ] [0.34 0.19 1.8 ]
+at the origin Male_Adult_14_201 Male_Adult_14_201.001 [-0.31 -0.3  -0.01] [0.33 0.18 1.78]
+at the origin Male_Adult_17_124 Male_Adult_17_124 [-0.31 -0.3  -0.  ] [0.33 0.21 1.79]
+at the origin muffler muffler [-0.1  -0.14 -0.31] [0.11 0.12 0.06]
+at the origin muffler.001 muffler [-0.1  -0.14 -0.31] [0.11 0.12 0.06]
+at the origin muffler.002 muffler.005 [-0.11 -0.14 -0.31] [0.1  0.11 0.06]
+at the origin muffler.003 muffler.002 [-0.1  -0.14 -0.31] [0.11 0.12 0.06]
+at the origin muffler.004 muffler.003 [-0.11 -0.14 -0.31] [0.1  0.11 0.06]
+at the origin muffler.011 muffler.004 [-0.11 -0.14 -0.31] [0.1  0.12 0.06]
+at the origin muffler.012 muffler.005 [-0.11 -0.14 -0.31] [0.1  0.11 0.06]
+at the origin muffler.014 muffler.004 [-0.11 -0.14 -0.31] [0.1  0.12 0.06]
+at the origin muffler.016 muffler.005 [-0.11 -0.14 -0.31] [0.1  0.11 0.06]
+at the origin muffler.035 muffler [-0.1  -0.14 -0.31] [0.11 0.12 0.06]
+at the origin muffler.038 muffler [-0.1  -0.14 -0.31] [0.11 0.12 0.06]
+at the origin muffler.039 muffler.004 [-0.11 -0.14 -0.31] [0.1  0.12 0.06]
+at the origin muffler.042 muffler.001 [-0.11 -0.14 -0.31] [0.1  0.11 0.06]
+at the origin muffler.045 muffler.004 [-0.11 -0.14 -0.31] [0.1  0.12 0.06]
+at the origin muffler.046 muffler.002 [-0.1  -0.14 -0.31] [0.11 0.12 0.06]
+at the origin muffler.053 muffler.001 [-0.11 -0.14 -0.31] [0.1  0.11 0.06]
+at the origin muffler.054 muffler [-0.1  -0.14 -0.31] [0.11 0.12 0.06]
+at the origin pack.001 Body_Low_02 - Default_0 [-0.16 -0.13 -0.23] [0.16 0.13 0.23]
+at the origin pack.003 Body_Low_02 - Default_0 [-0.16 -0.13 -0.23] [0.16 0.13 0.23]
+at the origin pack.004 bag_r_low_main bag_0 [-0.18 -0.19 -0.23] [0.18 0.19 0.23]
+at the origin pack.005 Body_Low_02 - Default_0.001 [-0.16 -0.13 -0.23] [0.16 0.13 0.23]
+at the origin pack.006 Bag_Default_0 [-0.21 -0.14 -0.23] [0.21 0.14 0.23]
+at the origin pack.007 bag_r_low_main bag_0.001 [-0.18 -0.19 -0.23] [0.18 0.19 0.23]
+at the origin pack.013 Bag_Default_0.001 [-0.21 -0.14 -0.23] [0.21 0.14 0.23]
+at the origin pack.017 Bag_Default_0.001 [-0.21 -0.14 -0.23] [0.21 0.14 0.23]
+at the origin pack.041 bag_r_low_main bag_0.001 [-0.18 -0.19 -0.23] [0.18 0.19 0.23]
+at the origin pack.042 Bag_Default_0 [-0.21 -0.14 -0.23] [0.21 0.14 0.23]
+at the origin pack.043 Bag_Default_0 [-0.21 -0.14 -0.23] [0.21 0.14 0.23]
+at the origin pigeon0 pigeon [-0.39 -0.23 -0.06] [0.39 0.26 0.33]
+at the origin pigeon1 pigeon.001 [-0.39 -0.23 -0.06] [0.39 0.26 0.33]
+at the origin pigeon2 pigeon.002 [-0.39 -0.23 -0.06] [0.39 0.26 0.33]
+at the origin pigeon3 pigeon.003 [-0.39 -0.23 -0.06] [0.39 0.26 0.33]
+at the origin pigeon4 pigeon.004 [-0.39 -0.23 -0.06] [0.39 0.26 0.33]
+at the origin pigeon5 pigeon.005 [-0.39 -0.23 -0.06] [0.39 0.26 0.33]
+at the origin pigeon6 pigeon.006 [-0.39 -0.23 -0.06] [0.39 0.26 0.33]
+at the origin pigeon7 pigeon.007 [-0.39 -0.23 -0.06] [0.39 0.26 0.33]
+at the origin pigeon8 pigeon.008 [-0.39 -0.23 -0.06] [0.39 0.26 0.33]
+at the origin scarf scarf [-0.1  -0.1  -0.05] [0.1  0.1  0.11]
+at the origin scarf.001 scarf [-0.1  -0.1  -0.05] [0.1  0.1  0.11]
+at the origin scarf.004 scarf.002 [-0.1  -0.1  -0.05] [0.1  0.1  0.11]
+at the origin scarf.014 scarf.003 [-0.1  -0.1  -0.05] [0.1  0.1  0.11]
+at the origin scarf.015 scarf.005 [-0.1  -0.1  -0.05] [0.1  0.1  0.11]
+at the origin scarf.016 scarf.003 [-0.1  -0.1  -0.05] [0.1  0.1  0.11]
+at the origin sunheat0 sunheat0 [-1.01 -1.05 -1.5 ] [1.01 0.67 1.63]
+at the origin sunheat0.001 sunheat0 [-1.01 -1.05 -1.5 ] [1.01 0.67 1.63]
+at the origin sunheat1 sunheat1 [-0.86 -1.05 -1.5 ] [0.86 0.67 1.63]
+at the origin sunheat1.001 sunheat1 [-0.86 -1.05 -1.5 ] [0.86 0.67 1.63]
+at the origin sunheat2 sunheat2 [-1.01 -1.05 -1.5 ] [1.01 0.67 1.63]
+at the origin sunheat2.001 sunheat2 [-1.01 -1.05 -1.5 ] [1.01 0.67 1.63]
+stray removed tank.001 tank.001 [-0.42 -0.42  0.  ] [0.42 0.42 1.25]
+at the origin tote tote [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+at the origin tote.001 tote.001 [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+at the origin tote.002 tote.002 [-0.1  -0.06 -0.22] [0.1  0.06 0.16]
+at the origin tote.003 tote.002 [-0.1  -0.06 -0.22] [0.1  0.06 0.16]
+at the origin tote.007 tote.004 [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+at the origin tote.008 tote.003 [-0.1  -0.06 -0.22] [0.1  0.06 0.16]
+at the origin tote.009 tote.004 [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+at the origin tote.010 tote.001 [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+at the origin tote.011 tote.003 [-0.1  -0.06 -0.22] [0.1  0.06 0.16]
+at the origin tote.022 tote.002 [-0.1  -0.06 -0.22] [0.1  0.06 0.16]
+at the origin tote.027 tote.001 [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+at the origin tote.030 tote.001 [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+at the origin tote.032 tote.005 [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+at the origin tote.036 tote.004 [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+at the origin tote.037 tote.001 [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+at the origin tote.039 tote.002 [-0.1  -0.06 -0.22] [0.1  0.06 0.16]
+at the origin tote.041 tote.004 [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+at the origin tote.042 tote.005 [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+at the origin tote.043 tote.005 [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+at the origin tote.044 tote.004 [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+at the origin tote.045 tote.005 [-0.14 -0.06 -0.27] [0.14 0.06 0.16]
+strays removed 3
+leaf tones ['fallen_leaf', 'ginkgo_leaf']
+shared polygons 62467
+  sawn rust0 22
+  sawn gold0 1727
+  sawn ever3 14052
+  sawn ever4 40
+  sawn ever1 1959
+  sawn ever2 61
+  sawn ever0 39
+  sawn euc0 907
+dead wood faces 18807
+sparse (ever|euc|rust|gold|cyp|pine|fo_|fh_) 3069996 -> 1787115
+  lets go __main__ alb 93 MB
+  lets go __main__ ndv 62 MB
+  lets go __main__ lakesd 62 MB
+  lets go basin alb 93 MB
+  lets go basin ndv 62 MB
+  lets go basin lakesd 62 MB
+  lets go landmarks alb 93 MB
+  lets go landmarks ndv 62 MB
+  lets go landmarks lakesd 62 MB
+  lets go sea alb 93 MB
+  lets go sea ndv 62 MB
+  lets go sea lakesd 62 MB
+  lets go bai alb 93 MB
+  lets go bai ndv 62 MB
+  lets go bai lakesd 62 MB
+  lets go street alb 93 MB
+  lets go street ndv 62 MB
+  lets go street lakesd 62 MB
+  lets go close alb 93 MB
+  lets go close ndv 62 MB
+  lets go close lakesd 62 MB
+  lets go roof alb 93 MB
+  lets go roof ndv 62 MB
+  lets go roof lakesd 62 MB
+  lets go wake alb 93 MB
+  lets go wake ndv 62 MB
+  lets go wake lakesd 62 MB
+  lets go ascent alb 93 MB
+  lets go ascent ndv 62 MB
+  lets go ascent lakesd 62 MB
+  lets go film alb 93 MB
+  lets go film ndv 62 MB
+  lets go film lakesd 62 MB
+  lets go gatewall alb 93 MB
+  lets go gatewall ndv 62 MB
+  lets go gatewall lakesd 62 MB
+  lets go westgate alb 93 MB
+  lets go westgate ndv 62 MB
+  lets go westgate lakesd 62 MB
+Info: Deleted 1735 data-block(s)
+slim: scans made smaller 46 arrays let go 2846 MB
+frame orphan gone sunheat0
+frame orphan gone sunheat0.001
+frame orphan gone sunheat1
+frame orphan gone sunheat1.001
+frame orphan gone sunheat2
+frame orphan gone sunheat2.001
+frame put away sccover0.001
+frame put away sccover0.002
+built 210.2
+05:02.435  render           | Saved: '../../film/flyr/raw/0205_part.exr'
+frame 205 90.4 11.9GB
+06:27.472  render           | Saved: '../../film/flyr/raw/0206_part.exr'
+frame 206 85.0 11.8GB
+07:48.958  render           | Saved: '../../film/flyr/raw/0207_part.exr'
+frame 207 81.5 11.8GB
+09:07.450  render           | Saved: '../../film/flyr/raw/0208_part.exr'
+frame 208 78.5 11.9GB
+10:22.791  render           | Saved: '../../film/flyr/raw/0209_part.exr'
+frame 209 75.3 11.9GB
+11:41.539  render           | Saved: '../../film/flyr/raw/0210_part.exr'
+frame 210 78.7 11.9GB
+12:59.450  render           | Saved: '../../film/flyr/raw/0211_part.exr'
+frame 211 77.9 11.9GB
+14:16.372  render           | Saved: '../../film/flyr/raw/0212_part.exr'
+frame 212 76.9 11.9GB
+15:37.206  render           | Saved: '../../film/flyr/raw/0213_part.exr'
+frame 213 80.8 11.9GB
+16:55.911  render           | Saved: '../../film/flyr/raw/0214_part.exr'
+frame 214 78.7 11.9GB
+17:06.087  render           | Saved: '../../film/flyr/raw/0000_part.exr'
+frame 0 10.2 11.6GB
+17:16.493  render           | Saved: '../../film/flyr/raw/0001_part.exr'
+frame 1 10.4 11.6GB
+17:26.808  render           | Saved: '../../film/flyr/raw/0002_part.exr'
+frame 2 10.3 11.6GB
+17:37.028  render           | Saved: '../../film/flyr/raw/0003_part.exr'
+frame 3 10.2 11.6GB
+17:46.978  render           | Saved: '../../film/flyr/raw/0004_part.exr'
+frame 4 10.0 11.6GB
+17:57.865  render           | Saved: '../../film/flyr/raw/0005_part.exr'
+frame 5 10.9 11.6GB
+18:09.499  render           | Saved: '../../film/flyr/raw/0006_part.exr'
+frame 6 11.6 11.7GB
+18:20.544  render           | Saved: '../../film/flyr/raw/0007_part.exr'
+frame 7 11.0 11.6GB
+18:31.464  render           | Saved: '../../film/flyr/raw/0008_part.exr'
+frame 8 10.9 11.6GB
+18:42.799  render           | Saved: '../../film/flyr/raw/0009_part.exr'
+frame 9 11.3 11.7GB
+18:53.678  render           | Saved: '../../film/flyr/raw/0010_part.exr'
+frame 10 10.9 11.6GB
+19:03.900  render           | Saved: '../../film/flyr/raw/0011_part.exr'
+frame 11 10.2 11.6GB
+19:14.290  render           | Saved: '../../film/flyr/raw/0012_part.exr'
+frame 12 10.4 11.7GB
+19:24.629  render           | Saved: '../../film/flyr/raw/0013_part.exr'
+frame 13 10.3 11.7GB
+19:34.978  render           | Saved: '../../film/flyr/raw/0014_part.exr'
+frame 14 10.3 11.7GB
+19:45.941  render           | Saved: '../../film/flyr/raw/0015_part.exr'
+frame 15 11.0 11.6GB
+19:56.007  render           | Saved: '../../film/flyr/raw/0016_part.exr'
+frame 16 10.1 11.6GB
+20:06.303  render           | Saved: '../../film/flyr/raw/0017_part.exr'
+frame 17 10.3 11.7GB
+20:16.529  render           | Saved: '../../film/flyr/raw/0018_part.exr'
+frame 18 10.2 11.7GB
+20:26.890  render           | Saved: '../../film/flyr/raw/0019_part.exr'
+frame 19 10.4 11.7GB
+20:37.148  render           | Saved: '../../film/flyr/raw/0020_part.exr'
+frame 20 10.3 11.6GB
+20:47.167  render           | Saved: '../../film/flyr/raw/0021_part.exr'
+frame 21 10.0 11.7GB
+20:56.942  render           | Saved: '../../film/flyr/raw/0022_part.exr'
+frame 22 9.8 11.7GB
+21:06.869  render           | Saved: '../../film/flyr/raw/0023_part.exr'
+frame 23 9.9 11.6GB
+21:17.042  render           | Saved: '../../film/flyr/raw/0024_part.exr'
+frame 24 10.2 11.7GB
+21:27.458  render           | Saved: '../../film/flyr/raw/0025_part.exr'
+frame 25 10.4 11.7GB
+21:37.792  render           | Saved: '../../film/flyr/raw/0026_part.exr'
+frame 26 10.3 11.7GB
+21:47.853  render           | Saved: '../../film/flyr/raw/0027_part.exr'
+frame 27 10.1 11.7GB
+21:57.904  render           | Saved: '../../film/flyr/raw/0028_part.exr'
+frame 28 10.1 11.6GB
+22:08.100  render           | Saved: '../../film/flyr/raw/0029_part.exr'
+frame 29 10.2 11.7GB
+22:18.879  render           | Saved: '../../film/flyr/raw/0030_part.exr'
+frame 30 10.8 11.7GB
+22:30.101  render           | Saved: '../../film/flyr/raw/0031_part.exr'
+frame 31 11.2 11.7GB
+22:40.073  render           | Saved: '../../film/flyr/raw/0032_part.exr'
+frame 32 10.0 11.7GB
+22:50.120  render           | Saved: '../../film/flyr/raw/0033_part.exr'
+frame 33 10.0 11.7GB
+23:00.643  render           | Saved: '../../film/flyr/raw/0034_part.exr'
+frame 34 10.5 11.7GB
+23:11.147  render           | Saved: '../../film/flyr/raw/0035_part.exr'
+frame 35 10.5 11.7GB
+23:21.311  render           | Saved: '../../film/flyr/raw/0036_part.exr'
+frame 36 10.2 11.7GB
+23:31.560  render           | Saved: '../../film/flyr/raw/0037_part.exr'
+frame 37 10.2 11.7GB
+23:42.238  render           | Saved: '../../film/flyr/raw/0038_part.exr'
+frame 38 10.7 11.7GB
+23:52.395  render           | Saved: '../../film/flyr/raw/0039_part.exr'
+frame 39 10.2 11.7GB
+24:02.512  render           | Saved: '../../film/flyr/raw/0040_part.exr'
+frame 40 10.1 11.7GB
+24:12.365  render           | Saved: '../../film/flyr/raw/0041_part.exr'
+frame 41 9.9 11.7GB
+24:22.379  render           | Saved: '../../film/flyr/raw/0042_part.exr'
+frame 42 10.0 11.7GB
+24:32.862  render           | Saved: '../../film/flyr/raw/0043_part.exr'
+frame 43 10.5 11.7GB
+24:43.274  render           | Saved: '../../film/flyr/raw/0044_part.exr'
+frame 44 10.4 11.7GB
+24:53.732  render           | Saved: '../../film/flyr/raw/0045_part.exr'
+frame 45 10.5 11.7GB
+25:05.110  render           | Saved: '../../film/flyr/raw/0046_part.exr'
+frame 46 11.4 11.7GB
+25:16.353  render           | Saved: '../../film/flyr/raw/0047_part.exr'
+frame 47 11.2 11.7GB
+25:26.663  render           | Saved: '../../film/flyr/raw/0048_part.exr'
+frame 48 10.3 11.7GB
+25:37.194  render           | Saved: '../../film/flyr/raw/0049_part.exr'
+frame 49 10.5 11.7GB
+25:47.604  render           | Saved: '../../film/flyr/raw/0050_part.exr'
+frame 50 10.4 11.7GB
+25:58.114  render           | Saved: '../../film/flyr/raw/0051_part.exr'
+frame 51 10.5 11.7GB
+26:09.322  render           | Saved: '../../film/flyr/raw/0052_part.exr'
+frame 52 11.2 11.7GB
+26:20.761  render           | Saved: '../../film/flyr/raw/0053_part.exr'
+frame 53 11.4 11.7GB
+26:32.793  render           | Saved: '../../film/flyr/raw/0054_part.exr'
+frame 54 12.0 11.7GB
+26:44.676  render           | Saved: '../../film/flyr/raw/0055_part.exr'
+frame 55 11.9 11.7GB
+26:55.069  render           | Saved: '../../film/flyr/raw/0056_part.exr'
+frame 56 10.4 11.7GB
+27:05.144  render           | Saved: '../../film/flyr/raw/0057_part.exr'
+frame 57 10.1 11.7GB
+27:15.625  render           | Saved: '../../film/flyr/raw/0058_part.exr'
+frame 58 10.5 11.7GB
+27:26.277  render           | Saved: '../../film/flyr/raw/0059_part.exr'
+frame 59 10.6 11.7GB
+27:36.480  render           | Saved: '../../film/flyr/raw/0060_part.exr'
+frame 60 10.2 11.7GB
+27:46.736  render           | Saved: '../../film/flyr/raw/0061_part.exr'
+frame 61 10.3 11.7GB
+27:57.675  render           | Saved: '../../film/flyr/raw/0062_part.exr'
+frame 62 10.9 11.7GB
+28:08.103  render           | Saved: '../../film/flyr/raw/0063_part.exr'
+frame 63 10.4 11.7GB
+28:18.895  render           | Saved: '../../film/flyr/raw/0064_part.exr'
+frame 64 10.8 11.7GB
+28:29.893  render           | Saved: '../../film/flyr/raw/0065_part.exr'
+frame 65 11.0 11.7GB
+28:41.154  render           | Saved: '../../film/flyr/raw/0066_part.exr'
+frame 66 11.3 11.7GB
+28:51.431  render           | Saved: '../../film/flyr/raw/0067_part.exr'
+frame 67 10.3 11.7GB
+29:01.999  render           | Saved: '../../film/flyr/raw/0068_part.exr'
+frame 68 10.6 11.7GB
+29:13.243  render           | Saved: '../../film/flyr/raw/0069_part.exr'
+frame 69 11.2 11.7GB
+29:23.485  render           | Saved: '../../film/flyr/raw/0070_part.exr'
+frame 70 10.2 11.7GB
+29:33.963  render           | Saved: '../../film/flyr/raw/0071_part.exr'
+frame 71 10.5 11.7GB
+29:44.953  render           | Saved: '../../film/flyr/raw/0072_part.exr'
+frame 72 11.0 11.7GB
+29:55.563  render           | Saved: '../../film/flyr/raw/0073_part.exr'
+frame 73 10.6 11.7GB
+30:06.202  render           | Saved: '../../film/flyr/raw/0074_part.exr'
+frame 74 10.6 11.7GB
+30:17.101  render           | Saved: '../../film/flyr/raw/0075_part.exr'
+frame 75 10.9 11.7GB
+30:27.524  render           | Saved: '../../film/flyr/raw/0076_part.exr'
+frame 76 10.4 11.7GB
+30:38.328  render           | Saved: '../../film/flyr/raw/0077_part.exr'
+frame 77 10.8 11.7GB
+30:48.755  render           | Saved: '../../film/flyr/raw/0078_part.exr'
+frame 78 10.4 11.7GB
+30:58.915  render           | Saved: '../../film/flyr/raw/0079_part.exr'
+frame 79 10.2 11.7GB
+31:08.969  render           | Saved: '../../film/flyr/raw/0080_part.exr'
+frame 80 10.1 11.7GB
+31:19.162  render           | Saved: '../../film/flyr/raw/0081_part.exr'
+frame 81 10.2 11.7GB
+31:29.524  render           | Saved: '../../film/flyr/raw/0082_part.exr'
+frame 82 10.4 11.7GB
+31:39.864  render           | Saved: '../../film/flyr/raw/0083_part.exr'
+frame 83 10.3 11.7GB
+31:50.687  render           | Saved: '../../film/flyr/raw/0084_part.exr'
+frame 84 10.8 11.7GB
+32:01.538  render           | Saved: '../../film/flyr/raw/0085_part.exr'
+frame 85 10.8 11.7GB
+32:12.418  render           | Saved: '../../film/flyr/raw/0086_part.exr'
+frame 86 10.9 11.7GB
+32:22.749  render           | Saved: '../../film/flyr/raw/0087_part.exr'
+frame 87 10.3 11.7GB
+32:32.992  render           | Saved: '../../film/flyr/raw/0088_part.exr'
+frame 88 10.2 11.7GB
+32:43.138  render           | Saved: '../../film/flyr/raw/0089_part.exr'
+frame 89 10.1 11.7GB
+32:53.230  render           | Saved: '../../film/flyr/raw/0090_part.exr'
+frame 90 10.1 11.7GB
+33:03.408  render           | Saved: '../../film/flyr/raw/0091_part.exr'
+frame 91 10.2 11.7GB
+33:13.795  render           | Saved: '../../film/flyr/raw/0092_part.exr'
+frame 92 10.4 11.7GB
+33:24.233  render           | Saved: '../../film/flyr/raw/0093_part.exr'
+frame 93 10.4 11.7GB
+33:34.698  render           | Saved: '../../film/flyr/raw/0094_part.exr'
+frame 94 10.5 11.7GB
+33:45.565  render           | Saved: '../../film/flyr/raw/0095_part.exr'
+frame 95 10.9 11.7GB
+33:57.277  render           | Saved: '../../film/flyr/raw/0096_part.exr'
+frame 96 11.7 11.7GB
+34:08.004  render           | Saved: '../../film/flyr/raw/0097_part.exr'
+frame 97 10.7 11.7GB
+34:19.027  render           | Saved: '../../film/flyr/raw/0098_part.exr'
+frame 98 11.0 11.7GB
+34:30.085  render           | Saved: '../../film/flyr/raw/0099_part.exr'
+frame 99 11.1 11.7GB
+34:41.065  render           | Saved: '../../film/flyr/raw/0100_part.exr'
+frame 100 11.0 11.7GB
+34:52.935  render           | Saved: '../../film/flyr/raw/0101_part.exr'
+frame 101 11.9 11.7GB
+35:04.110  render           | Saved: '../../film/flyr/raw/0102_part.exr'
+frame 102 11.2 11.7GB
+35:15.808  render           | Saved: '../../film/flyr/raw/0103_part.exr'
+frame 103 11.7 11.7GB
+35:27.102  render           | Saved: '../../film/flyr/raw/0104_part.exr'
+frame 104 11.3 11.7GB
+35:38.498  render           | Saved: '../../film/flyr/raw/0105_part.exr'
+frame 105 11.4 11.7GB
+35:49.713  render           | Saved: '../../film/flyr/raw/0106_part.exr'
+frame 106 11.2 11.7GB
+36:01.325  render           | Saved: '../../film/flyr/raw/0107_part.exr'
+frame 107 11.6 11.7GB
+36:13.203  render           | Saved: '../../film/flyr/raw/0108_part.exr'
+frame 108 11.9 11.7GB
+36:24.428  render           | Saved: '../../film/flyr/raw/0109_part.exr'
+frame 109 11.2 11.7GB
+36:36.592  render           | Saved: '../../film/flyr/raw/0110_part.exr'
+frame 110 12.2 11.7GB
+36:48.375  render           | Saved: '../../film/flyr/raw/0111_part.exr'
+frame 111 11.8 11.7GB
+36:59.052  render           | Saved: '../../film/flyr/raw/0112_part.exr'
+frame 112 10.7 11.7GB
+37:10.169  render           | Saved: '../../film/flyr/raw/0113_part.exr'
+frame 113 11.1 11.7GB
+37:21.434  render           | Saved: '../../film/flyr/raw/0114_part.exr'
+frame 114 11.3 11.7GB
+37:32.812  render           | Saved: '../../film/flyr/raw/0115_part.exr'
+frame 115 11.4 11.7GB
+37:43.620  render           | Saved: '../../film/flyr/raw/0116_part.exr'
+frame 116 10.8 11.7GB
+37:55.303  render           | Saved: '../../film/flyr/raw/0117_part.exr'
+frame 117 11.7 11.7GB
+38:07.087  render           | Saved: '../../film/flyr/raw/0118_part.exr'
+frame 118 11.8 11.7GB
+38:17.968  render           | Saved: '../../film/flyr/raw/0119_part.exr'
+frame 119 10.9 11.7GB
+38:28.955  render           | Saved: '../../film/flyr/raw/0120_part.exr'
+frame 120 11.0 11.7GB
+38:39.596  render           | Saved: '../../film/flyr/raw/0121_part.exr'
+frame 121 10.6 11.7GB
+38:50.616  render           | Saved: '../../film/flyr/raw/0122_part.exr'
+frame 122 11.0 11.7GB
+39:01.288  render           | Saved: '../../film/flyr/raw/0123_part.exr'
+frame 123 10.7 11.7GB
+39:12.121  render           | Saved: '../../film/flyr/raw/0124_part.exr'
+frame 124 10.8 11.7GB
+39:23.288  render           | Saved: '../../film/flyr/raw/0125_part.exr'
+frame 125 11.2 11.7GB
+39:34.780  render           | Saved: '../../film/flyr/raw/0126_part.exr'
+frame 126 11.5 11.7GB
+39:45.953  render           | Saved: '../../film/flyr/raw/0127_part.exr'
+frame 127 11.2 11.7GB
+39:57.753  render           | Saved: '../../film/flyr/raw/0128_part.exr'
+frame 128 11.8 11.7GB
+40:08.451  render           | Saved: '../../film/flyr/raw/0129_part.exr'
+frame 129 10.7 11.7GB
+40:19.335  render           | Saved: '../../film/flyr/raw/0130_part.exr'
+frame 130 10.9 11.7GB
+40:30.319  render           | Saved: '../../film/flyr/raw/0131_part.exr'
+frame 131 11.0 11.7GB
+40:41.396  render           | Saved: '../../film/flyr/raw/0132_part.exr'
+frame 132 11.1 11.7GB
+40:52.682  render           | Saved: '../../film/flyr/raw/0133_part.exr'
+frame 133 11.3 11.7GB
+41:03.780  render           | Saved: '../../film/flyr/raw/0134_part.exr'
+frame 134 11.1 11.7GB
+41:14.993  render           | Saved: '../../film/flyr/raw/0135_part.exr'
+frame 135 11.2 11.7GB
+41:26.207  render           | Saved: '../../film/flyr/raw/0136_part.exr'
+frame 136 11.2 11.7GB
+41:37.365  render           | Saved: '../../film/flyr/raw/0137_part.exr'
+frame 137 11.2 11.7GB
+41:48.296  render           | Saved: '../../film/flyr/raw/0138_part.exr'
+frame 138 10.9 11.7GB
+41:59.430  render           | Saved: '../../film/flyr/raw/0139_part.exr'
+frame 139 11.1 11.7GB
+42:10.847  render           | Saved: '../../film/flyr/raw/0140_part.exr'
+frame 140 11.4 11.7GB
+42:22.165  render           | Saved: '../../film/flyr/raw/0141_part.exr'
+frame 141 11.3 11.7GB
+42:33.988  render           | Saved: '../../film/flyr/raw/0142_part.exr'
+frame 142 11.8 11.7GB
+42:45.688  render           | Saved: '../../film/flyr/raw/0143_part.exr'
+frame 143 11.7 11.7GB
+42:57.790  render           | Saved: '../../film/flyr/raw/0144_part.exr'
+frame 144 12.1 11.7GB
+43:09.769  render           | Saved: '../../film/flyr/raw/0145_part.exr'
+frame 145 12.0 11.7GB
+43:22.331  render           | Saved: '../../film/flyr/raw/0146_part.exr'
+frame 146 12.6 11.7GB
+43:34.590  render           | Saved: '../../film/flyr/raw/0147_part.exr'
+frame 147 12.3 11.7GB
+43:46.634  render           | Saved: '../../film/flyr/raw/0148_part.exr'
+frame 148 12.0 11.7GB
+43:59.102  render           | Saved: '../../film/flyr/raw/0149_part.exr'
+frame 149 12.5 11.7GB
+44:11.387  render           | Saved: '../../film/flyr/raw/0150_part.exr'
+frame 150 12.3 11.7GB
+44:23.239  render           | Saved: '../../film/flyr/raw/0151_part.exr'
+frame 151 11.9 11.7GB
+44:35.634  render           | Saved: '../../film/flyr/raw/0152_part.exr'
+frame 152 12.4 11.7GB
+44:47.910  render           | Saved: '../../film/flyr/raw/0153_part.exr'
+frame 153 12.3 11.7GB
+45:00.064  render           | Saved: '../../film/flyr/raw/0154_part.exr'
+frame 154 12.2 11.7GB
+45:12.284  render           | Saved: '../../film/flyr/raw/0155_part.exr'
+frame 155 12.2 11.7GB
+45:24.812  render           | Saved: '../../film/flyr/raw/0156_part.exr'
+frame 156 12.5 11.7GB
+45:37.672  render           | Saved: '../../film/flyr/raw/0157_part.exr'
+frame 157 12.9 11.7GB
+45:50.168  render           | Saved: '../../film/flyr/raw/0158_part.exr'
+frame 158 12.5 11.7GB
+46:02.648  render           | Saved: '../../film/flyr/raw/0159_part.exr'
+frame 159 12.5 11.7GB
+46:15.358  render           | Saved: '../../film/flyr/raw/0160_part.exr'
+frame 160 12.7 11.7GB
+46:30.162  render           | Saved: '../../film/flyr/raw/0161_part.exr'
+frame 161 14.8 11.7GB
+46:45.036  render           | Saved: '../../film/flyr/raw/0162_part.exr'
+frame 162 14.9 11.7GB
+47:00.207  render           | Saved: '../../film/flyr/raw/0163_part.exr'
+frame 163 15.2 11.7GB
+47:15.370  render           | Saved: '../../film/flyr/raw/0164_part.exr'
+frame 164 15.2 11.7GB
+47:30.568  render           | Saved: '../../film/flyr/raw/0165_part.exr'
+frame 165 15.2 11.7GB
+47:46.600  render           | Saved: '../../film/flyr/raw/0166_part.exr'
+frame 166 16.0 11.7GB
+48:02.209  render           | Saved: '../../film/flyr/raw/0167_part.exr'
+frame 167 15.6 11.7GB
+48:18.231  render           | Saved: '../../film/flyr/raw/0168_part.exr'
+frame 168 16.0 11.7GB
+48:34.632  render           | Saved: '../../film/flyr/raw/0169_part.exr'
+frame 169 16.4 11.7GB
+48:51.483  render           | Saved: '../../film/flyr/raw/0170_part.exr'
+frame 170 16.9 11.7GB
+49:08.884  render           | Saved: '../../film/flyr/raw/0171_part.exr'
+frame 171 17.4 11.8GB
+49:26.675  render           | Saved: '../../film/flyr/raw/0172_part.exr'
+frame 172 17.8 11.7GB
+49:45.107  render           | Saved: '../../film/flyr/raw/0173_part.exr'
+frame 173 18.4 11.7GB
+50:03.900  render           | Saved: '../../film/flyr/raw/0174_part.exr'
+frame 174 18.8 11.7GB
+50:23.997  render           | Saved: '../../film/flyr/raw/0175_part.exr'
+frame 175 20.1 11.7GB
+50:44.871  render           | Saved: '../../film/flyr/raw/0176_part.exr'
+frame 176 20.9 11.7GB
+51:06.247  render           | Saved: '../../film/flyr/raw/0177_part.exr'
+frame 177 21.4 11.8GB
+51:27.718  render           | Saved: '../../film/flyr/raw/0178_part.exr'
+frame 178 21.5 11.7GB
+51:50.564  render           | Saved: '../../film/flyr/raw/0179_part.exr'
+frame 179 22.8 11.7GB
+52:13.920  render           | Saved: '../../film/flyr/raw/0180_part.exr'
+frame 180 23.4 11.7GB
+52:38.220  render           | Saved: '../../film/flyr/raw/0181_part.exr'
+frame 181 24.3 11.7GB
+53:03.801  render           | Saved: '../../film/flyr/raw/0182_part.exr'
+frame 182 25.6 11.7GB
+53:30.309  render           | Saved: '../../film/flyr/raw/0183_part.exr'
+frame 183 26.5 11.7GB
+53:58.022  render           | Saved: '../../film/flyr/raw/0184_part.exr'
+frame 184 27.7 11.7GB
+54:26.750  render           | Saved: '../../film/flyr/raw/0185_part.exr'
+frame 185 28.7 11.8GB
+54:57.270  render           | Saved: '../../film/flyr/raw/0186_part.exr'
+frame 186 30.5 11.8GB
+55:28.892  render           | Saved: '../../film/flyr/raw/0187_part.exr'
+frame 187 31.6 11.7GB
+56:01.560  render           | Saved: '../../film/flyr/raw/0188_part.exr'
+frame 188 32.7 11.8GB
+56:36.226  render           | Saved: '../../film/flyr/raw/0189_part.exr'
+frame 189 34.7 11.8GB
+57:13.234  render           | Saved: '../../film/flyr/raw/0190_part.exr'
+frame 190 37.0 11.8GB
+57:52.312  render           | Saved: '../../film/flyr/raw/0191_part.exr'
+frame 191 39.1 11.8GB
+58:34.099  render           | Saved: '../../film/flyr/raw/0192_part.exr'
+frame 192 41.8 11.8GB
+59:20.987  render           | Saved: '../../film/flyr/raw/0193_part.exr'
+frame 193 46.9 11.8GB
+01:00:12.483  render           | Saved: '../../film/flyr/raw/0194_part.exr'
+frame 194 51.5 11.8GB
+01:01:08.195  render           | Saved: '../../film/flyr/raw/0195_part.exr'
+frame 195 55.7 11.8GB
+01:02:08.540  render           | Saved: '../../film/flyr/raw/0196_part.exr'
+frame 196 60.3 11.8GB
+01:03:09.113  render           | Saved: '../../film/flyr/raw/0197_part.exr'
+frame 197 60.6 11.8GB
+01:04:09.278  render           | Saved: '../../film/flyr/raw/0198_part.exr'
+frame 198 60.2 11.8GB
+01:05:08.704  render           | Saved: '../../film/flyr/raw/0199_part.exr'
+frame 199 59.4 11.8GB
+01:06:08.001  render           | Saved: '../../film/flyr/raw/0200_part.exr'
+frame 200 59.3 11.8GB
+01:07:06.455  render           | Saved: '../../film/flyr/raw/0201_part.exr'
+frame 201 58.5 11.8GB
+01:08:04.323  render           | Saved: '../../film/flyr/raw/0202_part.exr'
+frame 202 57.9 11.8GB
+01:09:00.747  render           | Saved: '../../film/flyr/raw/0203_part.exr'
+frame 203 56.4 11.8GB
+01:09:55.450  render           | Saved: '../../film/flyr/raw/0204_part.exr'
+frame 204 54.7 11.8GB
