@@ -235,7 +235,8 @@ def gate(K):
 def bai_p(n,c,q): import bai;return bai.m_plain_(n,c,q)
 def opal():
     """milk glass: glows where the sun stands behind it and throws no more than half a shadow"""
-    g=NT('k_globe');b=g('BsdfPrincipled',Base_Color=(.66,.63,.55),Roughness=.22);t=g('BsdfTranslucent',Color=(.80,.76,.66));m=g('MixShader');m.inputs[0].default_value=.50;g.put(m.inputs[1],b);g.put(m.inputs[2],t);x=g('MixShader');lp=g('LightPath');g.put(x.inputs[0],g.math('MULTIPLY',lp.outputs['Is Shadow Ray'],.62));g.put(x.inputs[1],m);g.put(x.inputs[2],g('BsdfTransparent',Color=(.95,.92,.85)));return g.done(x)
+    g=NT('k_globe');M=g.math;P=g('NewGeometry');N_=g('SeparateXYZ',Vector=P.outputs['Normal']).outputs[2];q=P.outputs['Position'];spot=g.ramp(g.noise(q,26.,5,.7),.50,.72);run=g.ramp(g.noise(g.scale(q,(1.,1.,.10)),21.,4,.65),.48,.70)          # years of dust: grey on top, runs below it, fly specks; the plastic has yellowed
+    dust=M('MULTIPLY',g.ramp(N_,-.15,.85),.62);dust=M('MAXIMUM',dust,M('MULTIPLY',run,.42));dust=M('MAXIMUM',dust,M('MULTIPLY',spot,.35));col=g.mix(dust,(.60,.55,.43),(.255,.235,.195));b=g('BsdfPrincipled',Base_Color=col,Roughness=.34);t=g('BsdfTranslucent',Color=g.mix(dust,(.70,.62,.46),(.24,.21,.16)));m=g('MixShader');m.inputs[0].default_value=.36;g.put(m.inputs[1],b);g.put(m.inputs[2],t);x=g('MixShader');lp=g('LightPath');g.put(x.inputs[0],g.math('MULTIPLY',lp.outputs['Is Shadow Ray'],.62));g.put(x.inputs[1],m);g.put(x.inputs[2],g('BsdfTransparent',Color=(.95,.92,.85)));return g.done(x)
 # ------------------------------------------------------------------ the ground around it
 def zone(s,n):
     """height of the paving before, in and behind the gate"""

@@ -41,7 +41,7 @@ def texname(n,mat):
 CN,CL=22,7
 ROOM=[False]                                                                                    # trousers with room in them, shoes with soles, bags that hang from a hand (the finale and what is drawn after it)
 COATS=[0.]                                                                                      # share of the cast in padded winter coats
-CC=[((.012,.012,.014),.28),((.50,.47,.41),.12),((.016,.022,.045),.11),((.20,.135,.075),.08),((.062,.068,.040),.09),((.30,.018,.022),.06),((.22,.13,.10),.04),((.20,.195,.19),.08),((.13,.19,.27),.04),((.045,.10,.12),.04),((.075,.050,.060),.03),((.40,.23,.05),.02)]
+CC=[((.014,.014,.016),.17),((.50,.47,.41),.15),((.018,.026,.055),.10),((.24,.165,.095),.11),((.072,.078,.046),.08),((.32,.020,.024),.07),((.30,.17,.14),.05),((.25,.245,.235),.11),((.15,.22,.31),.07),((.050,.11,.13),.04),((.085,.055,.066),.02),((.42,.24,.05),.03)]          # two judges in a row: 'near-black silhouettes'; fewer black coats, more of what the street really wears
 PANTS=[(.034,.034,.038),(.050,.064,.095),(.030,.036,.055),(.115,.095,.070),(.060,.058,.056),(.028,.028,.030),(.075,.095,.130),(.045,.040,.036)]
 SHOE=[((.62,.61,.58),(.70,.69,.66)),((.030,.030,.032),(.60,.59,.56)),((.030,.028,.027),(.035,.033,.032)),((.17,.105,.060),(.30,.24,.17)),((.30,.31,.33),(.66,.65,.62)),((.05,.06,.10),(.62,.61,.58))]
 _K={};_Z={}
@@ -101,7 +101,7 @@ class Person:
             zf=s.v[:,:,2].min(1);kf=np.array([1,2,1.])/4;zf=np.convolve(np.r_[zf[-2],zf,zf[1]],kf,'valid');s.v[:,:,2]-=np.minimum(zf,s.v[:,:,2].min(1)+.004)[:,None].astype('f4')   # one sole is always on the ground
         else: s.v=s.v-np.r_[s.pel[:,:2].mean(0),0].astype('f4');s.dir=np.array([0,-1.]);s.speed=0
         hue=.5+r.choice([0,0,r.uniform(-.5,.5)]);sat=r.uniform(.35,.95);val=r.uniform(.45,1.1);M=[]
-        if COATS[0] and not bai: hue=.5+.012*(hue-.5);sat*=.55;val=.42+.42*(val-.45)          # winter trousers and boots: black, blue, brown
+        if COATS[0] and not bai: hue=.5+.012*(hue-.5);sat*=.55;val=.54+.46*(val-.45)          # winter trousers and boots: black, blue, brown
         for m in d['mats']:
             st,k=texname(name,str(m));key=(st,seed if k=='body' else 0,grey if k=='head' else 0)
             if key not in _T: _T[key]=m_person(st,k,hue,sat,val,key[1],bai is not None,grey)

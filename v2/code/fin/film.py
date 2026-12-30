@@ -46,12 +46,15 @@ class Shot:
             v.cycles.denoising_store_passes=True;v.use_pass_position=True;q=f'{out}/space.json';C=json.load(open(q)) if os.path.exists(q) else {}
             for f in range(a,b+1): sc.frame_set(f);C[str(f)]=dict(loc=list(o.location),rot=[list(r_) for r_ in o.rotation_quaternion.to_matrix()])
             C['lens']=s.lens;C['tolk']=float(os.environ.get('TOLK','1'));json.dump(C,open(q,'w'))
+        if os.environ.get('ONLYPOS'):                                                        # no light, only where every pixel lies (tools/steady.py)
+            y_=sc.cycles;y_.max_bounces=y_.diffuse_bounces=y_.glossy_bounces=y_.transmission_bounces=0;y_.use_denoising=False;v.cycles.denoising_store_passes=False;v.use_pass_position=True;v.use_pass_z=v.use_pass_mist=False;sc.render.use_motion_blur=False
         for f in fr:
             p=f'{out}/{f:04d}.exr'
             if os.path.exists(p): continue
             t0=time.time()
             if s.upd: s.upd(f/FPS)
             sc.frame_set(f);k=int(os.environ.get('TILES','1'))
+            if os.environ.get('SCAN'): floor(sc,f,out,N);continue
             BOX[0]=f'{out}/box.json'
             if os.environ.get('PATCH') and f<=int(os.environ.get('PATCHTO',10**6)) and not patch(sc,o,s.lens,W,H): print('frame',f,'nothing to patch',flush=True);continue
             sc.cycles.samples=N
@@ -71,6 +74,19 @@ class Shot:
                 for kv in q.split(','): n_,v_=kv.split('=');h_=sc.cycles if hasattr(sc.cycles,n_) else sc.render;old[n_]=(h_,getattr(h_,n_));setattr(h_,n_,eval(v_))
                 sc.render.filepath=p[:-4]+f'_probe{iq}.exr';t0=time.time();bpy.ops.render.render(write_still=True);print('frame probe',q,round(time.time()-t0,1),flush=True)
                 for n_,(h_,v_) in old.items(): setattr(h_,n_,v_)
+FLOORED=[]
+def floor(sc,f,out,N,step=16.):
+    """SCAN=s0,s1,half width,cm - where exactly the sun reaches the street: a flat eye held .9 m over the ground looks straight down, tile by tile, and only the sun shines (tools/dapple.py lays that light into finished frames)"""
+    from bai import W2,gs,AX;s0,s1,hw,cm=[float(x) for x in os.environ['SCAN'].split(',')];w=bpy.data.worlds.new('dark');w.use_nodes=True
+    for n_ in w.node_tree.nodes:
+        if n_.type=='BACKGROUND': n_.inputs[0].default_value=(0,0,0,1);n_.inputs[1].default_value=0.
+    keep=sc.world,sc.camera;sc.world=w;c=bpy.data.cameras.new('flat');c.type='ORTHO';c.clip_start=.01;c.clip_end=4.;o=bpy.data.objects.new('flat',c);sc.collection.objects.link(o);sc.camera=o;R_=sc.render;W=round(step*100/cm);H=round(2*hw*100/cm);R_.resolution_x,R_.resolution_y=W,H;c.ortho_scale=max(W,H)*cm/100
+    y=sc.cycles;y.samples=N if not FLOORED else max(8,N//3);y.max_bounces=y.diffuse_bounces=y.glossy_bounces=y.transmission_bounces=0;y.use_denoising=False;v=sc.view_layers[0];v.cycles.denoising_store_passes=True;v.use_pass_position=True;R_.use_motion_blur=False;o.rotation_mode='XYZ';o.rotation_euler=(0,0,AX);s=s0
+    while s<s1:
+        q=f'{out}/floor_{int(round(s*10)):+06d}_{f:04d}.exr'
+        if not os.path.exists(q): m=s+step/2;x_=W2(m,0.);t0=time.time();o.location=(float(x_[0]),float(x_[1]),float(gs(m))+.95);R_.filepath=q[:-4]+'_part.exr';bpy.ops.render.render(write_still=True);os.replace(q[:-4]+'_part.exr',q);print('frame floor',s,round(time.time()-t0,1),flush=True)
+        s+=step
+    sc.world,sc.camera=keep;FLOORED.append(f)                                                # the second look only finds out who has walked on
 BOX=[None]
 def patch(sc,o,lens,W,H,m=56):
     """PATCH=x0,y0,z0,x1,y1,z1 - only the part of the frame that shows this box of the world, and m pixels around it, is rendered anew (tools/mend.py lays it into the finished frame)"""
