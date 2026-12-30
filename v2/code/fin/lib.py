@@ -81,7 +81,13 @@ def instances(proto,pos,yaw,scale,name,tilt=0.,rng=np.random.default_rng(1)):
     v=np.stack([pos-X*h-Y*h,pos+X*h-Y*h,pos+X*h+Y*h,pos-X*h+Y*h],1).reshape(-1,3);f=np.arange(4*n).reshape(-1,4);o=mesh(name,v,f)
     o.instance_type='FACES';o.use_instance_faces_scale=True;o.instance_faces_scale=1.;o.show_instancer_for_render=False;o.show_instancer_for_viewport=False
     if proto.parent is not None and proto.parent.instance_type=='FACES': proto=proto.copy();bpy.context.scene.collection.objects.link(proto)
-    proto.parent=o;proto.location=(0,0,0);proto.matrix_parent_inverse.identity();return o
+    proto.parent=o;proto.location=(0,0,0);proto.matrix_parent_inverse.identity();proto['proto']=1;return o
+def orphans():
+    """a pattern whose copies have all been cleared away must not stay behind by itself: it would stand at the origin, in the middle of the square before the gate"""
+    k=[o for o in bpy.data.objects if o.get('proto') and o.parent is None]
+    for o in k: print('frame orphan gone',o.name,flush=True);bpy.data.objects.remove(o)
+    for o in bpy.data.objects:                                                               # a scooter under a grey sheet, first in its row by the gate: from the air it looked like nothing anyone could name
+        if o.type=='MESH' and o.data.name.startswith('sccover0'): o.hide_render=True;print('frame put away',o.name,flush=True)
 _C={}
 def ph_model(name):
     """one mesh in memory per scan, however many groves use it"""

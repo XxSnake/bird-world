@@ -52,6 +52,7 @@ class Shot:
             t0=time.time()
             if s.upd: s.upd(f/FPS)
             sc.frame_set(f);k=int(os.environ.get('TILES','1'))
+            if os.environ.get('PATCH') and not patch(sc,o,s.lens,W,H): print('frame',f,'nothing to patch',flush=True);continue
             sc.cycles.samples=N
             for q_ in filter(None,os.environ.get('SPPS','').split(',')):                      # SPPS=161-204:24 - more samples where the picture is dark
                 r_,n_=q_.split(':');a_,b_=map(int,r_.split('-'));sc.cycles.samples=int(n_) if a_<=f<=b_ else sc.cycles.samples
@@ -69,6 +70,15 @@ class Shot:
                 for kv in q.split(','): n_,v_=kv.split('=');h_=sc.cycles if hasattr(sc.cycles,n_) else sc.render;old[n_]=(h_,getattr(h_,n_));setattr(h_,n_,eval(v_))
                 sc.render.filepath=p[:-4]+f'_probe{iq}.exr';t0=time.time();bpy.ops.render.render(write_still=True);print('frame probe',q,round(time.time()-t0,1),flush=True)
                 for n_,(h_,v_) in old.items(): setattr(h_,n_,v_)
+def patch(sc,o,lens,W,H,m=56):
+    """PATCH=x0,y0,z0,x1,y1,z1 - only the part of the frame that shows this box of the world, and m pixels around it, is rendered anew (tools/mend.py lays it into the finished frame)"""
+    q=[float(x) for x in os.environ['PATCH'].split(',')];B=np.array([[q[i],q[j],q[k]] for i in(0,3) for j in(1,4) for k in(2,5)]);M=np.array(o.matrix_world);c=(B-M[:3,3])@M[:3,:3];d=-c[:,2]
+    if d.max()<.1: return False
+    if d.min()<.3: u=(0.,1.);v=(0.,.6)
+    else: x=.5+c[:,0]/d*lens/36;y=.5+c[:,1]/d*lens/36*W/H;u=(x.min(),x.max());v=(y.min(),y.max())
+    u=(max(0.,u[0]-m/W),min(1.,u[1]+m/W));v=(max(0.,v[0]-m/H),min(1.,v[1]+m/H))
+    if u[1]-u[0]<.01 or v[1]-v[0]<.01: return False
+    R=sc.render;R.use_border=True;R.use_crop_to_border=False;R.border_min_x,R.border_max_x=u;R.border_min_y,R.border_max_y=v;return True
 def strips(sc,f,p,W,H,k,o=48):
     """a frame too large for the memory, rendered in k upright strips that overlap by 2*o pixels and melt into one another there"""
     import OpenEXR;R_=sc.render;R_.use_border=True;R_.use_crop_to_border=True;R_.border_min_y,R_.border_max_y=0.,1.;S_=None;wt=np.zeros(W,'f4')
@@ -205,7 +215,7 @@ def leaf_shot():
     import wake;return wake.wake_shot()
 SHOTS={'mere':mere_shot,'flya':flya_shot,'fly':fly_shot,'rise':rise_shot,'gate':gate_shot,'tower':tower_shot,'reed':reed_shot,'weed':weed_shot,'feet':feet_shot,'shade':shade_shot,'coda':coda_shot,'roof':roof_shot,'crest':crest_shot,'leaf':leaf_shot,'cloth':cloth_shot,'street':street_shot,'lake':lake_shot,'town':town_shot,'pagoda':pagoda_shot}
 if __name__=='__main__':
-    n,fr,out=sys.argv[1:4];fr=[int(q) for q in fr.split(',') if q] if ',' in fr else list(range(int(fr.split('-')[0]),int(fr.split('-')[-1])+1));W,H,N=[int(q) for q in (sys.argv[4] if len(sys.argv)>4 else '960x540x32').split('x')];t=time.time();reset();__import__('lib').CENTRE[0]=n not in('crest','feet');CN=__import__('census') if os.environ.get('CENSUS') and not os.path.exists(f'/home/user/bird-world/v2/making/census/{n}.try') else None;CN and CN.listen();S=SHOTS[n]();print('built',round(time.time()-t,1),flush=True)
+    n,fr,out=sys.argv[1:4];fr=[int(q) for q in fr.split(',') if q] if ',' in fr else list(range(int(fr.split('-')[0]),int(fr.split('-')[-1])+1));W,H,N=[int(q) for q in (sys.argv[4] if len(sys.argv)>4 else '960x540x32').split('x')];t=time.time();reset();__import__('lib').CENTRE[0]=n not in('crest','feet');CN=__import__('census') if os.environ.get('CENSUS') and not os.path.exists(f'/home/user/bird-world/v2/making/census/{n}.try') else None;CN and CN.listen();S=SHOTS[n]();__import__('lib').orphans();print('built',round(time.time()-t,1),flush=True)
     if CN:
         try: CN.count(n)
         except Exception as e: print('frame census failed',repr(e)[:200],flush=True)
