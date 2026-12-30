@@ -52,10 +52,10 @@ def picture(bt):
         c=pick(load(p),'Combined','RGB').astype('f4');c=cv2.resize(c,(640,360),interpolation=cv2.INTER_AREA);g=np.percentile(c.mean(-1),70);_I[p]=np.clip(1-np.exp(-1.2*np.maximum(c,0)/max(g,1e-4)*.62),0,1)**(1/2.2)
         if len(_I)>6: _I.pop(next(iter(_I)))
     return _I[p]
-KT=np.array([(0,-13.),(.8,-12.),(2.2,-6.),(4.,3.),(5.2,8.7),(6.4,13.),(8.,21.),(9.4,33.),(10.,33.6)],float);BT=PchipInterpolator(KT[:,0],KT[:,1])
+KT=np.array([(0,-13.),(.8,-12.),(2.2,-6.),(4.,3.),(5.2,8.7),(6.4,13.),(8.,22.),(9.4,36.2),(10.,36.9)],float);BT=PchipInterpolator(KT[:,0],KT[:,1])
 def P2(s,n,z): return np.array([*(s*EX+n*EN),z],float)
 # the watcher: seconds, place (along the road, across, height), what it looks at, lens
-WK=np.array([(0,214,-26,13, 176,2,4, 26),(2.2,176,-34,21, 122,2,5, 26),(4.2,104,-46,30, 42,0,6, 25),(6.2,58,-64,44, -26,0,12, 24),(8.2,150,-74,66, 0,4,20, 24),(10.,232,-66,86, 20,6,24, 24)],float);WP=PchipInterpolator(WK[:,0],WK[:,1:])
+WK=np.array([(0,214,-26,13, 176,2,4, 26),(1.5,213,-30,16, 170,2,4, 26),(2.6,186,-36,22, 134,2,5, 26),(4.2,104,-46,30, 42,0,6, 25),(6.2,58,-64,44, -26,0,12, 24),(8.2,176,-114,76, 48,0,18, 24),(9.,250,-148,100, 112,0,26, 24),(10.,322,-150,118, 118,0,26, 24)],float);WP=PchipInterpolator(WK[:,0],WK[:,1:])
 def frame(f):
     t=f/FPS;G=world();p=G['p'];q=WP(t);cam=Cam(P2(*q[:3]),P2(*q[3:6]),q[6]);bt=float(BT(t));ap=ease(t,0.,1.4)*(1-ease(t,DUR-.4,DUR))
     I,Z=splat(G['P'],G['C'],G['L'],cam.o.astype('f8'),cam.f,cam.r,cam.u,cam.k,W,H,900.);sw=ease(t,.0,2.2);I*=ap*.62;I=I+cv2.GaussianBlur(I,(0,0),2.2)*.35
