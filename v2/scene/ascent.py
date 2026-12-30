@@ -317,14 +317,19 @@ def fan(V,r,k=13):
     for i,(f,q) in {1:(-1.10,.60),5:(-1.,1.),6:(-.33,None),7:(.33,None),8:(1.,1.),4:(1.10,.60)}.items():
         a=al*f*(1+r.normal(0,.05,(m,1)));q=nt*r.uniform(.97,1.05,(m,1)) if q is None else q*r.uniform(.90,1.06,(m,1));o[:,i]=c+R_*q*(x*np.sin(a)+y*np.cos(a)-n*(cup*f*f-tw*f+r.normal(0,.035,(m,1))))
     o[:,0]=o[:,12]=c;q=r.uniform(.58,1.0,(m,1));a=al*r.normal(0,.10,(m,1));o[:,2]=c+R_*nt*q*(x*np.sin(a)+y*np.cos(a)-n*r.normal(0,.05,(m,1)));o[:,3]=o[:,2];o[:,9]=b;o[:,10]=b+x*H*.045;o[:,11]=c+x*H*.022;return o
-def spurs(names,k=13,size=.62,both=.9,seed=6,stalk=True):
+def tufts(v,live,k,r,part,reach=.13):
+    """on an old tree the fans stand in rosettes, five to eight from one knob, and the twig between is bare: some of the sites give their fans to the nearest one that stays"""
+    if part<=0 or not len(live): return v
+    from scipy.spatial import cKDTree
+    v=v.copy();b=v[live,k-4];S,i=np.unique(b.round(4),axis=0,return_inverse=True);i=i.ravel();stay=r.random(len(S))>part;d,j=cKDTree(S[stay]).query(S);to=np.where((d<reach)[:,None],S[stay][j],S);v[live]+=(to-S)[i][:,None].astype(v.dtype);print('tufts',len(S),'->',len(np.unique(to,axis=0)));return v
+def spurs(names,k=13,size=.62,both=.9,seed=6,stalk=True,tuft=None):
     """fans at the size a botanist measures (6-7 cm across), two to a short shoot; the vertices thin() has collapsed are left behind"""
     for i,nm in enumerate(names):
         old=next((o.data for o in bpy.data.objects if o.name.split('.')[0]==nm and o.type=='MESH'),None)
         if old is None or old.get('spur'): continue
         r=np.random.default_rng(seed+i);g=lambda c,a,n,t:(lambda q:(c.foreach_get(a,q),q)[1])(np.empty(n,t));v=g(old.vertices,'co',len(old.vertices)*3,'f4').reshape(-1,k,3);n=len(v);ls=g(old.loops,'vertex_index',len(old.loops),'i4');nl=len(ls)//n;od=(np.argsort(ls[::3]//k,kind='stable')[:,None]*3+np.arange(3)).ravel();ls=ls[od];assert len(ls)%n==0 and (ls.reshape(n,nl)//k==np.arange(n)[:,None]).all()
         uv=g(old.uv_layers[0].data,'uv',len(ls)*2,'f4').reshape(-1,2)[od].reshape(n,nl,2);co=g(old.color_attributes[0].data,'color',len(ls)*4,'f4').reshape(-1,4)[od].reshape(n,nl,4) if old.color_attributes else None;ls=ls.reshape(n,nl)%k
-        live=np.where(np.ptp(v,axis=1).max(1)>1e-4)[0];b=v[:,k-4:k-3];d=v-b;two=live[r.random(len(live))<both];ax=r.normal(size=(len(two),3));ax/=np.linalg.norm(ax,axis=1,keepdims=True);a=r.uniform(.7,2.2,len(two))[:,None,None];x=d[two];kx=np.cross(ax[:,None],x);kk=(x*ax[:,None]).sum(2,keepdims=True)*ax[:,None];y=x*np.cos(a)+kx*np.sin(a)+kk*(1-np.cos(a))
+        live=np.where(np.ptp(v,axis=1).max(1)>1e-4)[0];v=tufts(v,live,k,r,float(os.environ.get('TUFT',.5)) if tuft is None else tuft);b=v[:,k-4:k-3];d=v-b;two=live[r.random(len(live))<both];ax=r.normal(size=(len(two),3));ax/=np.linalg.norm(ax,axis=1,keepdims=True);a=r.uniform(.7,2.2,len(two))[:,None,None];x=d[two];kx=np.cross(ax[:,None],x);kk=(x*ax[:,None]).sum(2,keepdims=True)*ax[:,None];y=x*np.cos(a)+kx*np.sin(a)+kk*(1-np.cos(a))
         V=np.concatenate([b[live]+d[live]*size*np.exp(r.normal(-.10,.33,len(live))).clip(.36,1.7)[:,None,None],b[two]+y*size*np.exp(r.normal(-.24,.34,len(two))).clip(.32,1.5)[:,None,None]]);sel=np.r_[live,two];m=len(V);V=fan(V,r,k) if k==13 else V;L=(ls[sel]+np.arange(m)[:,None]*k).reshape(-1,3)
         T_=[tuple(q) for q in ls[0].reshape(-1,3)];F_=[(0,1,5),(0,5,6),(0,6,2),(0,2,7),(0,7,8),(0,8,4)]+([(9,10,11)] if stalk else [])            # a fan with the notch in its middle needs six facets, not nine
         cu={int(q):uv[:,int(np.where(ls[0]==q)[0][0])] for q in range(k) if (ls[0]==q).any()};cc={q:co[:,int(np.where(ls[0]==q)[0][0])] for q in cu} if co is not None else None

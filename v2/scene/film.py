@@ -15,19 +15,24 @@ def sunpos(o,lens):
     A,E=math.radians(SUN['az']),math.radians(SUN['el']);d=o.rotation_quaternion.to_matrix().transposed()@Vector((math.sin(A)*math.cos(E),math.cos(A)*math.cos(E),math.sin(E)));k=lens/o.data.sensor_width
     return [round(d.x/-d.z*k,4),round(-d.y/-d.z*k,4)] if d.z<-.05 else None
 class Shot:
-    def __init__(s,cam,look,lens,roll=lambda t:0.,upd=None,dof=None,dur=6.,shut=.5,fog=False,ring=None): s.shut=shut;s.ring=ring;s.fog=fog;s.cam,s.look,s.lens,s.roll,s.upd,s.dof,s.dur=cam,look,lens,roll,upd,dof,dur
+    def __init__(s,cam,look,lens,roll=lambda t:0.,upd=None,dof=None,dur=6.,shut=.5,fog=False,ring=None,zoom=None,own=()): s.own=own;s.zoom=zoom;s.shut=shut;s.ring=ring;s.fog=fog;s.cam,s.look,s.lens,s.roll,s.upd,s.dof,s.dur=cam,look,lens,roll,upd,dof,dur
     def run(s,fr,out,W,H,N):
         a,b=min(fr),max(fr)
         o=camera((0,0,0),(0,1,0),s.lens);sc=bpy.context.scene;os.makedirs(out,exist_ok=True);sc.render.fps=FPS;sc.render.use_motion_blur=True;sc.render.motion_blur_shutter=s.shut
-        if s.dof: o.data.dof.use_dof=True;o.data.dof.aperture_fstop=s.dof[1]
+        if s.dof: o.data.dof.use_dof=True;o.data.dof.aperture_fstop=s.dof[1] if not callable(s.dof[1]) else 8.
         if s.ring:                                                                           # the lens barrel: wide open, the edge of the frame looks through a cat's eye
             d_,r_=s.ring;n=64;e=np.arange(n)*2*np.pi/n;V=np.concatenate([np.stack([q*np.cos(e),q*np.sin(e),np.full(n,-d_)],1) for q in(r_,.3)]);k=np.arange(n);g=NT('barrel');bl=mesh('barrel',V,np.stack([k,np.roll(k,-1),np.roll(k,-1)+n,k+n],1),g.done(g('Emission',Color=(0,0,0),Strength=0.)));bl.parent=o;bl.visible_diffuse=bl.visible_glossy=bl.visible_transmission=bl.visible_shadow=bl.visible_volume_scatter=False;o.data.clip_start=.005;o.data.dof.aperture_blades=9
+        for q_ in s.own: q_.parent=o;o.data.clip_start=.004                                # what the bird carries before its eyes: its beak
         prev=None;SP={}
         for f in range(a-1,b+2):
             t=f/FPS;c=np.array(s.cam(t),float);l=np.array(s.look(t),float);aim(o,c,l,s.roll(t))
             if prev is not None and prev.dot(o.rotation_quaternion)<0: o.rotation_quaternion.negate()
-            SP[f]=sunpos(o,s.lens);prev=o.rotation_quaternion.copy();o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_quaternion',frame=f)
+            SP[f]=sunpos(o,s.zoom(t) if s.zoom else s.lens);prev=o.rotation_quaternion.copy();o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_quaternion',frame=f)
             if s.dof: o.data.dof.focus_distance=s.dof[0](t);o.data.dof.keyframe_insert('focus_distance',frame=f)
+            if s.dof and callable(s.dof[1]): o.data.dof.aperture_fstop=s.dof[1](t);o.data.dof.keyframe_insert('aperture_fstop',frame=f)
+            if s.zoom:
+                o.data.lens=s.zoom(t);o.data.keyframe_insert('lens',frame=f)
+                if s.ring: bl.scale=(s.lens/o.data.lens,)*2+(1.,);bl.keyframe_insert('scale',frame=f)
         import json;q=f'{out}/sun.json';J=json.load(open(q)) if os.path.exists(q) else {};J.update({str(k):v for k,v in SP.items() if v});json.dump(J,open(q,'w'))
         output('',W,H,N)
         if os.environ.get('BORDER'): sc.render.use_border=True;sc.render.use_crop_to_border=False;sc.render.border_min_x,sc.render.border_min_y,sc.render.border_max_x,sc.render.border_max_y=map(float,os.environ['BORDER'].split(','))      # trials only: part of the frame
@@ -235,7 +240,11 @@ def rise_shot():
     import ascent;return ascent.gate_shot(2)
 def leaf_shot():
     import wake;return wake.wake_shot()
-SHOTS={'mere':mere_shot,'flya':flya_shot,'fly':fly_shot,'rise':rise_shot,'gate':gate_shot,'tower':tower_shot,'reed':reed_shot,'weed':weed_shot,'feet':feet_shot,'shade':shade_shot,'coda':coda_shot,'roof':roof_shot,'crest':crest_shot,'leaf':leaf_shot,'cloth':cloth_shot,'street':street_shot,'lake':lake_shot,'town':town_shot,'pagoda':pagoda_shot}
+def perch_shot():
+    import perch;return perch.perch_shot()
+def sip_shot():
+    import sip;return sip.sip_shot()
+SHOTS={'perch':perch_shot,'sip':sip_shot,'mere':mere_shot,'flya':flya_shot,'fly':fly_shot,'rise':rise_shot,'gate':gate_shot,'tower':tower_shot,'reed':reed_shot,'weed':weed_shot,'feet':feet_shot,'shade':shade_shot,'coda':coda_shot,'roof':roof_shot,'crest':crest_shot,'leaf':leaf_shot,'cloth':cloth_shot,'street':street_shot,'lake':lake_shot,'town':town_shot,'pagoda':pagoda_shot}
 if __name__=='__main__':
     n,fr,out=sys.argv[1:4];fr=[int(q) for q in fr.split(',') if q] if ',' in fr else list(range(int(fr.split('-')[0]),int(fr.split('-')[-1])+1));W,H,N=[int(q) for q in (sys.argv[4] if len(sys.argv)>4 else '960x540x32').split('x')];t=time.time();reset();__import__('lib').CENTRE[0]=n not in('crest','feet');CN=__import__('census') if os.environ.get('CENSUS') and not os.path.exists(f'/home/user/bird-world/v2/making/census/{n}.try') else None;CN and CN.listen();S=SHOTS[n]();__import__('lib').orphans();print('built',round(time.time()-t,1),flush=True)
     if CN:

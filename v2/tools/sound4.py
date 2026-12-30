@@ -58,6 +58,10 @@ q_=np.random.default_rng(8)
 for k in range(34):
     t_=4.4+7.6*q_.random()**.9;i_=int(q_.integers(0,3));a_,e_=W[i_];x_=rec('467294',a_,e_,hp=260,lp=5200,depth=14,q=25,fi=.05,fo=.3);z_=int(q_.integers(0,x_.shape[1]//3));put(X('roof',t_),x_[:,z_:],-45+4.*math_(t_)-3*q_.random(),float(np.clip(-.7+1.5*(t_-4.4)/7.6+q_.normal(0,.2),-1,1)),.55)
 wings(X('fly',.35),0,-26);wings(X('fly',3.3),2,-31);wings(X('fly',6.2),1,-32);wings(X('rise',10.9),0,-28);wings(X('rise',16.),2,-34)
+# the bird itself, right at our ear: claws let go of the bark and take hold again, then the feathers are shaken out (Matteo_Fusi, CC0)
+if 'perch' in AT:
+    for t,a,e,g,p in((1.60,6.55,6.66,-33,.35),(2.04,7.02,7.12,-29,.35),(2.09,8.28,8.36,-34,.3)): put(X('perch',t),rec('420390',a,e,hp=1400,lp=9500,depth=14,q=30,fi=.003,fo=.05),g,p)
+    put(X('perch',2.33),rec('843855',49.95,50.62,hp=260,lp=7000,depth=12,q=20,fi=.04,fo=.22),-25,0.);sparrow(X('perch',.95),0,-34,-.45);sparrow(X('perch',3.1),5,-37,.5);bed('perch',VIL,-39,far=.4)
 # ---- 4. on the ground: shoes in dry leaves, close by
 for t,a,e,g,p in((.15,8.15,8.95,-33,-.6),(.62,11.25,12.,-35,.5),(1.05,6.5,7.4,-29,.55),(1.62,15.5,16.4,-33,-.7)): put(X('feet',t),rec('420390',a,e,hp=160,lp=9000,depth=12,q=20,fi=.02,fo=.12),g,p)
 # ---- 5. people: a real pedestrian street in China, at the distance of a bird
