@@ -96,6 +96,8 @@
 | SFX-Flags flapping near river,Nepal.wav by soundandmelodies | CC0 1.0 | https://freesound.org/people/soundandmelodies/sounds/643531/ |
 | 200906 Water waves lapping, lake, gentle, close, PEC 9am.flac by TRP | CC0 1.0 | https://freesound.org/people/TRP/sounds/568819/ |
 | Very angry black-headed gull at the baltic sea by Fania_Katz | CC0 1.0 | https://freesound.org/people/Fania_Katz/sounds/848876/ |
+| Water Drip Free by AardsReal | CC0 1.0 | https://freesound.org/people/AardsReal/sounds/842164/ |
+| Single Water Drop by paespedro | CC0 1.0 | https://freesound.org/people/paespedro/sounds/174718/ |
 | Wind in the reed by Funkelfang | CC0 1.0 | https://freesound.org/people/Funkelfang/sounds/844604/ |
 | Traditional Bicycle Bell.wav by trpete | CC0 1.0 | https://freesound.org/people/trpete/sounds/688055/ |
 | Wind chime small by smand | CC0 1.0 | https://freesound.org/people/smand/sounds/525052/ |

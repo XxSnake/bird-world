@@ -71,6 +71,11 @@ near=np.interp(tt,[X('flya',0),X('flya',3.),X('fly',1.6),X('fly',7.),X('fly',8.)
 BELL=[(1.55,3.9),(12.55,15.4),(19.35,22.)]
 def bike(t,i,g,p): a,e=BELL[i];put(t,rec('688055',a,e,hp=900,depth=20,q=50,fi=.004,fo=.8),g,p,.35)
 bike(X('street',2.6),0,-36,.5);bike(X('street',8.1),2,-38,-.5);bike(X('flya',6.4),2,-37,.5);bike(X('flya',11.2),0,-38,-.4);bike(X('fly',2.05),1,-37,-.55)
+# the pool under the pagodas: it lands on the stone edge, the beak goes into the water, four drops fall back from it (AardsReal, paespedro, CC0)
+if 'sip' in AT:
+    wings(X('sip',-.25),1,-31)
+    for t,i,a,e,g,p in((1.88,'842164',.44,.70,-24,.05),(2.12,'174718',.0,.30,-35,.06),(2.28,'842164',.44,.70,-32,.1),(2.48,'174718',.0,.30,-36,-.05),(2.74,'174718',.0,.30,-37,-.08)): put(X('sip',t),rec(i,a,e,hp=220,lp=7500,depth=0,fi=.002,fo=.12),g,p,.15)
+    bed('sip',rec('568819',54.,65.,hp=220,lp=5200,depth=12,q=30,fi=.3,fo=.5),-43);bed('sip',VIL,-40,far=.5);sparrow(X('sip',.7),2,-37,-.5);sparrow(X('sip',3.3),7,-35,.45)
 # ---- 6. cloth on the line
 FL=rec('643531',14.,24.,hp=90,lp=1900,depth=10,q=25,fi=.4,fo=.5);bed('cloth',FL,-32,env=1-ss(X('cloth',8.6),X('cloth',9.6),tt))
 # ---- 7. wind, only where we are really high, dark and slow
