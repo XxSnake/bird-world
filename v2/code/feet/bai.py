@@ -21,7 +21,6 @@ def m_tile(island=False):
 def m_glass():
     g=NT('pane');b=g('BsdfPrincipled',Base_Color=(.02,.022,.024),Roughness=.06);return g.done(b)
 def m_wood(name,col,tex='weathered_brown_planks',v=1.6): return scan(name,tex,1.4,tint=col,sat=.55,val=v,wet=.35)
-r_=lambda q,a,b:float(q.uniform(a,b))
 class Kit:
     def __init__(s):
         s.B={};s.tiles=[];s.age={};s.sagk=0.;s.rng=np.random.default_rng(21);s.sg=1.;s.org=0.
@@ -44,20 +43,16 @@ class Kit:
         """tiled plane from the eave line (nl,zl) up to (nh,zh)"""
         if s.patch: return s.slab(s0,s1,nl,zl,nh,zh,lift)
         r=s.rng;L=s1-s0;H=math.hypot(nh-nl,zh-zl);nu=max(1,int(L/.235/s.tk));nv=max(1,int(H/.165/s.tk));u,v=np.meshgrid((np.arange(nu)+.5)/nu,(np.arange(nv)+.3)/nv);u,v=u.ravel(),v.ravel();c=(2*u-1);z=zl+(zh-zl)*v+lift*np.abs(c)**5*(1-v)-.05*4*u*(1-u)*(L/12)+.03-s.sagk*4*u*(1-u)*(.25+.75*v)+s.sagk*.40*np.sin(s0*3.1+L*u*1.15+v*1.7)*v*(1-v)*4;n=nl+(nh-nl)*v;S=s0+L*u;k=r.random(len(u))>.003
-        P=np.stack([S,n,z],1)+r.normal(0,1,(len(u),3))*[.010,.012,.008];d=np.array([0,nh-nl,zh-zl])/H;X=np.tile([1.,0,0],(len(u),1))+r.normal(0,.035,(len(u),3));Y=np.tile(d,(len(u),1))+r.normal(0,.03,(len(u),3));X=X if nh>nl else -X;s.tiles.append(s.world(P,X,Y,k));s.fascia(s0,s1,nl,nh,zl,lift)
-        m_=11 if s.sagk>0 or lift else 1;gz=lambda a,b:zl+(zh-zl)*b-.05-s.sagk*4*a*(1-a)*(.25+.75*b)-(.03 if s.sagk>0 else 0)+lift*abs(2*a-1)**5*(1-b)
+        P=np.stack([S,n,z],1)+r.normal(0,1,(len(u),3))*[.010,.012,.008];d=np.array([0,nh-nl,zh-zl])/H;X=np.tile([1.,0,0],(len(u),1))+r.normal(0,.035,(len(u),3));Y=np.tile(d,(len(u),1))+r.normal(0,.03,(len(u),3));X=X if nh>nl else -X;s.tiles.append(s.world(P,X,Y,k));s.box('dark',s0+.05,s1-.05,nl,nl+(.1 if nh>nl else -.1),zl-.14,zl-.03)
+        m_=9 if s.sagk>0 else 1;gz=lambda a,b:zl+(zh-zl)*b-.05-s.sagk*4*a*(1-a)*(.25+.75*b)-(.03 if s.sagk>0 else 0)
         for i in range(m_):
             for j in range(3 if s.sagk>0 else 1):
                 J=3 if s.sagk>0 else 1;Q=np.array([[s0+L*a,nl+(nh-nl)*b,gz(a,b)] for a,b in((i/m_,j/J),((i+1)/m_,j/J),((i+1)/m_,(j+1)/J),(i/m_,(j+1)/J))]);s.tri('dark',Q if (nh>nl) else Q[::-1])
-    def fascia(s,s0,s1,nl,nh,zl,lift):
-        """the board behind the drip tiles rises with them towards the corners (it used to run on level, and the sky showed between)"""
-        e=.1 if nh>nl else -.1;g=np.array([0,1]) if not lift else np.array([0,.03,.07,.12,.2,.8,.88,.93,.97,1.]);f=lambda t:lift*abs(2*t-1)**5
-        for a,b in zip(g[:-1],g[1:]): s.box('dark',max(s0+.05,s0+(s1-s0)*a),min(s1-.05,s0+(s1-s0)*b),nl,nl+e,zl-.14+min(f(a),f(b)),zl-.03+max(f(a),f(b)))
     def slab(s,s0,s1,nl,zl,nh,zh,lift):
         r=s.rng;L=s1-s0;H=math.hypot(nh-nl,zh-zl);nu=max(1,math.ceil(L/1.175-.12));nv=max(1,math.ceil(H/.99-.12));u,v=np.meshgrid((np.arange(nu)+.5)/nu,(np.arange(nv)+.5)/nv);u,v=u.ravel(),v.ravel();mu,mv=min(.5,.5875/L),min(.5,.495/H);u=u.clip(mu,1-mu) if L>1.2 else u;v=v.clip(mv,1-mv*.8) if H>1. else v
         hz=lambda u,v:zl+(zh-zl)*v+lift*np.abs(2*u-1)**5*(1-v)-.05*4*u*(1-u)*(L/12)+.03-s.sagk*4*u*(1-u)*(.25+.75*v)+s.sagk*.40*np.sin(s0*3.1+L*u*1.15+v*1.7)*v*(1-v)*4
-        e=.02;P=np.stack([s0+L*u,nl+(nh-nl)*v,hz(u,v)+r.normal(0,.006,len(u))],1);X=np.stack([np.full(len(u),2*e*L),0*u,hz(u+e,v)-hz(u-e,v)],1)/(2*e*L)+r.normal(0,.010,(len(u),3));Y=np.stack([0*u,np.full(len(u),nh-nl)*2*e,hz(u,v+e)-hz(u,v-e)],1)/(2*e*H)+r.normal(0,.010,(len(u),3));X=X if nh>nl else -X;s.pset=getattr(s,'pset',set())|{len(s.tiles)};s.tiles.append(s.world(P,X,Y));s.fascia(s0,s1,nl,nh,zl,lift)
-        m_=9 if s.sagk>0 else 1;J=3 if s.sagk>0 else 1;gz=lambda a,b:zl+(zh-zl)*b-.06-s.sagk*4*a*(1-a)*(.25+.75*b)-(.03 if s.sagk>0 else 0)+(lift*abs(2*a-1)**5*(1-b) if m_>1 else 0)
+        e=.02;P=np.stack([s0+L*u,nl+(nh-nl)*v,hz(u,v)+r.normal(0,.006,len(u))],1);X=np.stack([np.full(len(u),2*e*L),0*u,hz(u+e,v)-hz(u-e,v)],1)/(2*e*L)+r.normal(0,.010,(len(u),3));Y=np.stack([0*u,np.full(len(u),nh-nl)*2*e,hz(u,v+e)-hz(u,v-e)],1)/(2*e*H)+r.normal(0,.010,(len(u),3));X=X if nh>nl else -X;s.pset=getattr(s,'pset',set())|{len(s.tiles)};s.tiles.append(s.world(P,X,Y));s.box('dark',s0+.05,s1-.05,nl,nl+(.1 if nh>nl else -.1),zl-.14,zl-.03)
+        m_=9 if s.sagk>0 else 1;J=3 if s.sagk>0 else 1;gz=lambda a,b:zl+(zh-zl)*b-.06-s.sagk*4*a*(1-a)*(.25+.75*b)-(.03 if s.sagk>0 else 0)
         for i in range(m_):
             for j in range(J): Q=np.array([[s0+L*a,nl+(nh-nl)*b,gz(a,b)] for a,b in((i/m_,j/J),((i+1)/m_,j/J),((i+1)/m_,(j+1)/J),(i/m_,(j+1)/J))]);s.tri('dark',Q if (nh>nl) else Q[::-1])
     def world(s,P,X,Y,k=None):
@@ -104,15 +99,14 @@ class Kit:
         elif kind==1: s.lattice('brown',a,b,n+.08,z+.0,z+h,max(3,int((b-a)/.8)))
         else:                                                                               # open shop with depth, shelves and goods
             s.box('plaster2',a,b,n+3.6,n+3.7,z,z+h);s.box('plaster2',a,a+.05,n,n+3.6,z,z+h);s.box('plaster2',b-.05,b,n,n+3.6,z,z+h);s.box('brown',a,b,n,n+3.6,z+h-.05,z+h);s.box('pave',a,b,n,n+3.6,z-.05,z+.02)
-            s.wares is not None and s.backs.append((a,b,n+3.55,z,s.sg,s.org))
             for q in range(4):
-                zz=z+.35+.5*q;s.wares is None and s.box('brown',a+.1,b-.1,n+3.1,n+3.5,zz,zz+.03);x=a+.15
-                while x<b-.3: w=r.uniform(.08,.3);g_=r.integers(0,8);h_=r.uniform(.1,.36);s.wares is None and s.box(f'goods{g_}',x,x+w,n+3.12,n+3.4,zz+.03,zz+.03+h_);x+=w+r.uniform(.01,.12)
+                zz=z+.35+.5*q;s.box('brown',a+.1,b-.1,n+3.1,n+3.5,zz,zz+.03);x=a+.15
+                while x<b-.3: w=r.uniform(.08,.3);s.box(f'goods{r.integers(0,8)}',x,x+w,n+3.12,n+3.4,zz+.03,zz+.03+r.uniform(.1,.36));x+=w+r.uniform(.01,.12)
             for q in range(2):
-                x=a+r.uniform(.1,.5)+q*(b-a)*.5;w=(b-a)*.36;s.box('brown',x,x+w,n+.1-.5*q,n+.8-.5*q,z,z+.72);s.wares is not None and s.wares.append((x,w,n+.1-.5*q,z+.72,s.sg,s.org))
-                for _ in range(16): u,v=r.uniform(x,x+w-.16),r.uniform(n+.12-.5*q,n+.62-.5*q);c=r.uniform(.07,.17);g_=r.integers(0,8);h_=r.uniform(.05,.22);s.wares is None and s.box(f'goods{g_}',u,u+c,v,v+c,z+.72,z+.72+h_)
+                x=a+r.uniform(.1,.5)+q*(b-a)*.5;w=(b-a)*.36;s.box('brown',x,x+w,n+.1-.5*q,n+.8-.5*q,z,z+.72)
+                for _ in range(16): u,v=r.uniform(x,x+w-.16),r.uniform(n+.12-.5*q,n+.62-.5*q);c=r.uniform(.07,.17);s.box(f'goods{r.integers(0,8)}',u,u+c,v,v+c,z+.72,z+.72+r.uniform(.05,.22))
             s.lamps.append((W2((a+b)/2,(n+1.4)*s.sg),s.org+z+h-.25))
-    lamps=[];signs=[];endvar=False;wares=None;backs=None
+    lamps=[];signs=[];endvar=False
     def house(s,s0,s1,n0,depth,fl,sg,kinds=None,skirt=True,org=None,ov=1.0,low=1.,shop=True):
         r=s.rng;s.sg=sg;s.org=float(gs((s0+s1)/2))+.15 if org is None else org;L=s1-s0;nb=max(1 if L<4.5 else 2,round(L/3.3));bw=L/nb;h0=r.uniform(3.2,3.6)*low;h=r.uniform(2.65,2.95)*low;H=h0+h*(fl-1);n1=n0+depth;tim='red' if r.random()<.45 else 'brown';pl='plaster' if r.random()<.75 else 'plaster2'
         s.box('plaster',s0,s0+.24,n0+.05,n1,0,H);s.box('plaster',s1-.24,s1,n0+.05,n1,0,H);s.box('plaster',s0,s1,n1-.24,n1,0,H);hs=r.choice([.7,1.1,h0-.2,H*.62]);s.box('stone',s0-.03,s0+.27,n0,n1,-.6,hs);s.box('stone',s1-.27,s1+.03,n0,n1,-.6,hs);s.box('stone',s0-.03,s1+.03,n1-.27,n1+.03,-.6,hs);s.box('dark',s0,s1,n0+.3,n1-.3,h0-.1,h0);s.box('kerb',s0,s1,n0-.35,n0+.2,-.6,.02)
@@ -139,12 +133,6 @@ class Kit:
                     P=[[e+d*q,a,H-w0],[e+d*q,c,rz-w0],[e+d*q,c,rz-w1],[e+d*q,a,H-w1]];s.tri(m,P if (d>0)==(c<a) else P[::-1])
             zc=H+(rz-H)*.30;[s.box('gband' if j%2 else 'lime',e,e+d*(.010+.003*j),mid-(.55-.1*j),mid+(.55-.1*j),zc-(.42-.09*j),zc+(.42-.09*j)) for j in range(4)] if depth>4.5 and r.random()<.7 else None
             if r.random()<.35: s.lattice_side(e,d,mid+r.uniform(-1,1)*depth*.2,H-1.5)
-            if s0>14. and s.endvar:                                                              # from the air one looks at the end walls: they were lived in too
-                q=np.random.default_rng(int(abs(s0)*97+(d>0)*7+n0*3+(sg>0)));z=H-r_(q,1.1,1.7)
-                for u in ([-.24,.22] if q.random()<.45 else [q.uniform(-.25,.25)]):
-                    if q.random()<.85: s.lattice_side(e,d,mid+u*depth,z)
-                if fl>1 and q.random()<.5: s.lattice_side(e,d,mid+q.uniform(-.3,.3)*depth,1.75)
-                if q.random()<.6: x=mid+q.uniform(-.42,.42)*depth;s.box('dark',e,e+d*.09,x-.045,x+.045,.2,H-.3)
         if r.random()<.6: s.ac.append((s0+r.uniform(.2,.8)*L,n0-.15,h0+.75+h*.0,sg,s.org))
         x=s0+.12 if r.random()<.5 else s1-.12;s.box('kerb',x-.05,x+.05,n0-.14,n0-.04,0.,H)
         s.tops.append((s0,s1,n0,n1,H,rz,sg,s.org));return H

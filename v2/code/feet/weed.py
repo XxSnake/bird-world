@@ -58,11 +58,8 @@ class Grass:
                 if r.random()<.7: e=P_[-1]-P_[0];s.add(j,v,rot_to(T[None],P_[-1]+rot_to(e[None],V6*np.array([.00042,.00036,.0012])*r.uniform(.8,1.2))),F,V6[:,:2],tone*r.uniform(.7,1.3),.35,np.linalg.norm(P_[-1])/hl)
     def mat(s):
         g=NT('straw');M=g.math;vc=g('VertexColor',_set={'layer_name':'Col'});c,tr=vc.outputs[0],vc.outputs[1];uv=g('TexCoord').outputs['UV'];n=g.noise(g.scale(uv,(9.,2.2,1)),1.,5,.65);n2=g.noise(uv,6.,4,.6);c=g.mix(1.,c,g.mix(g.ramp(n,.3,.7),(.72,.68,.62),(1.18,1.16,1.12)),'MULTIPLY');c=g.mix(g.ramp(n2,.60,.72,0,.55),c,(.085,.055,.030))
-        b=g('BsdfPrincipled',Base_Color=c,Roughness=.52,Normal=g.bump(n,.0002));b.inputs['Specular IOR Level'].default_value=.45;tc=g.mix(1.,c,(1.35,1.18,.86),'MULTIPLY')
-        if s.halo:                                                                           # silk against the light: hairs thinner than a tenth of a millimetre throw nearly all of it on, forwards - a rim of fire round a dark heart
-            az,el=math.radians(SUN['az']),math.radians(SUN['el']);sd=(-math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),-math.sin(el));fw=g('VectorMath',_o='Value',_set={'operation':'DOT_PRODUCT'},i0=g('NewGeometry').outputs['Incoming'],i1=sd);tc=g.mix(M('MULTIPLY',g.ramp(fw,.74,.985),g.ramp(tr,.50,.68)),tc,g.mix(1.,c,tuple(s.halo*q for q in(1.06,1.0,.88)),'MULTIPLY'))
-        t=g('BsdfTranslucent',Color=tc);m=g('MixShader');g.put(m.inputs[0],tr);g.put(m.inputs[1],b);g.put(m.inputs[2],t);return g.done(m)
-    gust=staticmethod(lambda t:.6);t0=.10;halo=0.
+        b=g('BsdfPrincipled',Base_Color=c,Roughness=.52,Normal=g.bump(n,.0002));b.inputs['Specular IOR Level'].default_value=.45;t=g('BsdfTranslucent',Color=g.mix(1.,c,(1.35,1.18,.86),'MULTIPLY'));m=g('MixShader');g.put(m.inputs[0],tr);g.put(m.inputs[1],b);g.put(m.inputs[2],t);return g.done(m)
+    gust=staticmethod(lambda t:.6);t0=.10
     def bend(s,t):
         """sideways displacement of each tip: breath of wind plus the swing left by the landing"""
         g=s.gust(t);q=max(t-s.t0,0.);D=[]
@@ -101,10 +98,6 @@ def weed_shot():
     E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK')
     if Q: sky('table_mountain_2_puresky',121.5);basin();three()
     else: f.CLR=clear;S0=f.pagoda_shot()
-    if not Q:                                                                                # the pines of the temple garden come close on the way up
-        import npine,trees2;pm=next(o.data for o in bpy.data.objects if o.type=='MESH' and o.data.name.split('.')[0]=='pine0');mt_=list(pm.materials);np_=__import__('scanpine').get(mt_,15.);npine.swap('pine0',np_.data);bpy.data.objects.remove(np_);np_=__import__('scanpine').get(mt_,12.5,name='spine2',other=True);npine.swap('pine1',np_.data);bpy.data.objects.remove(np_)
-        for me in {o.data for o in bpy.data.objects if o.type=='MESH' and o.data.name[:3]=='cyp'}:       # old cypresses: split tops, gaps where the snow broke them, boughs that lean out
-            q_=np.empty(len(me.vertices)*3,'f4');me.vertices.foreach_get('co',q_);q_=q_.reshape(-1,3);H_=q_[:,2].max();a_=np.arctan2(q_[:,1],q_[:,0]);z_=q_[:,2]/H_;k_=1+.30*np.sin(a_*2+z_*9)*np.sin(z_*23+a_)+.26*np.sin(a_*5-z_*31)+.22*np.sin(z_*47+a_*3);k_=np.where(z_<.12,1,np.clip(k_,.45,1.75));q_[:,:2]*=k_[:,None];q_[:,0]+=.035*H_*np.sin(z_*3.1)*z_;me.vertices.foreach_set('co',q_.ravel());me.update()
     z=gz(*EYE)+3.2;r=np.random.default_rng(5);C0=np.r_[EYE,z];O=C0+np.r_[FW*.55+RT*E_('WX',-.03),-E_('WY',.052)];A=coping(O,r);D=lambda deg:math.radians(90)-VH+math.radians(deg)     # azimuth in the plane: 0 = away from the bird, -90 = to its right
     rows=[]
     def st(a,b,h,az,lean,nod,hl,kind='fox'): rows.append((A(a,b,-.012-.03*abs(b)/.05*.5),h,D(az),lean,nod,hl,kind))
@@ -115,25 +108,10 @@ def weed_shot():
     for _ in range(int(E_('NL',22))): a=r.uniform(-.2,2.5);st(a,r.normal(0,.04),r.uniform(.03,.07),r.uniform(-180,180),r.uniform(.1,.6),r.uniform(.2,.9),.012)
     n1=f.noise1;G=Grass(rows,int(E_('GS',7)),dew=int(E_('DW',0)));G.gust=lambda t:.55+.25*n1(t,9,.4)+.8*ease(t,1.5,1.9)*(1-.6*ease(t,2.2,2.7))
     fd=lambda t:np.r_[FW,0]
-    # the long version: at 7.1 s it lets go of the wall and flies up towards the towers. seconds, metres on, to the right, up
-    from scipy.interpolate import PchipInterpolator,CubicSpline
-    FL=np.array([(7.05,0,0,0),(7.22,.03,0,-.012),(7.40,.20,-.03,.20),(7.8,1.45,-.25,1.15),(8.5,6.2,-.6,3.1),(9.6,15.5,-.2,5.9),(11.,28.5,1.5,8.9),(13.,48.,3.4,12.6),(15.,67.5,3.8,15.4),(17.5,91.,3.,17.6)],float);F_=PchipInterpolator(FL[:,0],FL[:,1:])
-    GZ_=np.array([(5.7,0,0),(6.0,0,0),(6.14,-3.4,.5),(6.7,-3.2,.5),(6.84,-1.2,1.9),(7.1,-1.2,1.6),(7.4,-1.6,-1.5),(8.1,-2.4,1.0),(9.4,-3.4,2.4),(10.2,-1.0,2.9),(11.6,1.2,3.4),(13.,-1.6,4.0),(15.2,-2.4,4.9),(17.5,-1.8,5.6)],float);G_=PchipInterpolator(GZ_[:,0],GZ_[:,1:])
-    fly=lambda t:F_(min(max(t,7.05),17.5));gaze=lambda t:G_(min(max(t,5.7),17.5));wing=lambda t:ease(t,7.3,7.9)*(1-.45*ease(t,9.,11.))
-    def cam0(t): l=ease(t,-.3,.34);return C0-fd(t)*(.16*(1-l)**1.5+.003*n1(t,1,.7))+np.r_[RT,0]*(.05*(1-l)+.004*n1(t,2,.6)-.022*ease(t,1.22,1.36))+np.array([0,0,.085*(1-l)**1.4-.010*math.exp(-((t-.36)/.06)**2)+.0025*n1(t,3,.8)+.006*ease(t,1.22,1.36)])+(np.r_[RT,0]*-E_('LX',.034)+np.array([0,0,E_('LZ',.020)]))*ease(t,4.0,4.24)
-    def cam(t):
-        if t<=7.05: return cam0(t)
-        a,b,c=fly(t);w=wing(t);return cam0(t)+np.r_[FW*a+RT*(b+w*.22*n1(t,21,.8)),c+w*(.10*abs(math.sin(math.pi*t/.62))+.16*n1(t,22,.7))]
+    def cam(t): l=ease(t,-.3,.34);return C0-fd(t)*(.16*(1-l)**1.5+.003*n1(t,1,.7))+np.r_[RT,0]*(.05*(1-l)+.004*n1(t,2,.6)-.022*ease(t,1.22,1.36))+np.array([0,0,.085*(1-l)**1.4-.010*math.exp(-((t-.36)/.06)**2)+.0025*n1(t,3,.8)+.006*ease(t,1.22,1.36)])+(np.r_[RT,0]*-E_('LX',.034)+np.array([0,0,E_('LZ',.020)]))*ease(t,4.0,4.24)
     def look(t):
-        yaw=math.radians(E_('YW',0.)-3.2*ease(t,1.22,1.36)+2.2*ease(t,2.02,2.16)-2.6*ease(t,3.04,3.20)+.8*n1(t,5,.5)-E_('LY',2.2)*ease(t,4.02,4.22)+.5*ease(t,4.62,4.76)+gaze(t)[0]+.6*wing(t)*n1(t,23,.8));p=math.radians(E_('PT',4.6)-6.*(1-ease(t,-.1,.34))+1.4*ease(t,1.22,1.36)-.8*ease(t,2.02,2.14)+1.5*ease(t,3.04,3.22)+.6*n1(t,6,.5)+E_('LP',1.3)*ease(t,4.02,4.22)+gaze(t)[1]+.5*wing(t)*n1(t,24,.8));d=FW*math.cos(yaw)+RT*math.sin(yaw);return cam(t)+np.r_[d*math.cos(p),math.sin(p)]*5
+        yaw=math.radians(E_('YW',0.)-3.2*ease(t,1.22,1.36)+2.2*ease(t,2.02,2.16)-2.6*ease(t,3.04,3.20)+.8*n1(t,5,.5)-E_('LY',2.2)*ease(t,4.02,4.22)+.5*ease(t,4.62,4.76));p=math.radians(E_('PT',4.6)-6.*(1-ease(t,-.1,.34))+1.4*ease(t,1.22,1.36)-.8*ease(t,2.02,2.14)+1.5*ease(t,3.04,3.22)+.6*n1(t,6,.5)+E_('LP',1.3)*ease(t,4.02,4.22));d=FW*math.cos(yaw)+RT*math.sin(yaw);return cam(t)+np.r_[d*math.cos(p),math.sin(p)]*5
     FD=E_('FD',.585);foc0=lambda t:FD*(1+.9*(1-ease(t,-.1,.30))-.10*ease(t,.26,.36)*(1-ease(t,.42,.60))+.05*ease(t,1.24,1.40)*(1-ease(t,1.5,1.72))+E_('FR',1.5)*ease(t,3.18,3.62))
-    foc=lambda t:1/((1-ease(t,6.75,7.0))/E_('FE',7.)+ease(t,6.75,7.0)/90.) if t>6. else foc0(t) if t<=3.98 else 1/(1/foc0(t)*(1-ease(t,4.02,4.36))+ease(t,4.02,4.36)/E_('FE',7.)+.10*ease(t,4.34,4.44)*(1-ease(t,4.50,4.70)))      # and on to the towers, once the head has moved out of the way of the grass
-    # the town's pigeons wheel round the great tower in two loose bands: out from behind it, across the light, and round again. All of them turn together, none in step
-    import birds;NB_=int(E_('NB',26));B,bv=birds.flock(NB_,11,'pigeon');rb=np.random.default_rng(21);SC=rb.uniform(.62,.74,NB_);C_=np.array([-954.,1247.]);z_=gz(*C_);CN=np.asarray(cam(8.),float)[:2];CN=CN+(C_-CN)/np.linalg.norm(C_-CN)*78.;na=int(NB_*.7);bd=np.arange(NB_)>=na;OA=np.where(bd,rb.normal(0,.10,NB_),rb.normal(0,.17,NB_));OR=rb.normal(0,3.2,NB_);OZ=rb.normal(0,2.2,NB_)-np.abs(OA)*6
-    def way(i,t):
-        b_=bd[i];w=(-.31,.37)[int(b_)];R0,a0,z0=((35.,math.pi/2,49.),(17.,.3,23.))[int(b_)];a=a0+w*(t-10.2)+OA[i]*(1+.35*math.sin(.6*t+i));r_=R0+OR[i]*(1+.4*math.sin(.45*t+2*i))+3.*math.sin(.5*t+(2. if b_ else 0.));q=(CN if b_ else C_)+(RT*math.cos(a)+FW*math.sin(a))*r_
-        return (q[0],q[1],z_+z0+OZ[i]*(1+.3*math.sin(.7*t+i))+2.6*math.sin(.42*t+(1. if b_ else 0.))+.5*n1(t,60+i,.6))
-    def upd(t):
-        G.update(t);birds.flap(B,bv,t,way,SC)
-        Q or S0.upd(t)
-    return f.Shot(cam,look,E_('LN',50),lambda t:-.03+.05*ease(t,1.22,1.36)-.04*ease(t,2.02,2.16)+.03*ease(t,3.04,3.2)+.008*n1(t,7,.5)+wing(t)*(.045*n1(t,25,.7)-.05*math.sin(math.pi*ease(t,9.4,11.4))+.06*math.sin(math.pi*ease(t,11.2,13.6))),upd,dof=(foc,E_('FN',4.)),dur=4.2,shut=.4,ring=(.024,.0140))
+    foc=lambda t:foc0(t) if t<=3.98 else 1/(1/foc0(t)*(1-ease(t,4.02,4.36))+ease(t,4.02,4.36)/E_('FE',7.)+.10*ease(t,4.34,4.44)*(1-ease(t,4.50,4.70)))      # and on to the towers, once the head has moved out of the way of the grass
+    def upd(t): G.update(t);(None if Q else S0.upd(t))
+    return f.Shot(cam,look,E_('LN',50),lambda t:-.03+.05*ease(t,1.22,1.36)-.04*ease(t,2.02,2.16)+.03*ease(t,3.04,3.2)+.008*n1(t,7,.5),upd,dof=(foc,E_('FN',4.)),dur=4.2,shut=.4,ring=(.024,.0140))
