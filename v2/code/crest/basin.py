@@ -17,6 +17,7 @@ def terrain(mat,box,step,name,hole=None):
     if hole:
         cx=(X[:-1,:-1]+step/2).ravel();cy=(Y[:-1,:-1]+step/2).ravel();f=f[~((cx>hole[0])&(cx<hole[2])&(cy>hole[1])&(cy<hole[3]))]
     P=np.stack([X.ravel(),Y.ravel(),Z.ravel()],1);uv=np.stack([(P[:,0]-X0)/34000,1-(Y1-P[:,1])/46000],1)[f];return mesh(name,P,f,mat,uv=uv,smooth=True)
+CV=[(.65,.72,.62),(1.3,1.24,1.2),1.6]                                                    # how much one crown differs from the next, how high it stands
 def m_ground():
     os.makedirs(G+'tex',exist_ok=True);p=G+'tex/albedo.png'
     if not os.path.exists(p):
@@ -25,11 +26,26 @@ def m_ground():
     im=g('TexImage',_set={'image':bpy.data.images.load(p[:-4]+'8.png' if LEAN else p),'interpolation':'Cubic'},Vector=uv);nv=bpy.data.images.load(G+('tex/ndvi8.png' if LEAN else 'tex/ndvi.png'));nv.colorspace_settings.name='Non-Color';nd=g('TexImage',_set={'image':nv,'interpolation':'Cubic'},Vector=uv)
     z=g('SeparateXYZ',Vector=pos).outputs['Z'];forest=g.math('MULTIPLY',g.ramp(nd.outputs[0],.5,.72),g.ramp(z,70,170))
     vo=g('TexVoronoi',Vector=pos,Scale=1/7.5,Randomness=1.);crown=g.math('SUBTRACT',1.,vo.outputs['Distance']);big=g.noise(pos,1/60,5);fine=g.noise(pos,1/3.,6,.6);soil=g.noise(pos,1/14,8,.62)
-    var=g.mix(1.,g.mix(g.ramp(big,.3,.7),(.72,.80,.70),(1.25,1.16,1.12)),g.mix(vo.outputs['Color'],(.65,.72,.62),(1.3,1.24,1.2)),'MULTIPLY')
+    var=g.mix(1.,g.mix(g.ramp(big,.3,.7),(.72,.80,.70),(1.25,1.16,1.12)),g.mix(vo.outputs['Color'],CV[0],CV[1]),'MULTIPLY')
     cf=g.mix(1.,im.outputs[0],var,'MULTIPLY');cg=g.mix(1.,im.outputs[0],g.mix(g.ramp(soil,.3,.7),(.74,.74,.74),(1.24,1.23,1.2)),'MULTIPLY');c=g.mix(forest,cg,cf)
     # narrow family strips on the fields between town and lake: winter wheat, broad beans, fallow earth, straw
     q=g('SeparateXYZ',Vector=pos);M=g.math;ca,sa=math.cos(.384),math.sin(.384);fu=M('ADD',M('MULTIPLY',q.outputs[0],ca/61.),M('MULTIPLY',q.outputs[1],sa/61.));fv=M('ADD',M('MULTIPLY',q.outputs[0],-sa/10.5),M('MULTIPLY',q.outputs[1],ca/10.5));fv=M('ADD',fv,M('MULTIPLY',g.noise(pos,1/220,2),2.4));w1=g('TexWhiteNoise',_set={'noise_dimensions':'3D'},Vector=g('CombineXYZ',X=M('FLOOR',M('ADD',fu,M('MULTIPLY',g('TexWhiteNoise',_set={'noise_dimensions':'1D'},W=M('FLOOR',M('MULTIPLY',fv,.2))).outputs[0],3.))),Y=M('FLOOR',fv),Z=0.));wv=w1.outputs[0];crop=g.mix(g.ramp(wv,.30,.34),(.060,.105,.028),(.105,.120,.042));crop=g.mix(g.ramp(wv,.52,.55),crop,(.165,.118,.076));crop=g.mix(g.ramp(wv,.74,.77),crop,(.235,.190,.105));crop=g.mix(g.ramp(wv,.90,.92),crop,(.090,.082,.060));edge=M('MAXIMUM',M('LESS_THAN',M('FRACT',fv),.05),M('LESS_THAN',M('FRACT',fu),.012));crop=g.mix(M('MULTIPLY',edge,.6),crop,(.12,.12,.055));fm=M('MULTIPLY',M('MULTIPLY',g.ramp(nd.outputs[0],.20,.32),M('SUBTRACT',1.,g.ramp(z,70,130))),.62);c=g.mix(fm,c,crop)
-    h=g.math('ADD',g.math('MULTIPLY',g.math('MULTIPLY',crown,1.6),forest),g.math('ADD',g.math('MULTIPLY',fine,1.6),g.math('MULTIPLY',big,14.)))
+    if GULLY[0]:
+        crease(0.,0.);p2=G+'tex/crease.png';cv2.imwrite(p2,((np.clip(_cr[0],-1.6,1.6)/3.2+.5)*65535).astype('u2'));H_,W_=_cr[0].shape;ic=bpy.data.images.load(p2);ic.colorspace_settings.name='Non-Color';qv=g('SeparateXYZ',Vector=pos).outputs;cv_=g('CombineXYZ',X=g.math('DIVIDE',g.math('SUBTRACT',qv[0],X0),20.*W_),Y=g.math('SUBTRACT',1.,g.math('DIVIDE',g.math('SUBTRACT',Y1,qv[1]),20.*H_)),Z=0.);cz=g('TexImage',_set={'image':ic,'interpolation':'Cubic'},Vector=cv_).outputs[0]
+        c0=c;up=g.ramp(z,90,200);c=g.mix(up,c,g.mix(1.,c,g.mix(g.ramp(cz,.26,.76),(1.14,.91,.76),(.43,.50,.50)),'MULTIPLY'));c=g('HueSaturation',Color=c,Saturation=.86,Value=.96).outputs[0];l_=g('RGBToBW',Color=im.outputs[0]).outputs[0];st_=g.mix(1.,g.mix(g.noise(pos,1/130,5,.6),(1.30,1.06,.62),(1.02,1.0,.60)),g('CombineXYZ',X=l_,Y=l_,Z=l_),'MULTIPLY');c=g.mix(M('MULTIPLY',M('MULTIPLY',g.ramp(l_,.040,.080),up),.72),c,st_)
+        bl_=M('ADD',g('SeparateColor',i0=c0).outputs[2],M('ADD',M('MULTIPLY',M('SUBTRACT',g.noise(pos,1/38,7,.70),.5),.55),M('MULTIPLY',M('SUBTRACT',cz,.5),.34)));c=g.mix(g.ramp(bl_,.235,.285),c,c0)      # december: the open slopes are straw and olive, not spring green
+        rk_=g.math('MULTIPLY',g.math('MULTIPLY',g.ramp(g.noise(pos,1/85,6,.66),.60,.68),g.math('SUBTRACT',1.,g.ramp(cz,.36,.52))),up);c=g.mix(g.math('MULTIPLY',rk_,.75),c,(.20,.185,.155))
+        tr_=g.math('ABSOLUTE',g.math('SUBTRACT',z,g.math('ADD',570.,g.math('MULTIPLY',g.math('SUBTRACT',g.noise(pos,1/900,2),.5),70.))));c=g.mix(g.math('MULTIPLY',g.math('LESS_THAN',tr_,2.6),.9 if not WALLD[0] else .30),c,(.36,.33,.27))
+    dm=None
+    if WALLD[0]:                                                                             # the wall of Cangshan nearer than its measured posts: gullies the rain has cut (tools/erode.py), pine stands and scrub, snow that stays in the hollows and is blown off the ribs
+        qv=g('SeparateXYZ',Vector=pos).outputs;wv_=g('CombineXYZ',X=M('MULTIPLY',M('ADD',qv[0],9000.),1/8000.),Y=M('MULTIPLY',M('ADD',qv[1],7000.),1/16000.),Z=0.);T=[]
+        for f_ in('mt_d','mt_c'): i_=bpy.data.images.load(G+f'tex/{f_}.png');i_.colorspace_settings.name='Non-Color';T.append(g('TexImage',_set={'image':i_,'interpolation':'Cubic','extension':'CLIP'},Vector=wv_).outputs[0])
+        inb=M('MULTIPLY',M('LESS_THAN',M('ABSOLUTE',M('ADD',qv[0],5000.)),3990.),M('LESS_THAN',M('ABSOLUTE',M('SUBTRACT',qv[1],1000.)),7990.));on=M('MULTIPLY',inb,g.ramp(z,60,170));dm=M('MULTIPLY',M('MULTIPLY',M('SUBTRACT',T[0],.5),40.*WALLD[0]),on);cr_=T[1]
+        st1=M('ADD',M('MULTIPLY',g.noise(pos,1/46.,6,.68,.5),.62),M('MULTIPLY',g.noise(pos,1/210.,5,.62,.4),.38));st2=g.noise(g.scale(pos,(1.,1.,.4)),1/17.,4,.62);pine=g.ramp(M('ADD',M('ADD',st1,M('MULTIPLY',M('SUBTRACT',cr_,.5),.55)),M('MULTIPLY',M('SUBTRACT',st2,.5),.35)),.475,.535);pine=M('MULTIPLY',pine,g.ramp(z,1750,1350,0.,1.))
+        ca_=g.mix(1.,c,g.mix(g.ramp(cr_,.32,.70),(1.62,1.40,1.12),(.26,.31,.33)),'MULTIPLY');ca_=g.mix(M('MULTIPLY',pine,.90),g.mix(1.,ca_,(1.66,1.30,.98),'MULTIPLY'),g.mix(1.,ca_,g.mix(vo.outputs['Color'],(.20,.30,.25),(.55,.66,.50)),'MULTIPLY'))
+        sn=M('ADD',g('SeparateColor',i0=c0).outputs[2],M('ADD',M('MULTIPLY',M('SUBTRACT',cr_,.5),.62),M('MULTIPLY',M('SUBTRACT',g.noise(pos,1/26,6,.70),.5),.34)));sm=M('MULTIPLY',g.ramp(sn,.30,.36),g.ramp(z,1050,1300));ca_=g.mix(M('MULTIPLY',g.ramp(z,1050,1350),.85),ca_,g.mix(g.noise(pos,1/33,6,.68),(.075,.072,.068),(.20,.185,.16)));ca_=g.mix(sm,ca_,(.70,.73,.78));c=g.mix(on,c,ca_)
+    h=g.math('ADD',g.math('MULTIPLY',g.math('MULTIPLY',crown,CV[2]),forest),g.math('ADD',g.math('MULTIPLY',fine,1.6),g.math('MULTIPLY',big,14.)))
+    if dm is not None: h=g.math('ADD',h,dm)
     b=g('BsdfPrincipled',Base_Color=c,Roughness=.92,Normal=g.bump(h,1.));b.inputs['Specular IOR Level'].default_value=.18;return g.done(b)
 def m_water(rough=.07):
     g=NT('water');p=g('NewGeometry').outputs['Position'];a=g.noise(g.scale(p,(1/9,1/5,1)),1.,6,.62,.6);b=g.noise(g.scale(p,(1/1.6,1/.9,1)),1.,4,.6,.4);w=g.ramp(g.noise(p,1/420,4,.55,1.2),.36,.66,.25,1.)
@@ -55,6 +71,14 @@ def m_flat():
     g=NT('slab');p=g('NewGeometry').outputs['Position'];c=g('VertexColor',_set={'layer_name':'Col'}).outputs[0];n=g.noise(p,.35,7,.66);m=g.noise(p,2.6,5,.6)
     col=g.mix(1.,c,g.mix(g.ramp(n,.3,.7),(.48,.47,.46),(1.25,1.22,1.18)),'MULTIPLY');col=g.mix(g.ramp(m,.58,.72,0,.45),col,(.05,.047,.042));b=g('BsdfPrincipled',Base_Color=col,Roughness=.9);return g.done(b)
 WALL=1.                                                    # how white the walls are, over the default mixture (lime-washed villages: 1.5)
+WALLD=[0.]                                                 # how deep the rain has cut the mountain wall (1: as tools/erode.py leaves it)
+GULLY=[False]                                              # the mountain as a drone sees it: wet dark creases, thin ridges, the walkers' path half way up
+_cr=[]
+def crease(x,y):
+    """how far a spot lies below its surroundings, -1 on a rib .. 1 in a gully, from the measured heights"""
+    if not _cr: d=dem.astype('f4');_cr.append(np.clip((cv2.GaussianBlur(d,(0,0),4.5)-d)/11,-1,1)+.6*np.clip((cv2.GaussianBlur(d,(0,0),1.6)-d)/3.5,-1,1))
+    return bil(_cr[0],x,y,20.)
+MIXED=[False]                                              # roofs and walls of many ages, as a town seen from the air has them
 quiet=lambda x,y:(x>-1420)&(x<-640)&(y>930)&(y<1620)      # temple park: no tall houses among the pagodas
 def buildings(cx,cy,rad,seed=4,skip=None):
     """real rectangles -> gable roofs along their long side, or concrete slabs with parapet; tones follow the satellite"""
@@ -62,23 +86,27 @@ def buildings(cx,cy,rad,seed=4,skip=None):
     k=(area>9)&(shapely.get_type_id(r)==3);g,x,y,area,r=g[k],x[k],y[k],area[k],r[k];q=shapely.get_coordinates(r).reshape(-1,5,2)[:,:4];rng=np.random.default_rng(seed)
     I=np.load(G+'infill.npy');I=I[np.hypot(I[:,0]-cx,I[:,1]-cy)<rad];ca,sa=np.cos(I[:,4]),np.sin(I[:,4]);u=np.stack([ca,sa],1)*I[:,2:3]/2;v=np.stack([-sa,ca],1)*I[:,3:4]/2;qi=np.stack([I[:,:2]-u-v,I[:,:2]+u-v,I[:,:2]+u+v,I[:,:2]-u+v],1)
     grow=q-q.mean(1,keepdims=True);sz=np.sqrt(area);q=q+grow*(np.clip(.9/sz,0,.09)[:,None,None]);q=np.concatenate([q,qi]);x,y=q[:,:,0].mean(1),q[:,:,1].mean(1);area=np.concatenate([area,I[:,2]*I[:,3]])
+    if MIXED[0]:                                                                                # footprints read off satellite pictures are askew by chance; neighbours in a street stand in line
+        from scipy.spatial import cKDTree
+        a_=q[:,1]-q[:,0];th=np.arctan2(a_[:,1],a_[:,0]);cc=q.mean(1);_,nb=cKDTree(cc).query(cc,17);mz=np.exp(4j*th)[nb[:,1:]].mean(1);df=(th-np.angle(mz)/4+np.pi/4)%(np.pi/2)-np.pi/4;t_=-df*.8*np.clip((abs(mz)-.35)/.25,0,1)*np.clip((420-area)/200,0,1)*(np.abs(df)<.62);R_=np.stack([np.cos(t_),-np.sin(t_),np.sin(t_),np.cos(t_)],1).reshape(-1,2,2);q=cc[:,None]+np.einsum('nij,nkj->nki',R_,q-cc[:,None])
     if skip is not None: tt=np.linspace(0,1,9)[:-1];ed=np.concatenate([q*(1-t)+np.roll(q,-1,1)*t for t in tt],1);kk=~(skip(ed[...,0],ed[...,1]).any(1)|skip(x,y));q,x,y,area=q[kk],x[kk],y[kk],area[kk]
     n=len(q)
     a=q[:,1]-q[:,0];b=q[:,2]-q[:,1];la,lb=np.linalg.norm(a,axis=1),np.linalg.norm(b,axis=1);sw=la<lb;U=np.where(sw[:,None],b,a);V=np.where(sw[:,None],-a,b);L=np.linalg.norm(U,axis=1);W=np.linalg.norm(V,axis=1);U/=L[:,None];V/=W[:,None];o=q.mean(1)
     sat=bil(alb,x,y,10.);lum=sat.mean(1);blue=sat[:,2]/(sat[:,0]+1e-3);old=(x>60)&(x<1750)&(y>-420)&(y<1150)
-    fl=np.where(area<28,1,np.where(old,rng.choice([1,2,2,2],n),rng.choice([1,2,2,3,3,4],n)));fl=np.where(W<3.6,1,fl);H=np.where(old,fl*2.45,fl*2.75)+rng.uniform(-.3,.5,n)
+    fl=np.where(area<28,1,np.where(old,rng.choice([1,2,2,2],n),rng.choice([1,2,2,3,3,4],n)));fl=np.where(W<3.6,1,fl);fl=np.where((area<110)|(W<5.),np.minimum(fl,2),fl);H=np.where(old,fl*2.45,fl*2.75)+rng.uniform(-.3,.5,n)
     flat=(rng.random(n)<np.where(old,.07,.30))|(W>15)|((blue>1.12)&(area>160));flat&=W>3.2;fl=np.where((W>15)|quiet(x,y),1,fl);H=np.where(quiet(x,y),3.2,H);z0=ground(x,y);cor=[ground(q[:,i,0],q[:,i,1]) for i in range(4)];base=np.minimum.reduce(cor)-.6;z0=np.maximum(z0,np.median(cor,0))
     vs,fs,uvs,cs,ms=[],[],[],[],[];nv=0
     def quad(p,uv,col,m):
         nonlocal nv;k=len(p);vs.append(p.reshape(-1,3));fs.append(nv+np.arange(4*k).reshape(-1,4));uvs.append(uv);cs.append(col if col.shape[1]==4 else np.concatenate([col,np.ones((k,1))],1));ms.append(np.full(k,m));nv+=4*k
     def P(i,u,v,z): return np.concatenate([o[i]+U[i]*u[:,None]+V[i]*v[:,None],z[:,None]],1)
-    wr=rng.random((n,1));wc=np.where(rng.random((n,1))<.72,np.array([[.50,.485,.455]]),np.array([[.30,.25,.20]]))*rng.uniform(.6,1.1,(n,1));wc=np.minimum(wc*WALL,.80);wc=np.concatenate([wc,wr],1);off=rng.uniform(0,40,n)
+    wr=rng.random((n,1));wc=np.where(rng.random((n,1))<.72,np.array([[.50,.485,.455]]),np.array([[.30,.25,.20]]))*rng.uniform(.6,1.1,(n,1));wc=np.where(MIXED[0]*(rng.random((n,1))<.66),np.array([(.52,.50,.46),(.48,.41,.28),(.31,.31,.31),(.42,.31,.22),(.58,.57,.55),(.36,.34,.29),(.52,.40,.21),(.46,.30,.24),(.32,.38,.42),(.27,.145,.10),(.50,.36,.30),(.62,.61,.58)])[rng.integers(0,12,n)]*rng.uniform(.7,1.15,(n,1)),wc) if MIXED[0] else wc;wc=np.minimum(wc*WALL,.80);wc=np.concatenate([wc,wr],1);off=rng.uniform(0,40,n)
     i=np.arange(n);hl,hw=L/2,W/2;top=z0+H
     for s in range(4):
         e=[(-1,-1,1,-1),(1,-1,1,1),(1,1,-1,1),(-1,1,-1,-1)][s];A=P(i,hl*e[0],hw*e[1],base);B=P(i,hl*e[2],hw*e[3],base);C=B.copy();C[:,2]=top;D=A.copy();D[:,2]=top;w=L if s%2==0 else W;b0=base-z0
         quad(np.stack([A,B,C,D],1),np.stack([np.stack([off,b0],1),np.stack([off+w,b0],1),np.stack([off+w,H],1),np.stack([off,H],1)],1),wc,1)
     # pitched roofs
     p=np.where(~flat)[0];ov=np.where(W[p]>4,.62,.35);oe=.42;pit=np.tan(np.radians(rng.uniform(22,28,len(p))));rh=hw[p]*pit;zt=top[p]+.05;ez=zt-ov*pit;hlp=hl[p]+oe;hwp=hw[p]+ov;rc=np.array([[.105,.108,.112]])*rng.uniform(.7,1.35,(len(p),1))*rng.normal(1,.035,(len(p),3));warm=rng.random(len(p))<.07;rc[warm]=np.array([.20,.105,.070])*rng.uniform(.7,1.2,(warm.sum(),1))
+    if MIXED[0]: m_=len(p);rc=np.array([(.100,.106,.114),(.118,.112,.100),(.125,.100,.080),(.088,.096,.096)])[rng.integers(0,4,m_)]*np.exp(rng.normal(0,.42,(m_,1))).clip(.42,2.3);w_=rng.random(m_);k_=w_<.13;rc[k_]=np.array([.21,.095,.060])*rng.uniform(.6,1.15,(k_.sum(),1));k_=(w_>.925)&(W[p]>4.2);rc[k_]=np.array([.055,.115,.21])*rng.uniform(.7,1.3,(k_.sum(),1));k_=(w_>.875)&(w_<.925);rc[k_]=np.array([.30,.30,.29])*rng.uniform(.6,1.1,(k_.sum(),1))
     sl=np.hypot(hwp,hwp*pit);sag=np.minimum(L[p]*.004,.12)*rng.uniform(0,1.6,len(p))
     for sg in(-1,1):
         for h0,h1 in((-1,0),(0,1)):                                  # two halves so the ridge can sag in the middle
@@ -101,6 +129,10 @@ def buildings(cx,cy,rad,seed=4,skip=None):
         q4=[(-1,-1),(1,-1),(1,1),(-1,1)];lo=[P(i,u+a*s,v+b*t_,z) for s,t_ in q4];hi=[P(i,u+a*s,v+b*t_,z+h) for s,t_ in q4];z4=np.zeros((len(i),4,2))
         for j in range(4): quad(np.stack([lo[j],lo[(j+1)%4],hi[(j+1)%4],hi[j]],1),z4,col,m)
         quad(np.stack(hi,1),z4,col,m)
+    if MIXED[0]:                                                                                # shop boards, banners and awnings along the bigger houses
+        hc=np.array([(.42,.035,.03),(.05,.12,.36),(.50,.28,.03),(.04,.20,.10),(.55,.52,.46),(.30,.05,.22),(.10,.32,.42)]);b_=np.where((L>9)&(W>6)&(rng.random(n)<.40))[0]
+        for sg in(-1,1):
+            i=b_[rng.random(len(b_))<.62];m=len(i);w2=np.minimum(rng.uniform(1.4,5.5,m),hl[i]*.8);u0=(hl[i]-w2)*rng.uniform(-1,1,m);z1=z0[i]+rng.choice([2.7,2.9,5.6],m)*np.where(H[i]>6,1,.95);h1=rng.uniform(.55,1.2,m);v_=sg*(hw[i]+.10);cc=hc[rng.integers(0,len(hc),m)]*rng.uniform(.6,1.1,(m,1));q_=np.stack([P(i,u0-w2,v_,z1),P(i,u0+w2,v_,z1),P(i,u0+w2,v_,z1+h1),P(i,u0-w2,v_,z1+h1)],1);quad(q_ if sg<0 else q_[:,::-1],np.zeros((m,4,2)),cc,2)
     r1=rng.random(len(k));i=k[r1<.6];m=len(i);box(i,(hl[i]-2)*rng.choice([-1,1],m),(hw[i]-1.8)*rng.choice([-1,1],m),top[i]-.75,np.full(m,1.7),np.full(m,1.4),rng.uniform(2.2,2.8,m),wc[i])
     for _ in range(3):
         i=k[rng.random(len(k))<.45];m=len(i);box(i,(hl[i]-1.4)*rng.uniform(-1,1,m),(hw[i]-1.4)*rng.uniform(-1,1,m),top[i]-.4,rng.uniform(.5,1.1,m),rng.uniform(.4,.7,m),rng.uniform(.4,1.5,m),np.where(rng.random((m,1))<.5,[[.55,.56,.58]],[[.07,.09,.13]])*rng.uniform(.6,1.2,(m,1)))
@@ -122,8 +154,10 @@ def trees(cx,cy,rad,dens=1/95.,seed=9,protos=None,skip=None,mix=MIX,hm=1.75):
 def forest(box,dens=1/95.,seed=31,skip=None,hm=2.15,zmin=95.,mix=dict(pine0=.20,pine1=.20,ever0=.16,ever1=.14,ever3=.14,cyp0=.08,cyp2=.06,rust0=.02)):
     """real crowns on the measured mountain slopes: denser where the satellite is greener, darker conifers higher up, ragged gaps and gullies"""
     rng=np.random.default_rng(seed);n=int((box[2]-box[0])*(box[3]-box[1])*dens);x=rng.uniform(box[0],box[2],n);y=rng.uniform(box[1],box[3],n);nd=bil(ndv,x,y,10.);z=ground(x,y);gap=np.sin(x/67+2.2*np.sin(y/113))+np.sin(y/59+1.8*np.sin(x/131))+rng.normal(0,.5,n);k=(z>zmin)&(rng.random(n)<np.clip((nd-.34)/.30,0,1))&(gap>-1.25)&(z<1750+rng.normal(0,60,n))
+    cr_=0*x
+    if GULLY[0]: cr_=crease(x,y);cl_=np.sin(x/210+1.9*np.sin(y/290))+np.sin(y/170+2.1*np.sin(x/330))+.5*np.sin(x/47+y/61);k&=(rng.random(n)<np.clip(1.04+.42*cr_+.16*cl_,.14,1.))&(np.abs(z-570)>1.)
     if skip is not None: k&=~skip(x,y)
-    x,y,z=x[k],y[k],z[k];hi=np.clip((z-600)/900,0,1);h=np.clip(rng.lognormal(hm,.30,len(x))*(1-.30*hi),2.5,19);u=rng.random(len(x))<hi;print('forest',len(x));plant(x[~u],y[~u],h[~u],mix,seed,'fo',z=z[~u],tilt=.03);plant(x[u],y[u],h[u],dict(cyp0=.3,cyp1=.2,cyp2=.2,pine0=.15,pine1=.15),seed+1,'fh',z=z[u],tilt=.03)
+    cr_=cr_[k];x,y,z=x[k],y[k],z[k];hi=np.clip((z-600)/900,0,1);h=np.clip(rng.lognormal(hm,.30 if not GULLY[0] else .40,len(x))*(1-.30*hi)*(1+.38*cr_),2.2,23);u=rng.random(len(x))<hi;print('forest',len(x));plant(x[~u],y[~u],h[~u],mix,seed,'fo',z=z[~u],tilt=.03);plant(x[u],y[u],h[u],dict(cyp0=.3,cyp1=.2,cyp2=.2,pine0=.15,pine1=.15),seed+1,'fh',z=z[u],tilt=.03)
 def cloudshade(cover=.45,size=1500.,seed=3.,soft=.10,z=2600.,strength=.80):
     """drifting cloud shadows: a high sheet that only shadow rays can see"""
     g=NT('cloudshade');p=g('NewGeometry').outputs['Position'];n=g.noise(g('VectorMath',_set={'operation':'ADD'},i0=p,i1=(seed*9000,seed*4000,0)).outputs[0],1/size,5,.55);k=g.ramp(n,.5+(.5-cover)*.5-soft,.5+(.5-cover)*.5+soft,0,strength);t=g('BsdfTransparent',Color=(1,1,1));d=g('BsdfTransparent',Color=(0,0,0));m=g('MixShader');g.put(m.inputs[0],k);g.put(m.inputs[1],t);g.put(m.inputs[2],d);o=mesh('cloudsheet',[(-60000,-60000,z),(60000,-60000,z),(60000,60000,z),(-60000,60000,z)],[(0,1,2,3)],g.done(m));o.visible_camera=o.visible_diffuse=o.visible_glossy=o.visible_transmission=False;return o
@@ -181,10 +215,30 @@ def roads(cx,cy,rad,cars=True,seed=2,dens=1/85.,skip=None,cskip=None):
         for j,o in enumerate(pr): k=w==j;instances(o,np.stack([c[k,0],c[k,1],z[k]],1),c[k,2],np.ones(k.sum()),f'cars{j}')
 def near_glass(): pass
 
+def sunheat(k=0):
+    """the solar water heater of every Yunnan roof: a lying tank, a rack of dark vacuum tubes facing south, thin legs that stand IN the roof whatever its slope"""
+    V,F,C=[],[],[]
+    def tube(p,q,w,c,n=6,cap=False):
+        p,q=np.array(p,float),np.array(q,float);t=(q-p)/np.linalg.norm(q-p);u=np.cross(t,[.31,.17,.93]);u/=np.linalg.norm(u);v=np.cross(t,u);i=len(V);a=np.arange(n)*2*math.pi/n+.4
+        V.extend(e+w*(math.cos(x)*u+math.sin(x)*v) for e in(p,q) for x in a);f=[(i+j,i+(j+1)%n,i+n+(j+1)%n,i+n+j) for j in range(n)]
+        if cap: V.extend([p-t*w*.25,q+t*w*.25]);f+=[(i+(j+1)%n,i+j,i+2*n,i+2*n) for j in range(n)]+[(i+n+j,i+n+(j+1)%n,i+2*n+1,i+2*n+1) for j in range(n)]
+        F.extend(f);C.extend([c]*len(f))
+    st=(.30,.31,.32);tk=((.36,.37,.38),(.44,.43,.40),(.10,.17,.27))[k];L=(.95,.80,.95)[k];tube((-L,.45,1.22),(L,.45,1.22),.225,tk,16,True);n=(20,16,22)[k]
+    for x in np.linspace(-L+.09,L-.09,n): tube((x,.32,1.08),(x,-1.0,-.12),.026,(.018,.020,.030),5)
+    tube((-L,-1.02,-.14),(L,-1.02,-.14),.035,st,4)
+    for x in(-L+.08,L-.08): tube((x,.45,1.0),(x,.45,-1.3),.02,st,4);tube((x,-1.0,-.1),(x,-1.0,-1.5),.02,st,4);tube((x,.34,1.02),(x,-1.0,-.17),.022,st,4)
+    tube((-L+.08,.45,.9),(L-.08,.45,-.1),.012,st,4);tube((L-.08,.45,.9),(-L+.08,.45,-.1),.012,st,4);tube((L*.6,.45,1.42),(L*.6,.45,1.62),.05,st,6,True)
+    g=NT(f'sunheat{k}');c=g('VertexColor',_set={'layer_name':'Col'}).outputs[0];o=mesh(f'sunheat{k}',np.array(V),np.array(F),g.done(g('BsdfPrincipled',Base_Color=c,Roughness=.36)),col=np.array(C));o.location=(0,0,-500.);return o
 def solar(rad=1500,cx=1200,cy=200,seed=5):
-    b=np.load(G+'tex/slabs.npy');b=b[np.hypot(b[:,0]-cx,b[:,1]-cy)<rad];rng=np.random.default_rng(seed);b=b[(rng.random(len(b))<.55)&(b[:,4]>2.5)&(b[:,5]>2)];pr=[oglb('e08086',h=1.35),oglb('6d80a5',h=1.45)];w=rng.random(len(b))<.5;u=rng.uniform(-.6,.6,len(b))*b[:,4];v=rng.uniform(-.5,.5,len(b))*b[:,5];c,s=np.cos(b[:,3]),np.sin(b[:,3])
+    b=np.load(G+'tex/slabs.npy');b=b[np.hypot(b[:,0]-cx,b[:,1]-cy)<rad];rng=np.random.default_rng(seed);b=b[(rng.random(len(b))<.55)&(b[:,4]>2.5)&(b[:,5]>2)];pr=[sunheat(k) for k in range(3)];w=rng.integers(0,3,len(b));u=rng.uniform(-.6,.6,len(b))*b[:,4];v=rng.uniform(-.5,.5,len(b))*b[:,5];c,s=np.cos(b[:,3]),np.sin(b[:,3])
     for j,o in enumerate(pr): k=w==j;instances(o,np.stack([b[k,0]+u[k]*c[k]-v[k]*s[k],b[k,1]+u[k]*s[k]+v[k]*c[k],b[k,2]],1),rng.normal(0,.15,k.sum()),np.ones(k.sum()),f'solar{j}')
 
+def heaters(rad,cx,cy,share=.17,seed=8):
+    """solar heaters on tiled roofs too: astride the southern slope, just under the ridge"""
+    b=np.load(G+'tex/pitched.npy');b=b[np.hypot(b[:,0]-cx,b[:,1]-cy)<rad];rng=np.random.default_rng(seed);b=b[(rng.random(len(b))<share)&(b[:,4]>2.4)&(b[:,5]>1.9)];n=len(b);c,s=np.cos(b[:,3]),np.sin(b[:,3]);sg=np.where(-c>0,1,-1)*1.;sg=np.where(np.abs(c)<.15,rng.choice([-1,1],n),sg);v=sg*b[:,5]*rng.uniform(.10,.32,n);u=rng.uniform(-.75,.75,n)*b[:,4];z=b[:,2]+(b[:,5]-np.abs(v))*math.tan(math.radians(25))-.02
+    kd=rng.choice(3,n,p=[.45,.35,.20])
+    for j,o in enumerate([sunheat(k_) for k_ in range(3)]): k=kd==j;instances(o,np.stack([b[k,0]+u[k]*c[k]-v[k]*s[k],b[k,1]+u[k]*s[k]+v[k]*c[k],z[k]],1),rng.normal(0,.22,k.sum()),rng.uniform(.85,1.15,k.sum()),f'heat{j}',.03,rng)
+    print('heaters',n)
 def shore(cx,cy,rad,n=26000,seed=12,var=0.):
     """the lakeside green corridor: willows, bare trees and reeds in an uneven belt along the measured waterline"""
     from air import plants;rng=np.random.default_rng(seed);x,y=cx+rng.uniform(-rad,rad,n*40),cy+rng.uniform(-rad,rad,n*40);d=bil(lakesd,x,y,10.);pat=np.sin(x/31+3*np.sin(y/83))+np.sin(y/23+2*np.sin(y/140));k=(d>7)&(d<62)&(pat>-1.0+d/70)&(rng.random(len(x))<.95);x,y=x[k][:n],y[k][:n];print('shore',len(x));z=ground(x,y);pr=[]
