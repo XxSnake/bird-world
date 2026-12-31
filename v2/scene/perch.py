@@ -33,7 +33,7 @@ def perch_shot():
     """T runs from -4 to 0 and ends where wake.py's first frame stands: same scene, same place, the head already on its way up"""
     import lib,wake,film as f
     from close import ease
-    E_=lambda k,d:float(os.environ.get(k,d));lib.FO[0]=int(DUR0*24);q=wake.wake_shot();n1=f.noise1;C=np.array(q.cam(0.));g0=np.array(q.look(0.))-C;g0/=np.linalg.norm(g0);up=np.array([0,0,1.]);fw=bird.U([g0[0],g0[1],0]);sd=np.cross(fw,up);R=.0035
+    E_=lambda k,d:float(os.environ.get(k,d));lib.FO[0]=int(DUR0*24);wake.LITE[0]=True;q=wake.wake_shot();n1=f.noise1;C=np.array(q.cam(0.));g0=np.array(q.look(0.))-C;g0/=np.linalg.norm(g0);up=np.array([0,0,1.]);fw=bird.U([g0[0],g0[1],0]);sd=np.cross(fw,up);R=.0035
     cr,ff=E_('EZ',.071),E_('EX',-.002);bow=np.array([0,0,-.013])+fw*.007;T0=C+bow-up*cr-fw*ff                                # the twig under the bowed head
     P,KN=twig(T0,sd,R);far=[k for k in KN if abs(np.dot(k[0]-T0,sd))>.035]
     H=Hero([(k[0]-k[1]*.004,k[0]+k[1]*.030+up*.004,.0016,.9) for k in far],seed=8,name='perchleaf') if E_('PL',1) else None

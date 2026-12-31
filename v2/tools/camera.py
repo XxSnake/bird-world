@@ -11,9 +11,13 @@ def tone(x,con=1.22,toe=.018):
     """scene-linear to display: 709-like log middle, S-shaped contrast around grey, soft shoulder that still reaches white"""
     M=np.array([[.90,.075,.025],[.035,.925,.04],[.02,.08,.90]],'f4');x=np.maximum(x,0)@M.T;x=np.maximum(x-toe*.25,0);y=x/(x+.155)*1.155;y=np.where(x<4,y*(1+.022*x),y*1.088);y=np.clip(y,0,1.06);s=np.power(np.maximum(y,0),1/1.18)
     g=.46;t=np.clip(s,0,1.06);k=con;s=np.where(t<g,g*(t/g)**k,1-(1-g)*(np.clip(1-t,0,1)/(1-g))**(k*.98));I=np.linalg.inv(M);l=s@np.array([.2126,.7152,.0722],'f4');d=(np.maximum(s,0)@I.T);return np.clip(.62*d+.38*s,0,1),l
-def openshade(x,k,r=.06):
-    """local exposure, as phone and drone pipelines or a colourist's shadow wheel apply it: shade opens, bright air comes down"""
-    l=x@np.array([.2126,.7152,.0722],'f4');b=np.exp(gauss(np.log(l+1e-4),l.shape[1]*r));return x*np.clip(.16/(b+.02),.45,4.)[...,None]**k
+def openshade(x,k,r=.06,halo=0.):
+    """local exposure, as phone and drone pipelines or a colourist's shadow wheel apply it: shade opens, bright air comes down.
+    halo: what is bright itself is not shade, however dark the things around it: a patch of sky between two eaves keeps the tone of the open sky (without it it is lifted with them and goes white)"""
+    l=x@np.array([.2126,.7152,.0722],'f4');w=l.shape[1];q=np.log(l+1e-4);b=np.exp(gauss(q,w*r));g=np.clip(.16/(b+.02),.45,4.)**k
+    if halo:
+        s=np.exp(gauss(q,w*.0011));m=np.clip((np.log(s+.004)-np.log(b+.004)-.25)/.75,0,1);m=(m*m*(3-2*m)*halo).astype('f4');g=g*(1-m)+m*np.minimum(g,np.clip(.16/(s+.02),.62,1.)**k*1.04)
+    return x*g[...,None]
 def sunflare(x,amt=1.,sun=None,gh=1.):
     """internal reflections of a coated zoom: position follows the sun mirrored through the frame centre. The veil does not wait
     for the sun to enter: a hoodless lens already catches it from outside, so contrast falls gradually as the sun comes near"""
@@ -44,10 +48,10 @@ def mellow(a,k,hue):
     """autumn yellow as a leaf has it, not as a lemon: chroma drawn in by k, green by k*hue; red things, blue things and grey things are left alone"""
     l=(a@np.array([.2126,.7152,.0722],'f4'))[...,None];mx=np.maximum(a.max(-1),1e-4);y=np.clip((np.minimum(a[...,0],a[...,1])-a[...,2])/mx*1.6-.35,0,1)*np.clip(a[...,0]/np.maximum(a[...,1],1e-4)*3-2.2,0,1)*np.clip(a[...,1]/np.maximum(a[...,0],1e-4)*4-2,0,1)
     w=(y*k)[...,None].astype('f4');return (l+(a-l)*(1-w))*(1-w*np.array([0,hue,0],'f4'))
-def shoot(lin,seed=0,exp=1.,bake=0.,wb=(1.02,1,.97),noise=.0022,ca=.0005,vig=.16,bloom=.028,sat=1.0,con=1.05,sharp=.25,veil=0.,fill=.42,flare=0.,sun=None,nr=0.,ev=None,fr=None,soft=0.,ghost=1.,knee=0.,wob=0.,wob0=0,shade=0.,dark=0.,gold=None):
+def shoot(lin,seed=0,exp=1.,bake=0.,wb=(1.02,1,.97),noise=.0022,ca=.0005,vig=.16,bloom=.028,sat=1.0,con=1.05,sharp=.25,veil=0.,fill=.42,flare=0.,sun=None,nr=0.,ev=None,fr=None,soft=0.,ghost=1.,knee=0.,wob=0.,wob0=0,shade=0.,dark=0.,gold=None,halo=0.):
     c_=lambda q:float(np.interp(fr or 0,*zip(*q))) if isinstance(q,(list,tuple)) else q;fill,sharp,noise=c_(fill),c_(sharp),c_(noise)
     if ev and fr is not None: exp=exp*2**float(np.interp(fr,*zip(*ev)))                      # the iris: [frame, stops] pairs
-    h,w=lin.shape[:2];x=np.nan_to_num(lin.astype('f4'));x=mellow(x,*gold) if gold else x;x=(sunflare(x,flare/exp,sun,ghost) if flare else x)*exp*np.array(wb,'f4');x=openshade(np.minimum(x,40),fill) if fill else np.minimum(x,40);b=np.minimum(x,9);g=sum(gauss(b,w*s)*k for s,k in((.0025,.5),(.012,.3),(.07,.2)));x=x*(1-bloom)+g*bloom+veil
+    h,w=lin.shape[:2];x=np.nan_to_num(lin.astype('f4'));x=mellow(x,*gold) if gold else x;x=(sunflare(x,flare/exp,sun,ghost) if flare else x)*exp*np.array(wb,'f4');x=openshade(np.minimum(x,40),fill,halo=halo) if fill else np.minimum(x,40);b=np.minimum(x,9);g=sum(gauss(b,w*s)*k for s,k in((.0025,.5),(.012,.3),(.07,.2)));x=x*(1-bloom)+g*bloom+veil
     if isinstance(soft,(list,tuple)): soft=float(np.interp(fr or 0,*zip(*soft)))
     if isinstance(sat,(list,tuple)): sat=float(np.interp(fr or 0,*zip(*sat)))
     if soft: x=cv2.GaussianBlur(np.minimum(x,6.),(0,0),soft*w/1920)                          # no lens draws the rim of a white opening as a staircase: light bleeds a photosite or so over it

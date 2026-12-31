@@ -43,10 +43,14 @@ def m_ground():
         inb=M('MULTIPLY',M('LESS_THAN',M('ABSOLUTE',M('ADD',qv[0],5000.)),3990.),M('LESS_THAN',M('ABSOLUTE',M('SUBTRACT',qv[1],1000.)),7990.));on=M('MULTIPLY',inb,g.ramp(z,60,170));dm=M('MULTIPLY',M('MULTIPLY',M('SUBTRACT',T[0],.5),40.*WALLD[0]),on);cr_=T[1]
         st1=M('ADD',M('MULTIPLY',g.noise(pos,1/46.,6,.68,.5),.62),M('MULTIPLY',g.noise(pos,1/210.,5,.62,.4),.38));st2=g.noise(g.scale(pos,(1.,1.,.4)),1/17.,4,.62);pine=g.ramp(M('ADD',M('ADD',st1,M('MULTIPLY',M('SUBTRACT',cr_,.5),.55)),M('MULTIPLY',M('SUBTRACT',st2,.5),.35)),.475,.535);pine=M('MULTIPLY',pine,g.ramp(z,1750,1350,0.,1.))
         ca_=g.mix(1.,c,g.mix(g.ramp(cr_,.32,.70),(1.62,1.40,1.12),(.26,.31,.33)),'MULTIPLY');ca_=g.mix(M('MULTIPLY',pine,.90),g.mix(1.,ca_,(1.66,1.30,.98),'MULTIPLY'),g.mix(1.,ca_,g.mix(vo.outputs['Color'],(.20,.30,.25),(.55,.66,.50)),'MULTIPLY'))
-        sn=M('ADD',g('SeparateColor',i0=c0).outputs[2],M('ADD',M('MULTIPLY',M('SUBTRACT',cr_,.5),.62),M('MULTIPLY',M('SUBTRACT',g.noise(pos,1/26,6,.70),.5),.34)));sm=M('MULTIPLY',g.ramp(sn,.30,.36),g.ramp(z,1050,1300));ca_=g.mix(M('MULTIPLY',g.ramp(z,1050,1350),.85),ca_,g.mix(g.noise(pos,1/33,6,.68),(.075,.072,.068),(.20,.185,.16)));ca_=g.mix(sm,ca_,(.70,.73,.78));c=g.mix(on,c,ca_)
+        if SPOTS[0]:                                                                         # white spots half way up are bare meadows and quarries the satellite saw glaring: soil, not snow
+            lm_=g('RGBToBW',Color=c0).outputs[0];c0=g.mix(M('MULTIPLY',g.ramp(lm_,.13,.20),g.ramp(z,1720,1520,0.,1.)),c0,(.085,.080,.066));lm_=g('RGBToBW',Color=ca_).outputs[0];ca_=g.mix(M('MULTIPLY',g.ramp(lm_,.10,.17),g.ramp(z,1720,1520,0.,1.)),ca_,(.085,.080,.066))
+        sn=M('ADD',g('SeparateColor',i0=c0).outputs[2],M('ADD',M('MULTIPLY',M('SUBTRACT',cr_,.5),.62),M('MULTIPLY',M('SUBTRACT',g.noise(pos,1/26,6,.70),.5),.34)));sm=M('MULTIPLY',g.ramp(sn,.30,.36),g.ramp(z,*((1450,1700) if SPOTS[0] else (1050,1300))));ca_=g.mix(M('MULTIPLY',g.ramp(z,1050,1350),.85),ca_,g.mix(g.noise(pos,1/33,6,.68),(.075,.072,.068),(.20,.185,.16)));ca_=g.mix(sm,ca_,(.70,.73,.78))
+        if SPOTS[0]: ca_=g.mix(g.ramp(z,1720,1520,0.,1.),ca_,g.mix(1.,ca_,g.mix(g.noise(pos,1/140,4,.6),(.016,.021,.016),(.046,.044,.032)),'DARKEN'))      # shoulders that catch the sun from behind are pine wood, not bare ground
+        c=g.mix(on,c,ca_)
     h=g.math('ADD',g.math('MULTIPLY',g.math('MULTIPLY',crown,CV[2]),forest),g.math('ADD',g.math('MULTIPLY',fine,1.6),g.math('MULTIPLY',big,14.)))
     if dm is not None: h=g.math('ADD',h,dm)
-    b=g('BsdfPrincipled',Base_Color=c,Roughness=.92,Normal=g.bump(h,1.));b.inputs['Specular IOR Level'].default_value=.18;return g.done(b)
+    b=g('BsdfPrincipled',Base_Color=c,Roughness=.92,Normal=g.bump(h,1.));b.inputs['Specular IOR Level'].default_value=.18 if not SPOTS[0] else 0.;return g.done(b)
 def m_water(rough=.07):
     g=NT('water');p=g('NewGeometry').outputs['Position'];a=g.noise(g.scale(p,(1/9,1/5,1)),1.,6,.62,.6);b=g.noise(g.scale(p,(1/1.6,1/.9,1)),1.,4,.6,.4);w=g.ramp(g.noise(p,1/420,4,.55,1.2),.36,.66,.25,1.)
     h=g.math('MULTIPLY',g.math('ADD',g.math('MULTIPLY',a,.55),g.math('MULTIPLY',b,.10)),w)
@@ -72,6 +76,7 @@ def m_flat():
     col=g.mix(1.,c,g.mix(g.ramp(n,.3,.7),(.48,.47,.46),(1.25,1.22,1.18)),'MULTIPLY');col=g.mix(g.ramp(m,.58,.72,0,.45),col,(.05,.047,.042));b=g('BsdfPrincipled',Base_Color=col,Roughness=.9);return g.done(b)
 WALL=1.                                                    # how white the walls are, over the default mixture (lime-washed villages: 1.5)
 WALLD=[0.]                                                 # how deep the rain has cut the mountain wall (1: as tools/erode.py leaves it)
+SPOTS=[0.]                                                 # 1: no white spots on the slopes under the snow line
 GULLY=[False]                                              # the mountain as a drone sees it: wet dark creases, thin ridges, the walkers' path half way up
 _cr=[]
 def crease(x,y):

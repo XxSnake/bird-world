@@ -2500,5 +2500,45 @@
 90
 ],
 "img": "165_sipfar.jpg"
+},
+{
+"i": 166,
+"round": "s00",
+"shot": "reed",
+"score": [
+78,
+85
+],
+"img": "166_reed.jpg"
+},
+{
+"i": 166,
+"round": "s00",
+"shot": "sipfar",
+"score": [
+96,
+95
+],
+"img": "166_sipfar.jpg"
+},
+{
+"i": 167,
+"round": "s01",
+"shot": "s_leaf",
+"score": [
+88,
+68
+],
+"img": "167_s_leaf.jpg"
+},
+{
+"i": 167,
+"round": "s01",
+"shot": "s_street",
+"score": [
+84,
+60
+],
+"img": "167_s_street.jpg"
 }
 ]

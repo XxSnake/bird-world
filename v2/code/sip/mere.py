@@ -1,9 +1,10 @@
 """mere.py - the lake, long version (14 s): low over the ripples, along the drowned trees, a flock of black-headed gulls crossing the sun's road, then up with them. Low mist lies along the far shore and a broken belt of cloud on Cangshan (tools/mist.py)"""
 import film as f
 from film import *
+from glint import Sparks
 from scipy.interpolate import PchipInterpolator,CubicSpline
 def mere_shot():
-    E_=lambda k,d:float(os.environ.get(k,d));sky('syferfontein_18d_clear_puresky',234);GULLY[0]=True;basin();buildings(2300,1500,4300,skip=lambda x,y:bil(lakesd,x,y,10.)<60);trees(1500,1500,3900);shore(3900,2300,1700);forest((-4200,-2500,-300,4500),1/170.)
+    E_=lambda k,d:float(os.environ.get(k,d));sky('syferfontein_18d_clear_puresky',234);GULLY[0]=True;WALLD[0]=E_('WD',1.);RAG[0]=1.;SPOTS[0]=1.;basin();buildings(2300,1500,4300,skip=lambda x,y:bil(lakesd,x,y,10.)<60);trees(1500,1500,3900);shore(3900,2300,1700);forest((-4200,-2500,-300,4500),1/170.)
     S=np.array([5200.,3400.]);az=math.radians(247);d=np.array([math.sin(az),math.cos(az)]);n=np.array([-d[1],d[0]])
     # seconds, metres along, metres to the left, height over the water
     K=np.array([(-1,-11.5,7.4,2.3),(0,0,6,1.75),(2,22.5,2.2,1.2),(4,44.5,-4.6,1.25),(6,64,-10,1.95),(8,81.5,-11.6,3.1),(10,97.5,-9,4.9),(12,112.5,-5,7.2),(14,126.5,-2,9.1),(15.5,137,-1,9.9)],float);C_=CubicSpline(K[:,0],K[:,1:])
@@ -29,4 +30,4 @@ def mere_shot():
     def upd(t): sea.update(cam(t),t);birds.flap(G,v0,t,path)
     apply(vis=E_('LV',28000),H=E_('LH',460),gain=E_('LG',.8),glow=E_('LW',.5))
     town=dict(org=[-7600.,-6000.,16000.],thick=5.,soft=12.,billow=10.,sigma=.0012,sunk=.35,skyk=.7,even=1.35,foot=1.3,plumes=0,base=.00002,near=None,far=15500.,steps=150,belt=[470.,58.,.0026,330.],wind=[2.6,1.])
-    return Shot(cam,look,32,lambda t:.05*noise1(t,7,.45)+.10*math.sin(math.pi*smooth(t,2.6,6.2))-.09*math.sin(math.pi*smooth(t,6.4,9.8)),upd,dur=14,shut=.11,fog=dict(vis=28000.,town=town))
+    sh=Shot(cam,look,32,lambda t:.05*noise1(t,7,.45)+.10*math.sin(math.pi*smooth(t,2.6,6.2))-.09*math.sin(math.pi*smooth(t,6.4,9.8)),upd,dur=14,shut=.11,fog=dict(vis=28000.,town=town));sh.glint=Sparks(sea,(S,d,n));return sh

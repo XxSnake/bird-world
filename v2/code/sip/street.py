@@ -179,9 +179,10 @@ def carpet(s0,s1,n,seed=6):
         for sd in(1,-1):
             c_=np.cumsum(rs.uniform(4.,13.,40))-6.;f_=rs.choice([.08,.30,.75,1.1],41,p=[.30,.22,.23,.25]);i_=np.digitize(s+.5*np.sin(m*2.3)+.4*np.sin(m*5.1+s),c_);sw=np.where(m*sd>0,f_[i_],sw)
         w=w*np.where(a>3.2,sw,.6+.4*sw)
+    if LOOSE[0]: w=w*(1-.30*LOOSE[0]*(a>3.2)*(a<4.45))+LOOSE[0]*np.where(s>14.,.030*np.where(road,np.clip(wheel,.25,1),1.)*(.5+1.2*r.random(N)**3),.004)
     q=np.where(r.random(N)*1.15<w)[0][:n];q=q[s[q]<LAID[0]];s,m=s[q],m[q];w=w[q];n=len(s);RL_=bool(GATE.get('real'));P=np.c_[W2(s,m),profile_z(s,m)+r.gamma(1.4,.0045,n)*(1+2.2*np.clip(w-.5,0,1))+.004];th=r.random(n)*6.28;tl=r.normal(0,.30,(n,2));Z=np.c_[tl,np.ones(n)];Z/=np.linalg.norm(Z,axis=1,keepdims=True);Y=np.c_[np.cos(th),np.sin(th),np.zeros(n)];Y-=Z*(Y*Z).sum(1,keepdims=True);Y/=np.linalg.norm(Y,axis=1,keepdims=True);X=np.cross(Y,Z)
     V,F,UV,C=assets.fan(P,X,Y,Z,(r.normal(.044,.014,n) if RL_ else r.normal(.046,.009,n)).clip(.016,.066),assets.palette(n,r,.05 if RL_ else .02,.34 if RL_ else .16)*r.uniform(.50 if RL_ else .72,1.1,(n,1)),r,seg=2);mesh('litter',V,F,bpy.data.materials.get('ginkgo_leaf') or assets.m_leaf(),uv=UV,col=C);print('carpet',n)
-CARPET=[False];WORN=[1.]
+CARPET=[False];WORN=[1.];LOOSE=[0.]                                                          # LOOSE: single leaves strewn over the whole road, drifts less like patches
 def trodden(g,c,sz,P,road=True):
     M=g.math;v=M('ABSOLUTE',sz.outputs[1]);w=g('TexVoronoi',_set={'feature':'F1'},Vector=P,Scale=24.);k=g('SeparateColor',i0=w.outputs[1]);ra,rb=k.outputs[0],k.outputs[1];cl=g.noise(P,.62,4,.62);cm=g.noise(P,3.1,4,.6)
     band=g.ramp(v,3.75,4.45,0.,.85) if road else M('ADD',g.ramp(v,6.6,5.2,0.,.42),g.ramp(v,7.7,8.4,0.,.55));d=M('MULTIPLY',M('ADD',M('MULTIPLY',band,1.),M('MULTIPLY',g.ramp(cl,.50,.68),.22 if road else .55)),g.ramp(cm,.32,.62,.25,1.15));on=M('MULTIPLY',M('LESS_THAN',ra,d),g.ramp(w.outputs[0],.030,.018));return g.mix(M('MULTIPLY',on,.9),c,g.mix(rb,(.40,.27,.055),(.16,.085,.03)))

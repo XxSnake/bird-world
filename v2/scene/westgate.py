@@ -10,7 +10,7 @@ import gatewall as gw
 from PIL import Image,ImageDraw,ImageFont
 E0,E1=-12.,-34.;AW,AH=2.5,5.3;H,HP=9.7,10.75;HW0=18.3;BAT=.075;C0=-23.
 Z0=lambda: float(gs(E0))                                                                     # everything is measured from the pavement before the east face
-LANT=[]
+LANT=[];NOCORNER=[False]                                                                    # against the sky the corner lanterns cut the gap under the eaves into hard white scraps
 wid=lambda z: HW0+.10*(5.4-np.asarray(z,float))                                              # half width of the bastion, wider at its foot
 def fy(z): return E0+.0+BAT*(5.4-np.asarray(z,float))                                          # the east face leans back a little as it rises
 def world(s,n,z):
@@ -100,8 +100,8 @@ def storey(K,hs,hn,z,h,bays,core,q,lower):
     out=dep+.55
     for e in(-1,1):
         for i,(a,b) in enumerate(zip(N[:-1],N[1:])): LANT.append((C0+e*(hs+out),(a+b)/2+q.normal(0,.05),z+h-.78+q.normal(0,.03)))
-        for g in(-1,1): LANT.append((C0+e*(hs+out),g*(hn+.75),z+h-.60))
-    for e in(-1,1): LANT.append((C0,e*(hn+out),z+h-.78))
+        for g in(() if NOCORNER[0] else (-1,1)): LANT.append((C0+e*(hs+out),g*(hn+.75),z+h-.60))
+    for e in(() if NOCORNER[0] else (-1,1)): LANT.append((C0,e*(hn+out),z+h-.78))
     return top+.14
 def tower(K,q):
     z=H+.32;K.box('kerb',C0-5.9,C0+5.9,-8.7,8.7,H,z);K.box('deck',C0-5.5,C0+5.5,-8.3,8.3,z,z+.03)
