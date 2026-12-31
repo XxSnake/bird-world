@@ -1,6 +1,6 @@
 #!/bin/bash
 # scout.sh "shot:f1,f2:WxHxSPP" ... - a few frames of shots that have not been rendered yet, drawn from the live scene code into film/s_<shot>; the farm and the studio wait meanwhile
-cd /home/user/bird-world/v2; touch film/hold making/stop; pkill -f making/m05.py; pkill -f 'film.py cloth'; while [ -e film/busy ]; do sleep 2; done
+cd /home/user/bird-world/v2; touch film/hold making/stop; pkill -f making/m05.py; pkill -f 'film.py [a-z]* [0-9]'; while [ -e film/busy ]; do sleep 2; done
 export COMPACT=1 BYTECOL=1 MALLOC_MMAP_THRESHOLD_=1048576 MALLOC_ARENA_MAX=4
 for j in "$@"; do IFS=: read s f r e <<< "$j"; rm -rf film/s_$s; echo "$(date -u +%H:%M:%S) $s" >> film/scout.log
   (cd scene; echo 100 > /proc/self/oom_score_adj; env $e python3 film.py $s $f ../film/s_$s $r 2>&1 | grep -E "^frame|Error|line [0-9]|Killed" >> ../film/scout.log)

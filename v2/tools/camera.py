@@ -49,7 +49,7 @@ def mellow(a,k,hue):
     l=(a@np.array([.2126,.7152,.0722],'f4'))[...,None];mx=np.maximum(a.max(-1),1e-4);y=np.clip((np.minimum(a[...,0],a[...,1])-a[...,2])/mx*1.6-.35,0,1)*np.clip(a[...,0]/np.maximum(a[...,1],1e-4)*3-2.2,0,1)*np.clip(a[...,1]/np.maximum(a[...,0],1e-4)*4-2,0,1)
     w=(y*k)[...,None].astype('f4');return (l+(a-l)*(1-w))*(1-w*np.array([0,hue,0],'f4'))
 def shoot(lin,seed=0,exp=1.,bake=0.,wb=(1.02,1,.97),noise=.0022,ca=.0005,vig=.16,bloom=.028,sat=1.0,con=1.05,sharp=.25,veil=0.,fill=.42,flare=0.,sun=None,nr=0.,ev=None,fr=None,soft=0.,ghost=1.,knee=0.,wob=0.,wob0=0,shade=0.,dark=0.,gold=None,halo=0.):
-    c_=lambda q:float(np.interp(fr or 0,*zip(*q))) if isinstance(q,(list,tuple)) else q;fill,sharp,noise=c_(fill),c_(sharp),c_(noise)
+    c_=lambda q:float(np.interp(fr or 0,*zip(*q))) if isinstance(q,(list,tuple)) else q;fill,sharp,noise,veil,shade=c_(fill),c_(sharp),c_(noise),c_(veil),c_(shade)
     if ev and fr is not None: exp=exp*2**float(np.interp(fr,*zip(*ev)))                      # the iris: [frame, stops] pairs
     h,w=lin.shape[:2];x=np.nan_to_num(lin.astype('f4'));x=mellow(x,*gold) if gold else x;x=(sunflare(x,flare/exp,sun,ghost) if flare else x)*exp*np.array(wb,'f4');x=openshade(np.minimum(x,40),fill,halo=halo) if fill else np.minimum(x,40);b=np.minimum(x,9);g=sum(gauss(b,w*s)*k for s,k in((.0025,.5),(.012,.3),(.07,.2)));x=x*(1-bloom)+g*bloom+veil
     if isinstance(soft,(list,tuple)): soft=float(np.interp(fr or 0,*zip(*soft)))

@@ -2,7 +2,7 @@
 import sys,json;sys.path[:0]=['/home/user/bird-world/v2/making','/home/user/bird-world/v2/tools']
 from kit import *
 from dev import develop
-import tally
+import tally,os
 N_=tally.read('rise')[0]                                                                  # counted in the scene the film is rendered from
 AU=(236,184,104)
 def ramp(t,a,b,c,d): return ease(t,a,b)*(1-ease(t,c,d))
@@ -29,11 +29,24 @@ def count(img,v,un,t,k,label,left=False):
     x=W-96-font('sans',64).getlength(f'{v:,}')-font('sans',24).getlength(un)-14;put(img,text(f'{v:,}','sans',64),x,64,BONE,k);put(img,text(un,'sans',24),W-96-font('sans',24).getlength(un),104,(200,196,188),k);put(img,text(label,'sans',22),W-96-font('sans',22).getlength(label),150,(200,196,188),k)
 W3=lambda s,n,z:np.array([*(s*EX+n*EN),z],float)
 def base(d,f,exp=1.):
-    a=develop(R+f'making/r/{d}/{f:04d}.exr',exp).astype('f4');a=a/255 if a.max()>2 else a
+    p=lambda q:R+f'making/r/{d}/{q:04d}.exr'
+    if not os.path.exists(p(f)) and os.path.exists(p(f-1)) and os.path.exists(p(f+1)): return tween(base(d,f-1,exp),base(d,f+1,exp))
+    a=develop(p(f),exp).astype('f4');a=a/255 if a.max()>2 else a
     return a if a.shape[1]==W else cv2.resize(a,(W,H),interpolation=cv2.INTER_CUBIC)
+def tween(a,b):
+    """the frame half way between two rendered ones (sections 04 and 05 are rendered on twos): everything is followed along its own motion, from both sides"""
+    g=lambda q:cv2.cvtColor((np.clip(cv2.resize(q,(W//2,H//2),interpolation=cv2.INTER_AREA),0,1)*255).astype('u1'),cv2.COLOR_BGR2GRAY);d=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM);A,B=g(a),g(b);up=lambda q:cv2.resize(q,(W,H),interpolation=cv2.INTER_LINEAR)*2
+    F,G=up(d.calc(A,B,None)),up(d.calc(B,A,None));yy,xx=np.mgrid[0:H,0:W].astype('f4');wp=lambda i,fl:cv2.remap(i,xx+fl[...,0],yy+fl[...,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE);p,q=wp(a,-.5*F),wp(b,-.5*G)
+    ea=np.linalg.norm(F+cv2.remap(G,xx+F[...,0],yy+F[...,1],cv2.INTER_LINEAR),axis=2);eb=np.linalg.norm(G+cv2.remap(F,xx+G[...,0],yy+G[...,1],cv2.INTER_LINEAR),axis=2);u,v=[np.exp(-(wp(e,-.5*f_)/3.)**2)+.02 for e,f_ in((ea,F),(eb,G))];return (p*u[...,None]+q*v[...,None])/(u+v)[...,None]
+class Notes(dict):
+    def __missing__(s,k):
+        mid=lambda x,y:type(x)(mid(i,j) for i,j in zip(x,y)) if isinstance(x,(list,tuple)) else (x+y)/2 if isinstance(x,float) else (x+y)//2 if isinstance(x,int) and not isinstance(x,bool) else x
+        a,b=dict.get(s,str(int(k)-1)),dict.get(s,str(int(k)+1))
+        if a is None or b is None: raise KeyError(k)
+        return {q:mid(a[q],b[q]) if q in b else a[q] for q in a}
 _N={}
 def notes(d):
-    if d not in _N: _N[d]=json.load(open(R+f'making/r/{d}/cam.json'))
+    if d not in _N: _N[d]=Notes(json.load(open(R+f'making/r/{d}/cam.json')))
     return _N[d]
 D3A,D3B=7.4,4.6
 def p03(f):
@@ -51,7 +64,7 @@ def p03(f):
 D4=10.
 def p04(f):
     t=f/FPS;img=base('m04',f)*ease(t,0.,.4)*(1-ease(t,D4-.3,D4));c=notes('m04')[str(f)]
-    if 'leaves' in c and t>2.2: count(img,c['leaves'],'片',t,ramp(t,2.6,3.2,9.4,9.8),'画面里的叶子')
+    if 'leaves' in c and t>2.2: count(img,int(c["leaves"]),'片',t,ramp(t,2.6,3.2,9.4,9.8),'画面里的叶子')
     return caption(img.astype('f4'),'04','一片叶子',[('先长出一片叶子的脉络',.6,3.2),('叶成枝，枝成树',3.4,6.4),(f'树成一条街：最密的一棵银杏，长着 {N_["leaves_max"]:,} 片叶子',6.6,D4)],t,D4)
 D5=10.
 def p05(f):
