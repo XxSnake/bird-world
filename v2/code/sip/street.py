@@ -166,7 +166,8 @@ def ground_strip(K,s0,s1):
     for (n0,h0,m),(n1,h1,_) in zip(prof[:-1],prof[1:]):
         w0,w1=W2(ss,n0+0*ss),W2(ss,n1+0*ss);a=np.c_[w0,z+h0];b=np.c_[w1,z+h1];q=np.stack([a[:-1],a[1:],b[1:],b[:-1]],1).reshape(-1,3);u=np.stack([np.stack([ss[:-1],0*ss[1:]+n0],1),np.stack([ss[1:],0*ss[1:]+n0],1),np.stack([ss[1:],0*ss[1:]+n1+(.15 if h0!=h1 and n0==n1 else 0)],1),np.stack([ss[:-1],0*ss[1:]+n1+(.15 if n0==n1 else 0)],1)],1).reshape(-1,2);K.add(m,q,u)
 def profile_z(s,n): a=np.abs(n);z=gs(s)+np.where(a>4.45,.155,np.interp(a,[0.,2.2,4.45],[.07,.045,0.]));return np.where(np.asarray(s)<14.,gs(s)+.07,z) if GATE.get('real') else z
-LAID=[1e9]                                                                                  # how far along the street the fallen leaves are laid: under the mist nobody sees them
+LAID=[1e9];SPAN=[None]                                                                      # SPAN: only the leaves between these two marks are laid
+LAID=LAID                                                                                  # how far along the street the fallen leaves are laid: under the mist nobody sees them
 def carpet(s0,s1,n,seed=6):
     """a week nobody has swept: every tree has let its own ring of gold fall, the wind has pushed it into drifts along the kerbs and the traffic has combed it into streaks"""
     import assets;r=np.random.default_rng(seed);T=np.array(ROW[0]) if len(ROW) else np.zeros((0,5));N=n*9;s=np.where(r.random(N)<(.16 if GATE.get('real') else .40),r.uniform(s0,min(48.,s1),N),r.uniform(s0,s1,N));k=r.random(N);m=np.where(k<.34,np.sign(r.random(N)-.5)*(4.36-r.gamma(1.25,.34 if SQUARE[0] else .22,N)),np.where(k<.70,np.sign(r.random(N)-.5)*(5.45+r.normal(0,.75,N)),r.uniform(-8.35,8.35,N)));a=np.abs(m);D=np.zeros(N)
@@ -180,7 +181,7 @@ def carpet(s0,s1,n,seed=6):
             c_=np.cumsum(rs.uniform(4.,13.,40))-6.;f_=rs.choice([.08,.30,.75,1.1],41,p=[.30,.22,.23,.25]);i_=np.digitize(s+.5*np.sin(m*2.3)+.4*np.sin(m*5.1+s),c_);sw=np.where(m*sd>0,f_[i_],sw)
         w=w*np.where(a>3.2,sw,.6+.4*sw)
     if LOOSE[0]: w=w*(1-.30*LOOSE[0]*(a>3.2)*(a<4.45))+LOOSE[0]*np.where(s>14.,.030*np.where(road,np.clip(wheel,.25,1),1.)*(.5+1.2*r.random(N)**3),.004)
-    q=np.where(r.random(N)*1.15<w)[0][:n];q=q[s[q]<LAID[0]];s,m=s[q],m[q];w=w[q];n=len(s);RL_=bool(GATE.get('real'));P=np.c_[W2(s,m),profile_z(s,m)+r.gamma(1.4,.0045,n)*(1+2.2*np.clip(w-.5,0,1))+.004];th=r.random(n)*6.28;tl=r.normal(0,.30,(n,2));Z=np.c_[tl,np.ones(n)];Z/=np.linalg.norm(Z,axis=1,keepdims=True);Y=np.c_[np.cos(th),np.sin(th),np.zeros(n)];Y-=Z*(Y*Z).sum(1,keepdims=True);Y/=np.linalg.norm(Y,axis=1,keepdims=True);X=np.cross(Y,Z)
+    q=np.where(r.random(N)*1.15<w)[0][:n];q=q[s[q]<LAID[0]];q=q if SPAN[0] is None else q[(s[q]>SPAN[0][0])&(s[q]<SPAN[0][1])];s,m=s[q],m[q];w=w[q];n=len(s);RL_=bool(GATE.get('real'));P=np.c_[W2(s,m),profile_z(s,m)+r.gamma(1.4,.0045,n)*(1+2.2*np.clip(w-.5,0,1))+.004];th=r.random(n)*6.28;tl=r.normal(0,.30,(n,2));Z=np.c_[tl,np.ones(n)];Z/=np.linalg.norm(Z,axis=1,keepdims=True);Y=np.c_[np.cos(th),np.sin(th),np.zeros(n)];Y-=Z*(Y*Z).sum(1,keepdims=True);Y/=np.linalg.norm(Y,axis=1,keepdims=True);X=np.cross(Y,Z)
     V,F,UV,C=assets.fan(P,X,Y,Z,(r.normal(.044,.014,n) if RL_ else r.normal(.046,.009,n)).clip(.016,.066),assets.palette(n,r,.05 if RL_ else .02,.34 if RL_ else .16)*r.uniform(.50 if RL_ else .72,1.1,(n,1)),r,seg=2);mesh('litter',V,F,bpy.data.materials.get('ginkgo_leaf') or assets.m_leaf(),uv=UV,col=C);print('carpet',n)
 CARPET=[False];WORN=[1.];LOOSE=[0.]                                                          # LOOSE: single leaves strewn over the whole road, drifts less like patches
 def trodden(g,c,sz,P,road=True):

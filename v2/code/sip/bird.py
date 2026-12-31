@@ -6,8 +6,8 @@ U=lambda v:np.asarray(v,float)/np.linalg.norm(v)
 def skin():
     """slate-blue horn plates with paler rims, dust in the furrows, yellowish pads below; Col = (furrow, pad, claw)"""
     g=NT('birdskin');M=g.math;c=g('SeparateColor',Color=g('VertexColor',_set={'layer_name':'Col'}).outputs[0]);fu,pa,cl_=c.outputs[0],c.outputs[1],c.outputs[2];p=g('TexCoord').outputs['Object'];n1=g.noise(p,900.,4,.6);n2=g.noise(p,5200.,3,.6);v=g('TexVoronoi',Scale=4200.,Vector=p).outputs[0]
-    b=g.mix(g.ramp(n1,.32,.68),(.034,.041,.050),(.098,.110,.120));b=g.mix(M('MULTIPLY',g.ramp(n2,.5,.75),.34),b,(.21,.215,.205));b=g.mix(M('MULTIPLY',fu,.85),b,(.050,.046,.042));b=g.mix(M('MULTIPLY',pa,.75),b,(.36,.30,.20));b=g.mix(cl_,b,g.mix(n1,(.085,.070,.056),(.26,.215,.165)))
-    d=g('BsdfPrincipled',Base_Color=b,Roughness=g.mix(cl_,g.mix(n1,(.46,)*3,(.62,)*3),(.30,)*3),Normal=g.bump(M('ADD',M('MULTIPLY',v,.9),n2),.000052));d.inputs['Specular IOR Level'].default_value=.42;d.inputs['Subsurface Weight'].default_value=.04;d.inputs['Subsurface Radius'].default_value=(.6,.5,.42);d.inputs['Subsurface Scale'].default_value=.0006;return g.done(d)
+    b=g.mix(g.ramp(n1,.30,.70),(.030,.036,.044),(.074,.084,.094));b=g.mix(M('MULTIPLY',g.ramp(n2,.58,.80),.22),b,(.15,.153,.146));b=g.mix(M('MULTIPLY',fu,.93),b,(.013,.012,.012));b=g.mix(M('MULTIPLY',pa,.75),b,(.36,.30,.20));b=g.mix(cl_,b,g.mix(n1,(.085,.070,.056),(.26,.215,.165)))
+    d=g('BsdfPrincipled',Base_Color=b,Roughness=g.mix(cl_,g.mix(n1,(.33,)*3,(.50,)*3),(.24,)*3),Normal=g.bump(M('ADD',M('MULTIPLY',v,M('ADD',.12,M('MULTIPLY',pa,.8))),M('MULTIPLY',n2,.55)),.000040));d.inputs['Specular IOR Level'].default_value=.42;d.inputs['Subsurface Weight'].default_value=.04;d.inputs['Subsurface Radius'].default_value=(.6,.5,.42);d.inputs['Subsurface Scale'].default_value=.0006;return g.done(d)
 def rod(P,N,r,sc=0.,pad=0.,claw=0.,k=22,flat=1.,rib=.055,seed=0):
     """a limb along P; N: which way its back looks; sc: length of one horn plate, each plate standing a little over the next"""
     P=np.asarray(P,float);n=len(P);T=np.gradient(P,axis=0);T/=np.linalg.norm(T,axis=1,keepdims=True);N=np.asarray(N,float);N=N-T*(N*T).sum(1,keepdims=True);N/=np.linalg.norm(N,axis=1,keepdims=True);X=np.cross(T,N);s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];a=np.arange(k)*2*np.pi/k;r=np.broadcast_to(np.asarray(r,float),n);back=.5+.5*np.cos(a);R=r[:,None]*np.ones(k);fu=np.zeros((n,k))
@@ -19,12 +19,12 @@ def rod(P,N,r,sc=0.,pad=0.,claw=0.,k=22,flat=1.,rib=.055,seed=0):
 def foot(at,fw,up,side,R,lift=0.,spread=1.,seed=0):
     """one foot round a twig of radius R that runs along `side` through `at` (its axis); lift 0..1 opens the toes and raises them"""
     fw,up,side=U(fw),U(up),U(side);O=[];rg=np.random.default_rng(seed);nv=0;c0=lambda x,th,rad:at+side*x+(up*np.cos(th)+fw*np.sin(th))*rad
-    for i,(L,r,x0,sp,sg,th0) in enumerate(((.0108,.00092,0.,.02,1,.06),(.0082,.00082,.0011,.42,1,.03),(.0088,.00082,-.0011,-.47,1,.03),(.0086,.00106,.0002,.05,-1,.02))):      # middle, inner, outer, hind toe
+    for i,(L,r,x0,sp,sg,th0) in enumerate(((.0112,.00070,0.,.02,1,.06),(.0085,.00062,.0009,.46,1,.03),(.0092,.00062,-.0009,-.50,1,.03),(.0088,.00082,.0002,.05,-1,.02))):      # middle, inner, outer, hind toe
         L*=rg.uniform(.96,1.04);n=64;s=np.linspace(0,1,n);op=lift*(.55+.2*rg.random());rad=R+r*.90;nj={0:3,1:2,2:4,3:1}[i];arch=.30*r*np.abs(np.sin(s*np.pi*nj))*np.clip(s*6,0,1);hi=op*.0055*np.sin(np.clip(s*1.25,0,1)*np.pi*.62)*(.35+.65*s);th=sg*(th0+s*L/rad*(1-.42*op));x=x0+sp*spread*L*s*(1-.25*s)
-        N=np.stack([up*np.cos(t_)+fw*np.sin(t_) for t_ in th]);wv=np.sin(s*rg.uniform(9,14)+rg.uniform(0,6))+np.sin(s*rg.uniform(19,27)+rg.uniform(0,6));x=x+wv*.00010;rr=r*(1.14-.36*s)*(1+.17*np.abs(np.cos(s*np.pi*nj))**5)*(1+.025*wv);rr[-3:]*=(.96,.88,.74);P=np.stack([c0(x_,t_,rad+a_+h_+lift*.0016) for x_,t_,a_,h_ in zip(x,th,arch,hi)]);O.append(rod(P,N,rr,.00092,.18,k=28,rib=.095,seed=seed*7+i))
+        N=np.stack([up*np.cos(t_)+fw*np.sin(t_) for t_ in th]);wv=np.sin(s*rg.uniform(9,14)+rg.uniform(0,6))+np.sin(s*rg.uniform(19,27)+rg.uniform(0,6));x=x+wv*.00010;rr=r*(1.14-.36*s)*(1+.17*np.abs(np.cos(s*np.pi*nj))**5)*(1+.025*wv);rr[-3:]*=(.96,.88,.74);P=np.stack([c0(x_,t_,rad+a_+h_+lift*.0016) for x_,t_,a_,h_ in zip(x,th,arch,hi)]);O.append(rod(P,N,rr,.00088,.22,k=36,rib=.17,seed=seed*7+i))
         # the claw: a sickle that lays its point on the bark
         m=26;q=np.linspace(0,1,m);lc=.0034 if sg>0 else .0043;tg=U(P[-1]-P[-3]);nn=N[-1];ro=lc/1.25;ph=q*1.25;Pc=P[-1]-tg*.0002+tg*(ro*np.sin(ph))[:,None]-nn*(ro*(1-np.cos(ph))*(1.-.5*op))[:,None]+nn*(.00012*np.sin(q*np.pi))[:,None];Nc=nn*np.cos(ph)[:,None]+tg*np.sin(ph)[:,None];O.append(rod(Pc,Nc,(.00046*(1-q)**.72+.00003)*(1+.0*q),claw=1.,k=16,flat=.62,seed=9))
-    b=c0(0,0,R+.00075)+up*lift*.0016;O.append(rod(np.stack([b-fw*.0017,b-fw*.0010+up*.0003,b+up*.00045,b+fw*.0011+up*.0002,b+fw*.0019-up*.0002]),np.repeat(up[None],5,0),(.0003,.00100,.00122,.00108,.0004),k=20,flat=1.55,seed=3))                           # where the toes meet
+    b=c0(0,0,R+.00075)+up*lift*.0016;O.append(rod(np.stack([b-fw*.0017,b-fw*.0010+up*.0003,b+up*.00045,b+fw*.0011+up*.0002,b+fw*.0019-up*.0002]),np.repeat(up[None],5,0),(.0003,.00078,.00094,.00084,.0003),k=20,flat=1.50,seed=3))                           # where the toes meet
     return O,b
 def join(O):
     V,F,C=[],[],[];n=0
@@ -32,7 +32,7 @@ def join(O):
     return np.concatenate(V),np.concatenate(F),np.concatenate(C)
 def leg(b,heel,seed=0):
     """tarsus: seven large plates down the front, smooth behind; its upper end goes into the trousers"""
-    n=70;s=np.linspace(0,1,n)[:,None];P=b+(heel-b)*s;d=U(heel-b);f=U(np.cross(np.cross(d,FW_[0]),d));return rod(P,np.repeat(f[None],n,0),.00092*(1+.28*np.exp(-(s[:,0]/.07)**2)+.30*np.exp(-((1-s[:,0])/.08)**2)),.0024,k=24,rib=.045,seed=seed)
+    n=70;s=np.linspace(0,1,n)[:,None];P=b+(heel-b)*s;d=U(heel-b);f=U(np.cross(np.cross(d,FW_[0]),d));return rod(P,np.repeat(f[None],n,0),.00070*(1+.30*np.exp(-(s[:,0]/.07)**2)+.30*np.exp(-((1-s[:,0])/.08)**2)),.0022,k=36,rib=.10,seed=seed)
 FW_=[np.array([1.,0,0])]
 def down(name,S,N,D,L,w,col,seed=0,seg=4,curl=.5):
     """soft plumage: one thin blade per barb, rooted at S, lying along D, lifted by N, its colour along its length"""
@@ -88,12 +88,14 @@ def head(n=2600,seed=21):
     v,f,c=[np.concatenate([o[k] for o in O]) for k in range(3)];fe=mesh('face',v,f,plume(),col=c[f],smooth=True)
     g=NT('lid');d=g('BsdfPrincipled',Base_Color=(.045,.043,.042),Roughness=.34);d.inputs['Coat Weight'].default_value=.6;d.inputs['Coat Roughness'].default_value=.12;ld=mesh('lids',np.concatenate([q[0] for q in LD]),np.concatenate([q[1]+480*i for i,q in enumerate(LD)]),g.done(d),smooth=True)
     V=np.concatenate(V);A=np.concatenate(A);t=V[:,3:4];ic=np.clip((t-.62)/.10,0,1)*np.clip((1.02-t)/.10,0,1);g=NT('eyeball');b=g('VertexColor',_set={'layer_name':'Col'}).outputs[0];d=g('BsdfPrincipled',Base_Color=b,Roughness=.35);d.inputs['Coat Weight'].default_value=1.;d.inputs['Coat Roughness'].default_value=.01;d.inputs['Coat IOR'].default_value=1.376;ey=mesh('eyes',V[:,:3],A,g.done(d),col=(np.array([.004,.003,.003])*(1-ic)+np.array([.060,.026,.014])*ic)[A],smooth=True);hv,hf,hm=hide([(SK+[0,.0001,.0006],np.eye(3),AX*[.86,.90,.90])]);return [fe,ey,ld,mesh('skull',hv,hf,hm,smooth=True)]
-def trousers(H,B,fw,n=30000,seed=11):
-    """the short plumage of the shank: closes round the upper end of each leg and runs up into the belly. H: tops of the legs, B: where each foot stands"""
+def trousers(H,B,fw,n=46000,seed=11):
+    """the short plumage of the shank: a silky cone that comes out of the belly, lies close along the leg and closes round it in a ragged cuff. H: tops of the legs, B: where each foot stands"""
     O=[];nv=0
     for i,(h,b) in enumerate(zip(H,B)):
-        d=U(b-h);x=U(np.cross(d,U(fw)));y=np.cross(d,x);r=np.random.default_rng(seed+i);q=r.normal(size=(n,3));q/=np.linalg.norm(q,axis=1,keepdims=True);M=np.stack([d,x,y]);z=q[:,0];w=np.where(z>0,(1-z*z*.45),1.);S=(np.stack([z*.0056,q[:,1]*.0030*w,q[:,2]*.0034*w],1))@M+h-d*.0030;N=(q/[.0056,.0030,.0034]);N/=np.linalg.norm(N,axis=1,keepdims=True);N=N@M;D=d[None]*1.-N*(N@d)[:,None]*.8+1e-5*x
-        D=D+np.cross(d,N)*r.normal(0,.22,(n,1));c=np.array([.30,.292,.262])*(.70+.45*r.random((n,1)));v,f,k=down('t',S,N,D,.0040,.00013,c,seed+i,curl=.75);O.append((v,f+nv,k));nv+=len(v)
+        d=U(b-h);x=U(np.cross(d,U(fw)));y=np.cross(d,x);r=np.random.default_rng(seed+i);u=np.r_[r.random(n*9//10)**.85,1-.10*r.random(n-n*9//10)**2];a=r.random(n)*6.2832
+        cl=r.normal(0,1,(9,)),r.uniform(0,6.28,9);lump=sum(c_*.035*np.sin(k_*a+p_+u*3*c_) for k_,(c_,p_) in enumerate(zip(*cl),2));R_=lambda q:.00072+.0030*np.clip(1-q,0,1)**.80;ra=R_(u)*(1+lump)*(1-.12*r.random(n));dr=(R_(u+.02)-R_(u-.02))/.04/.0128
+        e=np.cos(a)[:,None]*x+np.sin(a)[:,None]*y;S=h+d*(-.0088+.0128*u)[:,None]+e*ra[:,None];D=d+e*(dr*.85+r.normal(.03,.05,n))[:,None]+np.cross(d,e)*r.normal(0,.13,(n,1));N=e
+        c=np.array([.46,.445,.395])*(1-.22*np.clip(u-.6,0,1)[:,None]*2)*(.60+.55*r.random((n,1)));v,f,k=down('t',S,N*.22,D,.0040*(1-.38*u),.00008,c,seed+i,curl=.35);O.append((v,f+nv,k));nv+=len(v)
     return [np.concatenate([o[k] for o in O]) for k in range(3)]
 def tops(twig,fw,up,side,R,gap=.0215,lift=(0.,0.),seed=5):
     """the two ends of each leg (as feet() sets them): foot end and heel"""
