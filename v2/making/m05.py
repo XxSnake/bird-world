@@ -42,11 +42,14 @@ def bones(t):
         for a,b in q.bn:
             A,B=j[a],j[b];d=B-A;L=np.linalg.norm(d)+1e-6;d/=L;u=np.cross(d,[.3,.9,.2]);u/=np.linalg.norm(u);w=np.cross(d,u);c=A+d*L*.16;s_=min(.030,L*.10);V.append(np.stack([A,c+u*s_,c+w*s_,c-u*s_,c-w*s_,B]))
         V+=[SPH*.017+x_ for x_ in j]
+        # the skull: a longish crystal on the last bone of the neck, or the walkers look beheaded
+        if not hasattr(q,'hd'): q.hd=int(np.argmax(j[:,2]));q.nk=next((a for a,b in q.bn if b==q.hd),q.hd)
+        d=j[q.hd]-j[q.nk];d=d/(np.linalg.norm(d)+1e-6)*.55+np.array([0,0,1.]);d/=np.linalg.norm(d);u=np.cross(d,[.3,.9,.2]);u/=np.linalg.norm(u);w=np.cross(d,u);h=.115*float(np.clip(j[q.hd][2]/1.5,.72,1.08));c=j[q.hd]+d*h*1.02;V.append(np.stack([c+u*h*.62,c+w*h*.62,c-u*h*.62,c-w*h*.62,c+d*h,c-d*h]))
     return np.concatenate(V)
 v=bones(0.);nb=sum(len(q.bn) for q in P);BF=np.array([[0,1,2,2],[0,2,3,3],[0,3,4,4],[0,4,1,1],[5,2,1,1],[5,3,2,2],[5,4,3,3],[5,1,4,4]]);f=[];n=0
 for q in P:
     for _ in q.bn: f.append(BF+n);n+=6
-    for _ in range(q.nj): f.append(SF+n);n+=6
+    for _ in range(q.nj+1): f.append(SF+n);n+=6
 bo=mesh('bones',v,np.concatenate(f)[:,:3],bm)
 lamp('SUN',(12,-16,11),(0,0,0),7.5,(1.,.85,.66),2.);lamp('SUN',(-16,16,9),(0,0,0),4.5,(.60,.74,1.),6)
 c=camera((0,0,5),(0,1,5),40);os.makedirs(O,exist_ok=True);print('people',len(P))
