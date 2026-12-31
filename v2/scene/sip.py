@@ -61,23 +61,37 @@ def self_():
     for q in O+B: q.data.transform(T);q.visible_camera=False
     return O+B
 def wet_leaf():
+    """a ginkgo leaf from ten centimetres: a fan of hair-fine veins under a smooth skin, not a fluted shell"""
     m=m_leafhi()
     for n in m.node_tree.nodes:
-        if n.type=='BUMP': n.inputs['Distance'].default_value*=.22                                 # soaked and soft: the ribs hardly stand up any more
+        if n.type=='BUMP': n.inputs['Distance'].default_value*=.045
+        if n.type=='MATH' and n.operation=='MULTIPLY' and abs(n.inputs[1].default_value-62.)<1e-3: n.inputs[1].default_value=196.
+        if n.type=='BSDF_PRINCIPLED': n.inputs['Roughness'].default_value=.38
+        if n.type=='MATH' and n.operation=='MULTIPLY' and abs(n.inputs[1].default_value-2.2)<1e-3: n.inputs[1].default_value=16.                  # veins wander, meet and fork; nothing in a leaf is ruled
     return m
+def meadow(lv,n=52000):
+    """the lawn on the far bank in early winter: tufts of green and straw, worn thin in places, longer where the mower does not reach; shrubs in front of the trees; leaves blown into it"""
+    from lib import instances,NT,mesh;r=np.random.default_rng(14);g=NT('sward');c=g('VertexColor',_set={'layer_name':'Col'}).outputs[0];c=g.mix(1.,c,g.mix(g.noise(g('ObjectInfo').outputs['Location'],.16,4,.6),(.62,.70,.55),(1.35,1.22,1.05)),'MULTIPLY');d=g('BsdfPrincipled',Base_Color=c,Roughness=.6);d.inputs['Specular IOR Level'].default_value=.25;t=g('BsdfTranslucent',Color=g.mix(1.,c,(1.2,1.15,.7),'MULTIPLY'));m=g('MixShader');m.inputs[0].default_value=.4;g.put(m.inputs[1],d);g.put(m.inputs[2],t);mt=g.done(m);PR=[]
+    for j in range(5):
+        nb=(46,60,38,52,26)[j];h=r.uniform(.05,.13,nb)*(1,1.1,.9,1.6,2.6)[j];a=r.random(nb)*6.283;ro=.055*np.sqrt(r.random(nb));u=np.linspace(0,1,5)[None];le=r.uniform(.1,.9,(nb,1));b=a+r.normal(0,.7,nb);o=(ro[:,None]+0*u);x=o*np.cos(a)[:,None]+h[:,None]*le*u**1.8*np.cos(b)[:,None];y=o*np.sin(a)[:,None]+h[:,None]*le*u**1.8*np.sin(b)[:,None];z=h[:,None]*u*(1-.35*le*u)
+        w=r.uniform(.0016,.0032,(nb,1))*(1-u**2.2*.92);tx,ty=-np.sin(b)[:,None]*w,np.cos(b)[:,None]*w;P=np.stack([x,y,z],-1);W=np.stack([tx,ty,0*tx],-1);V=np.stack([P-W,P+W],2).reshape(-1,3);q=np.arange(nb)[:,None]*10+np.arange(4)[None]*2;F=np.stack([q,q+1,q+3,q+2],-1).reshape(-1,4)
+        dry=(r.random((nb,1,1))<.42)*1.;col=(np.array([.060,.088,.022])*(1-dry)+np.array([.25,.19,.085])*dry)*(.55+.60*u[...,None])*r.uniform(.75,1.25,(nb,1,1));col=np.repeat(col[:,:,None],2,2).reshape(-1,3).clip(0,1);PR.append(mesh(f'sward{j}',V,F,mt,col=col[F]))
+    x=POOL[0]-.55-48*r.random(n)**1.25;y=r.uniform(POOL[1]-14,POOL[3]+20,n);dn=np.sin(x*.21+1.7*np.sin(y*.11))+np.sin(y*.17+x*.07)+r.normal(0,.5,n);k=dn>-1.3;x,y,dn=x[k],y[k],dn[k];dd=np.maximum(np.maximum(POOL[0]-x,x-POOL[2]),np.maximum(POOL[1]-y,y-POOL[3]));e=ease_(dd,5.,20.);z=(lv+.02)*(1-e)+(ground(x,y)+.10)*e-.012;w=np.where(dd<1.4,r.choice(5,len(x),p=[.15,.2,.1,.25,.3]),r.choice(5,len(x),p=[.34,.33,.25,.06,.02]))
+    for j in range(5): k=w==j;instances(PR[j],np.stack([x[k],y[k],z[k]],1),r.random(k.sum())*6.283,r.lognormal(0,.22,k.sum())*1.15,f'sw{j}',tilt=.10,rng=r)
+    m=64;x=POOL[0]-r.uniform(9,40,m);y=r.uniform(POOL[1]-8,POOL[3]+14,m);k=np.sin(y*.21)+r.normal(0,.6,m)>-.1;x,y=x[k],y[k];plant(x,y,r.lognormal(-.10,.42,len(x)).clip(.45,2.1),dict(ever0=.34,ever1=.26,ever3=.28,rust0=.08,gold0=.04),33,'hedge',tilt=.08);print('lawn',n)
 def floaters(lv,n=46):
     """a few ginkgo leaves the wind has carried over: thin boats, dry above, held flat by the water"""
     from litter import dry_fans
     r=np.random.default_rng(12);sz=r.uniform(.030,.042,n);v,F,uv=dry_fans(n,r,sz,np.clip(r.normal(.16,.10,n),.03,.5));k=v.shape[1];d=r.uniform(.6,1.,n);R=.22*(60./.22)**(r.random(n)**1.2);a=math.radians(90)-VH+r.normal(0,.55,n);x=E0[0]+R*np.cos(a);y=E0[1]+R*np.sin(a);t=r.random(n)*6.28;s=np.ones(n);az=math.radians(227);f_,g_=np.array([math.sin(az),math.cos(az)]),np.array([math.cos(az),-math.sin(az)])                    # two of them right under us: the eye rests on the leaf before it finds the face beneath
     for j,(u_,w_,t_) in enumerate(((.050,-.036,.7),(.082,.052,2.9),(-.004,.088,4.4))): x[j],y[j]=E0+f_*u_+g_*w_;t[j]=t_
-    q=v-v.mean(1,keepdims=True);X=(q[...,0]*np.cos(t)[:,None]-q[...,1]*np.sin(t)[:,None])*s[:,None];Y=(q[...,0]*np.sin(t)[:,None]+q[...,1]*np.cos(t)[:,None])*s[:,None];Z=q[...,2]*s[:,None]*.36;Z=Z-np.percentile(Z,30,axis=1)[:,None]+.0004
+    q=v-v.mean(1,keepdims=True);X=(q[...,0]*np.cos(t)[:,None]-q[...,1]*np.sin(t)[:,None])*s[:,None];Y=(q[...,0]*np.sin(t)[:,None]+q[...,1]*np.cos(t)[:,None])*s[:,None];Z=q[...,2]*s[:,None]*.05;Z=np.clip(Z-np.percentile(Z,55,axis=1)[:,None],0,.0005)+.00005
     ok=inpool(x,y,-.03);V=np.stack([x[:,None]+X,y[:,None]+Y,lv+Z],-1)[ok];m=len(V);F=np.asarray(F);G=(F[None]+np.arange(m)[:,None,None]*k).reshape(-1,F.shape[-1]);U_=np.asarray(uv);U_=np.broadcast_to(U_,(m,)+U_.shape[-2:]).reshape(-1,2) if U_.ndim==2 else U_[ok].reshape(-1,2);return mesh('floaters',V.reshape(-1,3),G,wet_leaf(),uv=U_[G],col=np.repeat((np.array([.66,.40,.035])*r.uniform(.72,1.1,(m,1))*np.stack([np.ones(m),r.uniform(.72,1.12,m),r.uniform(.5,2.,m)],1)).clip(0,1),k,0)[G],smooth=True)
-def specks(lv,n=900):
+def specks(lv,n=300):
     """what lies on any pond: dust, pollen, a seed or two; it tells the eye where the surface is"""
     r=np.random.default_rng(77);R=.62*r.random(n)**1.1;a=r.random(n)*6.283;c=E0+np.stack([R*np.cos(a),R*np.sin(a)],1)+.018*np.sin(np.stack([a*7,a*5],1));k=c[:,0]<POOL[2]-.001;c=c[k];n=len(c);sz=np.clip(r.lognormal(-9.05,.55,n),.00006,.0006);m=7;t=np.arange(m)*2*np.pi/m;ph=r.random((n,1))*6.28;q=sz[:,None]*(1+.35*np.sin(2*t+ph)+.2*np.sin(3*t+ph*2));e=r.uniform(.35,1.,(n,1));u=q*np.cos(t);w=q*np.sin(t)*e;x=c[:,:1]+u*np.cos(ph)-w*np.sin(ph);y=c[:,1:]+u*np.sin(ph)+w*np.cos(ph)
     V=np.concatenate([np.stack([x,y,np.full_like(x,lv+.00016)],-1),np.stack([c[:,0],c[:,1],lv+.00016+sz*.5],-1)[:,None]],1).reshape(-1,3);b=np.arange(n)[:,None]*(m+1);i=np.arange(m)[None];F=np.stack([b+i,b+(i+1)%m,np.broadcast_to(b+m,(n,m))],-1).reshape(-1,3);col=np.array([[.20,.165,.085],[.10,.075,.045],[.25,.235,.20],[.05,.04,.025]])[r.choice(4,n,p=[.35,.3,.2,.15])];g=NT('speck');return mesh('specks',V,F,g.done(g('BsdfDiffuse',Color=g('VertexColor',_set={'layer_name':'Col'}).outputs[0])),col=np.repeat(col,m,0)[:,None].repeat(3,1))
 def sip_shot():
-    E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK');sky('syferfontein_18d_clear_puresky',SA);GULLY[0]=True;lv=0. if NEAR else gz(*(E0+FW*30))+.05;NEAR or (basin(hole=HOLE),three());bank(lv);clear=lambda x,y:~inpool(x,y,7.)&~((np.abs((x-E0[0])*FW[1]-(y-E0[1])*FW[0])<9+.05*((x-E0[0])*FW[0]+(y-E0[1])*FW[1]))&((x-E0[0])*FW[0]+(y-E0[1])*FW[1]>-6)&((x-E0[0])*FW[0]+(y-E0[1])*FW[1]<150))
+    E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK');sky('syferfontein_18d_clear_puresky',SA);GULLY[0]=True;lv=0. if NEAR else gz(*(E0+FW*30))+.05;NEAR or (basin(hole=HOLE),three());bank(lv);NEAR or Q or meadow(lv);clear=lambda x,y:~inpool(x,y,7.)&~((np.abs((x-E0[0])*FW[1]-(y-E0[1])*FW[0])<9+.05*((x-E0[0])*FW[0]+(y-E0[1])*FW[1]))&((x-E0[0])*FW[0]+(y-E0[1])*FW[1]>-6)&((x-E0[0])*FW[0]+(y-E0[1])*FW[1]<150))
     if not Q and not NEAR:
         import trees2;PP,keep=precinct();rng=np.random.default_rng(3);n=30000;x,y=rng.uniform(-1560,-560,n),rng.uniform(900,1800,n);k=keep(x,y,rng.random(n))&(np.hypot(x+954,y-1247)>17)&(np.hypot(x+1017,y-1274)>9)&(np.hypot(x+984,y-1186)>9)&(bil(ndv,x,y,10.)>.24)&(np.sin(x/17+2*np.sin(y/31))+np.sin(y/13)+rng.normal(0,.6,n)>-.5)&clear(x,y);x,y=x[k],y[k];kk=[];cells=set()
         for i,(a,b) in enumerate(zip(x,y)):

@@ -90,12 +90,14 @@ class Film:
         for k in range(t-r,t+r+1):
             g=s.get(k) if k!=t else None
             if g is not None: again(Z,R,f,c-g[4],g[3],g[0],g[1],m,S,W,math.exp(-.5*((k-t)/(.62*r))**2))
-        M=S/W[...,None];w=cv2.GaussianBlur(m,(0,0),1.)[...,None]*np.clip((W-1)/1.2,0,1)[...,None];return X*(1-w)+M*w
+        M=S/W[...,None];w=(cv2.GaussianBlur(m,(0,0),1.)*(np.clip((cv2.erode(Z,np.ones((5,5)))-1.5)/3,0,1) if E_('FW',0) else 1.))[...,None]*np.clip((W-1)/1.2,0,1)[...,None];return X*(1-w)+M*w
     def one(s,t):
         g=s.get(t)
         if g is None: return None
         X,Z,m,R,c=g;P=s.P;H,L=Z.shape;f=L*24/36.;i=t+OFF[s.sh]-P['T'][0];N=int(E_('N',9));sh=E_('SH',.32);X=s.calm(t) if E_('CALM',1) else X;X=X*X;u=(np.arange(N)+.5)/N-.5;tt=np.clip(i+u*sh,0,len(P['T'])-1);j=np.arange(max(i-3,0),min(i+4,len(P['T'])));L_=lambda q:np.interp(tt,j,q[j])
-        dC=np.stack([L_(P['C'][:,a]) for a in range(3)],1)-c;Rs=np.stack([turn(*q) for q in zip(L_(P['y']),L_(P['p']),L_(P['r']))]);Zn=cv2.erode(Z,np.ones((9,9)));return open_(X.astype('f4'),Z,Zn,R,f,N,np.ascontiguousarray(dC),np.ascontiguousarray(Rs),f*E_('ZOOM',1.046))
+        dC=np.stack([L_(P['C'][:,a]) for a in range(3)],1)-c;Rs=np.stack([turn(*q) for q in zip(L_(P['y']),L_(P['p']),L_(P['r']))]);Zn=cv2.erode(Z,np.ones((9,9)))
+        if E_('FW',0): from throw import shutter;return shutter(X.astype('f4'),Z,R,f,dC,Rs,f*E_('ZOOM',1.046))
+        return open_(X.astype('f4'),Z,Zn,R,f,N,np.ascontiguousarray(dC),np.ascontiguousarray(Rs),f*E_('ZOOM',1.046))
 if __name__=='__main__':
     q=[a for a in sys.argv[1:] if '=' not in a];sh,a,b=q[0],int(q[1]),int(q[2]);out=q[3] if len(q)>3 else sh;F=Film(sh);os.makedirs(F_+out,exist_ok=True);os.makedirs(F.d+'/plain',exist_ok=True);import time
     for t in range(a,b+1):

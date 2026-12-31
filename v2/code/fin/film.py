@@ -28,6 +28,11 @@ class Shot:
             if prev is not None and prev.dot(o.rotation_quaternion)<0: o.rotation_quaternion.negate()
             SP[f]=sunpos(o,s.lens);prev=o.rotation_quaternion.copy();o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_quaternion',frame=f)
             if s.dof: o.data.dof.focus_distance=s.dof[0](t);o.data.dof.keyframe_insert('focus_distance',frame=f)
+        if os.environ.get('HEAD'):                                                           # the head as tools/flight.py holds it, seen through a shutter that is really open: for frames in which leaves brush past the eye
+            import json;from mathutils import Matrix;J=json.load(open(os.environ['HEAD']));o.data.lens*=J['zoom'];sc.render.motion_blur_shutter=J['shut'];prev=None
+            for f in range(a-1,b+2):
+                q=Matrix(J['rot'][str(f)]).to_quaternion();q.negate() if prev is not None and prev.dot(q)<0 else None
+                o.rotation_quaternion=q;o.location=J['loc'][str(f)];prev=q.copy();o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_quaternion',frame=f)
         import json;q=f'{out}/sun.json';J=json.load(open(q)) if os.path.exists(q) else {};J.update({str(k):v for k,v in SP.items() if v});json.dump(J,open(q,'w'))
         output('',W,H,N)
         if os.environ.get('BORDER'): sc.render.use_border=True;sc.render.use_crop_to_border=False;sc.render.border_min_x,sc.render.border_min_y,sc.render.border_max_x,sc.render.border_max_y=map(float,os.environ['BORDER'].split(','))      # trials only: part of the frame

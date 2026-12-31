@@ -4,8 +4,8 @@ from kit import *
 F=sys.argv[1];F=list(range(int(F.split('-')[0]),int(F.split('-')[1])+1)) if '-' in F else [int(q) for q in F.split(',')]
 DUR=8.;N=int(DUR*FPS);OURS=(201,133,0);REAL=(57,135,229);SUR=np.array([16,18,22],'f4')/255;SOFT=(170,167,160);INKT=(238,232,220)
 L=[json.loads(l) for l in open(R+'blind/log.jsonl')];T=json.load(open(M+'rounds/index.json'));v=lambda a:a if isinstance(a,list) else [a];NR=len(L)
-NAME=dict(town='古城俯瞰',pagoda='三塔',tower='三塔',lake='洱海',street='玉洱路',roof='屋脊',cloth='扎染',leaf='银杏叶',crest='翻过山脊',shade='树荫',feet='石板路',coda='收尾',weed='海菜花',reed='芦苇',flyk='沿街飞行',risek='结尾',risek2='结尾',risek3='结尾')
-nm=lambda s:next((NAME[k] for k in (s,s.split('_')[0]) if k in NAME),s)
+NAME=dict(town='古城俯瞰',pagoda='三塔',tower='三塔',lake='洱海',street='玉洱路',roof='屋脊',cloth='扎染',leaf='银杏叶',crest='翻过山脊',shade='树荫',feet='石板路',coda='收尾',weed='三塔',reed='芦苇',flyk='沿街飞行',risek='结尾',risek2='结尾',risek3='结尾',sip='倒影',perch='开场',mere='洱海',flya='沿街飞行',fly='穿过苍山门',rise='结尾')
+nm=lambda s:next((v_ for k,v_ in ((k,NAME[k]) for k in (s,s.split('_')[0]) if k in NAME)),next((v_ for k,v_ in (('fly','沿街飞行'),('rise','结尾'),('yup','结尾'),('weed','三塔'),('yweed','三塔')) if s.lstrip('y').startswith(k.lstrip('y'))),s))
 P=[t for t in T if t['img']]
 # the pictures shown: spread over all rounds, never two of the same round, slow at both ends
 last={};[last.setdefault(t['i'],t) for t in P];K=sorted(last);n=24;pick=sorted({K[int(round(q))] for q in np.linspace(0,len(K)-1,n)});SEQ=[last[i] for i in pick];w=np.interp(np.linspace(0,1,len(SEQ)),[0,.12,.35,.8,1],[2.6,1.5,.75,.8,2.6]);cut=.55+np.concatenate([[0],np.cumsum(w)/w.sum()])*(DUR-1.5)

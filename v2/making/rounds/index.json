@@ -1560,5 +1560,875 @@
 95
 ],
 "img": "110_risek2.jpg"
+},
+{
+"i": 111,
+"round": "r75a",
+"shot": "cloth",
+"score": [
+30,
+27
+],
+"img": ""
+},
+{
+"i": 111,
+"round": "r75a",
+"shot": "risek2",
+"score": [
+86,
+84
+],
+"img": ""
+},
+{
+"i": 112,
+"round": "r75b",
+"shot": "cloth",
+"score": [
+6,
+6
+],
+"img": ""
+},
+{
+"i": 112,
+"round": "r75b",
+"shot": "risek2",
+"score": [
+25,
+12
+],
+"img": ""
+},
+{
+"i": 113,
+"round": "r76a",
+"shot": "crest",
+"score": [
+12,
+8
+],
+"img": ""
+},
+{
+"i": 113,
+"round": "r76a",
+"shot": "fly",
+"score": [
+97,
+97
+],
+"img": ""
+},
+{
+"i": 114,
+"round": "r76b",
+"shot": "leaf",
+"score": [
+10,
+66
+],
+"img": ""
+},
+{
+"i": 114,
+"round": "r76b",
+"shot": "fly2",
+"score": [
+97,
+97
+],
+"img": ""
+},
+{
+"i": 115,
+"round": "r77a",
+"shot": "crown3",
+"score": [
+95,
+95
+],
+"img": ""
+},
+{
+"i": 115,
+"round": "r77a",
+"shot": "cloth",
+"score": [
+5,
+5
+],
+"img": ""
+},
+{
+"i": 116,
+"round": "r77b",
+"shot": "gate3",
+"score": [
+96,
+95
+],
+"img": ""
+},
+{
+"i": 116,
+"round": "r77b",
+"shot": "roof",
+"score": [
+70,
+84
+],
+"img": ""
+},
+{
+"i": 117,
+"round": "r78a",
+"shot": "cloth",
+"score": [
+22,
+7
+],
+"img": ""
+},
+{
+"i": 117,
+"round": "r78a",
+"shot": "gate3",
+"score": [
+38,
+27
+],
+"img": ""
+},
+{
+"i": 118,
+"round": "r78b",
+"shot": "crown3",
+"score": [
+96,
+95
+],
+"img": ""
+},
+{
+"i": 118,
+"round": "r78b",
+"shot": "crest",
+"score": [
+7,
+10
+],
+"img": ""
+},
+{
+"i": 119,
+"round": "r79a",
+"shot": "crown3",
+"score": [
+95,
+87
+],
+"img": ""
+},
+{
+"i": 119,
+"round": "r79a",
+"shot": "leaf",
+"score": [
+66,
+64
+],
+"img": ""
+},
+{
+"i": 120,
+"round": "r79b",
+"shot": "feet",
+"score": [
+77,
+36
+],
+"img": ""
+},
+{
+"i": 120,
+"round": "r79b",
+"shot": "crown3",
+"score": [
+96,
+90
+],
+"img": ""
+},
+{
+"i": 121,
+"round": "r80a",
+"shot": "cloth",
+"score": [
+5,
+4
+],
+"img": ""
+},
+{
+"i": 121,
+"round": "r80a",
+"shot": "crown3",
+"score": [
+95,
+93
+],
+"img": ""
+},
+{
+"i": 122,
+"round": "r80b",
+"shot": "lake",
+"score": [
+38,
+38
+],
+"img": ""
+},
+{
+"i": 122,
+"round": "r80b",
+"shot": "crown3",
+"score": [
+88,
+85
+],
+"img": ""
+},
+{
+"i": 123,
+"round": "r81a",
+"shot": "cloth",
+"score": [
+30,
+40
+],
+"img": ""
+},
+{
+"i": 123,
+"round": "r81a",
+"shot": "crown3",
+"score": [
+83,
+74
+],
+"img": ""
+},
+{
+"i": 124,
+"round": "r82a",
+"shot": "crest",
+"score": [
+22,
+24
+],
+"img": ""
+},
+{
+"i": 124,
+"round": "r82a",
+"shot": "crown3",
+"score": [
+95,
+88
+],
+"img": ""
+},
+{
+"i": 125,
+"round": "r83a",
+"shot": "crown3",
+"score": [
+35,
+85
+],
+"img": ""
+},
+{
+"i": 125,
+"round": "r83a",
+"shot": "cloth",
+"score": [
+7,
+38
+],
+"img": ""
+},
+{
+"i": 126,
+"round": "r83b",
+"shot": "lake",
+"score": [
+38,
+42
+],
+"img": ""
+},
+{
+"i": 126,
+"round": "r83b",
+"shot": "dive3",
+"score": [
+66,
+80
+],
+"img": ""
+},
+{
+"i": 127,
+"round": "r90a",
+"shot": "aven4",
+"score": [
+96,
+96
+],
+"img": ""
+},
+{
+"i": 127,
+"round": "r90a",
+"shot": "lake",
+"score": [
+7,
+8
+],
+"img": ""
+},
+{
+"i": 128,
+"round": "r90c",
+"shot": "fore4",
+"score": [
+97,
+97
+],
+"img": ""
+},
+{
+"i": 128,
+"round": "r90c",
+"shot": "crest",
+"score": [
+57,
+68
+],
+"img": ""
+},
+{
+"i": 129,
+"round": "r94a",
+"shot": "aven5",
+"score": [
+96,
+96
+],
+"img": ""
+},
+{
+"i": 129,
+"round": "r94a",
+"shot": "cloth",
+"score": [
+72,
+68
+],
+"img": ""
+},
+{
+"i": 130,
+"round": "r94b",
+"shot": "lake",
+"score": [
+70,
+70
+],
+"img": ""
+},
+{
+"i": 130,
+"round": "r94b",
+"shot": "fore5",
+"score": [
+98,
+98
+],
+"img": ""
+},
+{
+"i": 131,
+"round": "r95a",
+"shot": "aven6",
+"score": [
+96,
+97
+],
+"img": ""
+},
+{
+"i": 131,
+"round": "r95a",
+"shot": "lake",
+"score": [
+72,
+68
+],
+"img": ""
+},
+{
+"i": 132,
+"round": "r95b",
+"shot": "fore6",
+"score": [
+96,
+95
+],
+"img": ""
+},
+{
+"i": 132,
+"round": "r95b",
+"shot": "crest",
+"score": [
+9,
+8
+],
+"img": ""
+},
+{
+"i": 133,
+"round": "r96a",
+"shot": "crest",
+"score": [
+9,
+7
+],
+"img": ""
+},
+{
+"i": 133,
+"round": "r96a",
+"shot": "aven7",
+"score": [
+96,
+97
+],
+"img": ""
+},
+{
+"i": 134,
+"round": "r96b",
+"shot": "lake",
+"score": [
+55,
+60
+],
+"img": ""
+},
+{
+"i": 134,
+"round": "r96b",
+"shot": "fore7",
+"score": [
+96,
+97
+],
+"img": ""
+},
+{
+"i": 135,
+"round": "r96c",
+"shot": "cloth",
+"score": [
+25,
+12
+],
+"img": ""
+},
+{
+"i": 135,
+"round": "r96c",
+"shot": "up7",
+"score": [
+93,
+95
+],
+"img": ""
+},
+{
+"i": 136,
+"round": "r97a",
+"shot": "crest",
+"score": [
+10,
+8
+],
+"img": ""
+},
+{
+"i": 136,
+"round": "r97a",
+"shot": "up8",
+"score": [
+94,
+91
+],
+"img": ""
+},
+{
+"i": 137,
+"round": "r97b",
+"shot": "fore8",
+"score": [
+97,
+96
+],
+"img": ""
+},
+{
+"i": 137,
+"round": "r97b",
+"shot": "cloth",
+"score": [
+12,
+60
+],
+"img": ""
+},
+{
+"i": 138,
+"round": "r97c",
+"shot": "lake",
+"score": [
+77,
+80
+],
+"img": ""
+},
+{
+"i": 138,
+"round": "r97c",
+"shot": "aven8",
+"score": [
+96,
+97
+],
+"img": ""
+},
+{
+"i": 139,
+"round": "r98a",
+"shot": "xweed",
+"score": [
+92,
+80
+],
+"img": ""
+},
+{
+"i": 139,
+"round": "r98a",
+"shot": "xreed",
+"score": [
+84,
+77
+],
+"img": ""
+},
+{
+"i": 139,
+"round": "r98a",
+"shot": "xroof",
+"score": [
+94,
+90
+],
+"img": ""
+},
+{
+"i": 140,
+"round": "r98b",
+"shot": "xcloth",
+"score": [
+91,
+90
+],
+"img": ""
+},
+{
+"i": 140,
+"round": "r98b",
+"shot": "xcrest",
+"score": [
+9,
+25
+],
+"img": ""
+},
+{
+"i": 140,
+"round": "r98b",
+"shot": "xleaf",
+"score": [
+97,
+97
+],
+"img": ""
+},
+{
+"i": 141,
+"round": "r99a",
+"shot": "yup1",
+"score": [
+98,
+98
+],
+"img": "141_yup1.jpg"
+},
+{
+"i": 141,
+"round": "r99a",
+"shot": "yweed",
+"score": [
+85,
+80
+],
+"img": "141_yweed.jpg"
+},
+{
+"i": 142,
+"round": "r99b",
+"shot": "yup2",
+"score": [
+95,
+96
+],
+"img": "142_yup2.jpg"
+},
+{
+"i": 143,
+"round": "r99c",
+"shot": "yup3",
+"score": [
+95,
+96
+],
+"img": "143_yup3.jpg"
+},
+{
+"i": 144,
+"round": "r99d",
+"shot": "yweed",
+"score": [
+12,
+66
+],
+"img": "144_yweed.jpg"
+},
+{
+"i": 145,
+"round": "r99e",
+"shot": "yup4",
+"score": [
+95,
+96
+],
+"img": "145_yup4.jpg"
+},
+{
+"i": 146,
+"round": "r99f",
+"shot": "yup5",
+"score": [
+96,
+96
+],
+"img": "146_yup5.jpg"
+},
+{
+"i": 147,
+"round": "r99g",
+"shot": "yfly",
+"score": [
+96,
+97
+],
+"img": "147_yfly.jpg"
+},
+{
+"i": 148,
+"round": "r99h",
+"shot": "yfly",
+"score": [
+96,
+96
+],
+"img": "148_yfly.jpg"
+},
+{
+"i": 149,
+"round": "r99j",
+"shot": "yfly",
+"score": [
+96,
+96
+],
+"img": "149_yfly.jpg"
+},
+{
+"i": 150,
+"round": "r99k",
+"shot": "fly",
+"score": [
+93,
+96
+],
+"img": "150_fly.jpg"
+},
+{
+"i": 151,
+"round": "r99l",
+"shot": "fly",
+"score": [
+95,
+96
+],
+"img": "151_fly.jpg"
+},
+{
+"i": 152,
+"round": "r99m",
+"shot": "fly",
+"score": [
+95,
+95
+],
+"img": "152_fly.jpg"
+},
+{
+"i": 153,
+"round": "r99n",
+"shot": "flyd",
+"score": [
+96,
+97
+],
+"img": "153_flyd.jpg"
+},
+{
+"i": 154,
+"round": "r99o",
+"shot": "flyt",
+"score": [
+95,
+95
+],
+"img": "154_flyt.jpg"
+},
+{
+"i": 155,
+"round": "r99p",
+"shot": "flyat",
+"score": [
+95,
+93
+],
+"img": "155_flyat.jpg"
+},
+{
+"i": 156,
+"round": "r99q",
+"shot": "riset",
+"score": [
+95,
+96
+],
+"img": "156_riset.jpg"
+},
+{
+"i": 157,
+"round": "r99r",
+"shot": "rise",
+"score": [
+95,
+95
+],
+"img": "157_rise.jpg"
+},
+{
+"i": 158,
+"round": "r99s",
+"shot": "fly",
+"score": [
+97,
+96
+],
+"img": "158_fly.jpg"
+},
+{
+"i": 158,
+"round": "r99s",
+"shot": "rise",
+"score": [
+97,
+95
+],
+"img": "158_rise.jpg"
+},
+{
+"i": 159,
+"round": "r99t",
+"shot": "flya",
+"score": [
+95,
+94
+],
+"img": "159_flya.jpg"
+},
+{
+"i": 160,
+"round": "r99u",
+"shot": "flya",
+"score": [
+96,
+93
+],
+"img": "160_flya.jpg"
+},
+{
+"i": 161,
+"round": "r99v",
+"shot": "flya",
+"score": [
+95,
+95
+],
+"img": "161_flya.jpg"
+},
+{
+"i": 161,
+"round": "r99v",
+"shot": "fly",
+"score": [
+95,
+96
+],
+"img": "161_fly.jpg"
+},
+{
+"i": 162,
+"round": "r99w",
+"shot": "sip",
+"score": [
+98,
+98
+],
+"img": "162_sip.jpg"
 }
 ]
