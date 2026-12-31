@@ -2,6 +2,26 @@
 import sys;sys.path.insert(0,'/home/user/bird-world/v2/making')
 from stage import *
 import bai,street
+def fine_tile(m=36):
+    """the same two tiles as in the film, close enough to touch: hand-made, thick, with worn rims, a little out of true"""
+    from lib import mesh
+    V,F=[],[]
+    def shell(top,bot,ys,uvn=None):
+        """top, bot: functions (u 0..1, v along the length) -> x,z; closed all round, edges rounded by a narrow band"""
+        u=np.r_[0,.012,np.linspace(.03,.97,m),.988,1];nu,nv=len(u),len(ys);n=len(V)
+        A=[[(*top(a,b),) for a in u] for b in ys];B=[[(*bot(a,b),) for a in u] for b in ys]
+        for L,b0 in((A,0),(B,1)):
+            for j,row in enumerate(L):
+                e=min(j,nv-1-j);sh=(1.,.35)[min(e,1)] if e<2 else 0.
+                for i,(x,z) in enumerate(row):
+                    xo,zo=(B if b0==0 else A)[j][i];ei=min(i,nu-1-i);s2=max(sh,(1.,.35)[ei] if ei<2 else 0.)*.5;V.append((x+(xo-x)*s2,ys[j],z+(zo-z)*s2))
+        g=lambda k,j,i:n+k*nu*nv+j*nu+i
+        F.extend([(g(0,j,i),g(0,j,i+1),g(0,j+1,i+1),g(0,j+1,i)) for j in range(nv-1) for i in range(nu-1)]);F.extend([(g(1,j,i),g(1,j+1,i),g(1,j+1,i+1),g(1,j,i+1)) for j in range(nv-1) for i in range(nu-1)])
+    ys=np.r_[-.105,-.1035,np.linspace(-.10,.10,15),.1035,.105];wv=lambda a,v:.0008*np.sin(a*7+v*31)+.0004*np.sin(a*17-v*47+1.)
+    def r(u,v,R): a=math.pi*u;k=1.-.65*(v+.105)*(1/1.5);q=R*k+wv(a,v)*(1. if R>.06 else .8);return -math.cos(a)*q,math.sin(a)*q+.012
+    shell(lambda u,v:r(u,v,.070),lambda u,v:r(u,v,.0555),ys)
+    def t(u,v,o): b=2*u-1;return .118+b*(.088-.02*v),.004+.028*b*b+o+.8*wv(b*2,v)
+    shell(lambda u,v:t(u,v,0.),lambda u,v:t(u,v,-.0125),ys);return mesh('tile1',V,F,bai.m_tile(),smooth=True)
 scan=bai.scan
 which,F,spec,O=sys.argv[1:5];F=[int(q) for q in F.split(',') if q] if ',' in F or '-' not in F else list(range(int(F.split('-')[0]),int(F.split('-')[1])+1));W_,H_,N_=[int(q) for q in spec.split('x')];FPS=24
 EX,EN=bai.EX.copy(),bai.EN.copy()
@@ -20,7 +40,7 @@ if which=='a':
     K.box('pave',-7.2,7.2,-7.4,6.5,-.02,.03);ntile=[len(q[0]) for q in K.tiles];P,X,Y=[np.concatenate(q) for q in zip(*K.tiles)];grp=np.repeat([next((i for i,(a,b,_) in enumerate(A) if a<=j<b),3) for j in range(len(ntile))],ntile)
     r=np.random.default_rng(5);cam_n=P@np.r_[EN,0];hero=int(np.argmin(np.where(grp==0,np.linalg.norm(P-(w3(.6,5.55,0)+[0,0,P[grp==0][:,2].min()+.12]),axis=1),1e9)));hp=P[hero].copy();d=np.linalg.norm(P-hp,axis=1)
     T0=np.where(grp==0,1.35+.52*np.log1p(d*1.5)+r.uniform(0,.35,len(P)),np.where(grp==1,4.2,np.where(grp==2,4.45,4.9))+.10*(P[:,2]-3.)+r.uniform(0,.5,len(P)));T0[hero]=.95
-    T=np.concatenate([K.weather(i,q,np.random.default_rng(77)) for i,q in enumerate(K.tiles)]);S=Swarm('tiles',P,X,Y,T0,bai.tile_proto(),uv=T,drop=2.4,dur=.75)
+    T=np.concatenate([K.weather(i,q,np.random.default_rng(77)) for i,q in enumerate(K.tiles)]);S=Swarm('tiles',P,X,Y,T0,fine_tile(),uv=T,drop=2.4,dur=.75)
     lim=nA
     class G2(Grow): pass
     G=Grow(K,lambda c,lo,hi:np.where((c[:,:2]@EN>6.1)&(np.abs(c[:,:2]@EX)<6.6),2.35+.16*lo.clip(0,9)+.02*np.abs(c[:,:2]@EX),3.7+.13*lo.clip(0,9)+.02*np.abs(c[:,:2]@EX)),dur=.7)

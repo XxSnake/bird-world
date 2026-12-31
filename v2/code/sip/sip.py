@@ -26,13 +26,19 @@ class Pool:
             q=np.array(q);q=np.r_[-q[:0:-1],q];return np.r_[lo,q[(q>lo+.0006)&(q<hi-.0006)],hi]
         x=axis(POOL[0]-s.at[0],POOL[2]-s.at[0]);y=axis(POOL[1]-s.at[1],POOL[3]-s.at[1]);X,Y=np.meshgrid(x,y);s.X,s.Y=X+s.at[0],Y+s.at[1];s.R=np.hypot(X,Y);i=np.arange(X.size).reshape(X.shape);F=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4);print('pool',X.shape)
         s.k=np.linspace(8.,1500.,420);s.w=np.sqrt(9.81*s.k+7.3e-5*s.k**3);s.o=mesh('pool',s.pts(-9.),F,m_pool(),smooth=True)
-    def pts(s,t):
-        z=np.zeros_like(s.X);fade=np.clip((.62-s.R)/.25,0,1)
+    def height(s,X,Y,t):
+        R_=np.hypot(X-s.at[0],Y-s.at[1]);z=np.zeros_like(X);fade=np.clip((.62-R_)/.25,0,1)
         for t0,dx,dy,am,ra in s.blows:
             if t<=t0: continue
-            S=s.k**2*np.exp(-(s.k*ra)**2/4);S=S/(S.sum());q=S*np.cos(s.w*(t-t0))*np.exp(-2*1.6e-6*s.k**2*(t-t0));r=np.linspace(0,1.0,2600);prof=(j0(np.outer(r,s.k))*q).sum(1)*am;d=np.hypot(s.X-s.at[0]-dx,s.Y-s.at[1]-dy);z+=np.interp(d,r,prof)
-        for k,th,ph,q in s.bk: z+=q*.0022/k*np.cos(k*(s.X*math.cos(th)+s.Y*math.sin(th))-math.sqrt(9.81*k+7.3e-5*k**3)*t+ph)
-        return np.stack([s.X,s.Y,s.lv+z*fade],-1).reshape(-1,3)
+            S=s.k**2*np.exp(-(s.k*ra)**2/4);S=S/(S.sum());q=S*np.cos(s.w*(t-t0))*np.exp(-2*1.6e-6*s.k**2*(t-t0));r=np.linspace(0,1.0,2600);prof=(j0(np.outer(r,s.k))*q).sum(1)*am;d=np.hypot(X-s.at[0]-dx,Y-s.at[1]-dy);z+=np.interp(d,r,prof)
+        for k,th,ph,q in s.bk: z+=q*.0022/k*np.cos(k*(X*math.cos(th)+Y*math.sin(th))-math.sqrt(9.81*k+7.3e-5*k**3)*t+ph)
+        return z*fade
+    def pts(s,t): return np.stack([s.X,s.Y,s.lv+s.height(s.X,s.Y,t)],-1).reshape(-1,3)
+    def carry(s,o,k,t,off):
+        """a leaf lies on the skin of the water: it tilts with the wave under it, bends a little, and is never cut by it. Far from the origin numbers are coarse, so there it lies a millimetre and a half higher"""
+        if not hasattr(s,'rest'): v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);s.rest=v.reshape(-1,k,3).astype('f8')
+        v=s.rest.copy();X,Y=v[...,0]+off[0],v[...,1]+off[1];h=s.height(X,Y,t);x=X-X.mean(1,keepdims=True);y=Y-Y.mean(1,keepdims=True);m=h.mean(1,keepdims=True);q=h-m;xx,yy,xy,xq,yq=[(i*j).sum(1,keepdims=True) for i,j in((x,x),(y,y),(x,y),(x,q),(y,q))];D=xx*yy-xy*xy+1e-18;f_=m+(xq*yy-yq*xy)/D*x+(yq*xx-xq*xy)/D*y;res=h-f_;w=f_+.45*res;w+=np.maximum((h-w).max(1,keepdims=True),0)
+        v[...,2]+=w+(.0002 if NEAR else .0015);o.data.vertices.foreach_set('co',v.astype('f4').ravel());o.data.update()
     def update(s,t):
         s.o.data.vertices.foreach_set('co',s.pts(t).astype('f4').ravel());s.o.data.update()
         for n in bpy.data.materials['pool'].node_tree.nodes:
@@ -69,6 +75,16 @@ def wet_leaf():
         if n.type=='BSDF_PRINCIPLED': n.inputs['Roughness'].default_value=.38
         if n.type=='MATH' and n.operation=='MULTIPLY' and abs(n.inputs[1].default_value-2.2)<1e-3: n.inputs[1].default_value=16.                  # veins wander, meet and fork; nothing in a leaf is ruled
     return m
+def strollers():
+    """a few visitors on the far side: two walking together, someone taking a picture of the reflection, a couple further along"""
+    from people import Person,ALL,line,dress
+    A=[n for n in ALL if 'Child' not in n];L=[]
+    for i,(az,d,to,st) in enumerate(((279.2,86.,(1.,.12),0),(278.7,86.8,(1.,.12),0),(283.4,77.5,None,100.),(271.6,82.,(-1.,.05),0),(272.3,82.6,(-1.,.05),0),(287.5,92.,(1.,-.2),0),(266.8,80.,None,96.))):
+        a=math.radians(az);q=E0+d*np.array([math.sin(a),math.cos(a)]);nm=A[(i*7+3)%len(A)];sx='f' if 'Female' in nm else 'm';side=np.array([math.cos(a),-math.sin(a)])
+        if to is None: yw=math.radians(st);kw=dict(at=q,yaw=math.pi/2-yw);cl='gestic_talk_neutral_02'
+        else: D_=side*to[0]+np.array([math.sin(a),math.cos(a)])*to[1];kw=dict(path=line(q-D_*3,q+D_*9,.05,i),at=q,yaw=0.);cl='walk_stroll_01'
+        L.append(dress(Person(nm,f'{sx}_{cl}',700+i,**kw),730+i))
+    return L
 def meadow(lv,n=52000):
     """the lawn on the far bank in early winter: tufts of green and straw, worn thin in places, longer where the mower does not reach; shrubs in front of the trees; leaves blown into it"""
     from lib import instances,NT,mesh;r=np.random.default_rng(14);g=NT('sward');c=g('VertexColor',_set={'layer_name':'Col'}).outputs[0];c=g.mix(1.,c,g.mix(g.noise(g('ObjectInfo').outputs['Location'],.16,4,.6),(.62,.70,.55),(1.35,1.22,1.05)),'MULTIPLY');d=g('BsdfPrincipled',Base_Color=c,Roughness=.6);d.inputs['Specular IOR Level'].default_value=.25;t=g('BsdfTranslucent',Color=g.mix(1.,c,(1.2,1.15,.7),'MULTIPLY'));m=g('MixShader');m.inputs[0].default_value=.4;g.put(m.inputs[1],d);g.put(m.inputs[2],t);mt=g.done(m);PR=[]
@@ -78,14 +94,16 @@ def meadow(lv,n=52000):
         dry=(r.random((nb,1,1))<.42)*1.;col=(np.array([.060,.088,.022])*(1-dry)+np.array([.25,.19,.085])*dry)*(.55+.60*u[...,None])*r.uniform(.75,1.25,(nb,1,1));col=np.repeat(col[:,:,None],2,2).reshape(-1,3).clip(0,1);PR.append(mesh(f'sward{j}',V,F,mt,col=col[F]))
     x=POOL[0]-.55-48*r.random(n)**1.25;y=r.uniform(POOL[1]-14,POOL[3]+20,n);dn=np.sin(x*.21+1.7*np.sin(y*.11))+np.sin(y*.17+x*.07)+r.normal(0,.5,n);k=dn>-1.3;x,y,dn=x[k],y[k],dn[k];dd=np.maximum(np.maximum(POOL[0]-x,x-POOL[2]),np.maximum(POOL[1]-y,y-POOL[3]));e=ease_(dd,5.,20.);z=(lv+.02)*(1-e)+(ground(x,y)+.10)*e-.012;w=np.where(dd<1.4,r.choice(5,len(x),p=[.15,.2,.1,.25,.3]),r.choice(5,len(x),p=[.34,.33,.25,.06,.02]))
     for j in range(5): k=w==j;instances(PR[j],np.stack([x[k],y[k],z[k]],1),r.random(k.sum())*6.283,r.lognormal(0,.22,k.sum())*1.15,f'sw{j}',tilt=.10,rng=r)
-    m=64;x=POOL[0]-r.uniform(9,40,m);y=r.uniform(POOL[1]-8,POOL[3]+14,m);k=np.sin(y*.21)+r.normal(0,.6,m)>-.1;x,y=x[k],y[k];plant(x,y,r.lognormal(-.10,.42,len(x)).clip(.45,2.1),dict(ever0=.34,ever1=.26,ever3=.28,rust0=.08,gold0=.04),33,'hedge',tilt=.08);print('lawn',n)
+    n=900;y=r.uniform(POOL[1]-2,POOL[3]+2,n);k=np.sin(y*.9+2*np.sin(y*.31))+np.sin(y*.23+1)+r.normal(0,.5,n)>.35;y=y[k];n=len(y);x=POOL[0]-.5-np.abs(r.normal(0,1.1,n));P_=np.stack([x,y,np.full(n,lv-.01)],1);w=r.random(n)<.6
+    for j,q in((4,w),(3,~w)): instances(PR[j],P_[q],r.random(q.sum())*6.283,r.lognormal(1.05,.35,q.sum()).clip(1.5,5.5),f'sedge{j}',tilt=.16,rng=r)
+    m=64;x=POOL[0]-r.uniform(9,40,m);y=r.uniform(POOL[1]-8,POOL[3]+14,m);k=np.sin(y*.21)+r.normal(0,.6,m)>-.1;x,y=x[k],y[k];plant(x,y,r.lognormal(-.10,.42,len(x)).clip(.45,2.1),dict(ever0=.34,ever1=.26,ever3=.28,rust0=.08,gold0=.04),33,'hedge',tilt=.08);print('lawn')
 def floaters(lv,n=46):
     """a few ginkgo leaves the wind has carried over: thin boats, dry above, held flat by the water"""
     from litter import dry_fans
     r=np.random.default_rng(12);sz=r.uniform(.030,.042,n);v,F,uv=dry_fans(n,r,sz,np.clip(r.normal(.16,.10,n),.03,.5));k=v.shape[1];d=r.uniform(.6,1.,n);R=.22*(60./.22)**(r.random(n)**1.2);a=math.radians(90)-VH+r.normal(0,.55,n);x=E0[0]+R*np.cos(a);y=E0[1]+R*np.sin(a);t=r.random(n)*6.28;s=np.ones(n);az=math.radians(227);f_,g_=np.array([math.sin(az),math.cos(az)]),np.array([math.cos(az),-math.sin(az)])                    # two of them right under us: the eye rests on the leaf before it finds the face beneath
     for j,(u_,w_,t_) in enumerate(((.050,-.036,.7),(.082,.052,2.9),(-.004,.088,4.4))): x[j],y[j]=E0+f_*u_+g_*w_;t[j]=t_
     q=v-v.mean(1,keepdims=True);X=(q[...,0]*np.cos(t)[:,None]-q[...,1]*np.sin(t)[:,None])*s[:,None];Y=(q[...,0]*np.sin(t)[:,None]+q[...,1]*np.cos(t)[:,None])*s[:,None];Z=q[...,2]*s[:,None]*.05;Z=np.clip(Z-np.percentile(Z,55,axis=1)[:,None],0,.0005)+.00005
-    ok=inpool(x,y,-.03);V=np.stack([x[:,None]+X,y[:,None]+Y,lv+Z],-1)[ok];m=len(V);F=np.asarray(F);G=(F[None]+np.arange(m)[:,None,None]*k).reshape(-1,F.shape[-1]);U_=np.asarray(uv);U_=np.broadcast_to(U_,(m,)+U_.shape[-2:]).reshape(-1,2) if U_.ndim==2 else U_[ok].reshape(-1,2);return mesh('floaters',V.reshape(-1,3),G,wet_leaf(),uv=U_[G],col=np.repeat((np.array([.66,.40,.035])*r.uniform(.72,1.1,(m,1))*np.stack([np.ones(m),r.uniform(.72,1.12,m),r.uniform(.5,2.,m)],1)).clip(0,1),k,0)[G],smooth=True)
+    ok=inpool(x,y,-.03);V=np.stack([x[:,None]+X,y[:,None]+Y,lv+Z],-1)[ok];m=len(V);F=np.asarray(F);G=(F[None]+np.arange(m)[:,None,None]*k).reshape(-1,F.shape[-1]);U_=np.asarray(uv);U_=np.broadcast_to(U_,(m,)+U_.shape[-2:]).reshape(-1,2) if U_.ndim==2 else U_[ok].reshape(-1,2);o_=mesh('floaters',V.reshape(-1,3),G,wet_leaf(),uv=U_[G],col=np.repeat((np.array([.66,.40,.035])*r.uniform(.72,1.1,(m,1))*np.stack([np.ones(m),r.uniform(.72,1.12,m),r.uniform(.5,2.,m)],1)).clip(0,1),k,0)[G],smooth=True);o_['k']=k;return o_
 def specks(lv,n=300):
     """what lies on any pond: dust, pollen, a seed or two; it tells the eye where the surface is"""
     r=np.random.default_rng(77);R=.62*r.random(n)**1.1;a=r.random(n)*6.283;c=E0+np.stack([R*np.cos(a),R*np.sin(a)],1)+.018*np.sin(np.stack([a*7,a*5],1));k=c[:,0]<POOL[2]-.001;c=c[k];n=len(c);sz=np.clip(r.lognormal(-9.05,.55,n),.00006,.0006);m=7;t=np.arange(m)*2*np.pi/m;ph=r.random((n,1))*6.28;q=sz[:,None]*(1+.35*np.sin(2*t+ph)+.2*np.sin(3*t+ph*2));e=r.uniform(.35,1.,(n,1));u=q*np.cos(t);w=q*np.sin(t)*e;x=c[:,:1]+u*np.cos(ph)-w*np.sin(ph);y=c[:,1:]+u*np.sin(ph)+w*np.cos(ph)
@@ -93,7 +111,7 @@ def specks(lv,n=300):
 def sip_shot():
     E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK');sky('syferfontein_18d_clear_puresky',SA);GULLY[0]=True;lv=0. if NEAR else gz(*(E0+FW*30))+.05;NEAR or (basin(hole=HOLE),three());bank(lv);NEAR or Q or meadow(lv);clear=lambda x,y:~inpool(x,y,7.)&~((np.abs((x-E0[0])*FW[1]-(y-E0[1])*FW[0])<9+.05*((x-E0[0])*FW[0]+(y-E0[1])*FW[1]))&((x-E0[0])*FW[0]+(y-E0[1])*FW[1]>-6)&((x-E0[0])*FW[0]+(y-E0[1])*FW[1]<150))
     if not Q and not NEAR:
-        import trees2;PP,keep=precinct();rng=np.random.default_rng(3);n=30000;x,y=rng.uniform(-1560,-560,n),rng.uniform(900,1800,n);k=keep(x,y,rng.random(n))&(np.hypot(x+954,y-1247)>17)&(np.hypot(x+1017,y-1274)>9)&(np.hypot(x+984,y-1186)>9)&(bil(ndv,x,y,10.)>.24)&(np.sin(x/17+2*np.sin(y/31))+np.sin(y/13)+rng.normal(0,.6,n)>-.5)&clear(x,y);x,y=x[k],y[k];kk=[];cells=set()
+        import trees2;PP,keep=precinct();PP=PP+strollers();rng=np.random.default_rng(3);n=30000;x,y=rng.uniform(-1560,-560,n),rng.uniform(900,1800,n);k=keep(x,y,rng.random(n))&(np.hypot(x+954,y-1247)>17)&(np.hypot(x+1017,y-1274)>9)&(np.hypot(x+984,y-1186)>9)&(bil(ndv,x,y,10.)>.24)&(np.sin(x/17+2*np.sin(y/31))+np.sin(y/13)+rng.normal(0,.6,n)>-.5)&clear(x,y);x,y=x[k],y[k];kk=[];cells=set()
         for i,(a,b) in enumerate(zip(x,y)):
             q=(int(a//4.4),int(b//4.4))
             if q not in cells: cells.add(q);kk.append(i)
@@ -112,9 +130,12 @@ def sip_shot():
     def look(t): a=math.radians(float(A_(t))+.7*n1(t,5,.5));p=math.radians(float(P_(t))+.6*n1(t,6,.5));return cam(t)+np.array([math.sin(a)*math.cos(p),math.cos(a)*math.cos(p),math.sin(p)])*3.
     tip=np.array([E0[0]-.017,E0[1]+.010]);pool=Pool(tip,lv,((TP,0,0,.0045,.0034),(TP+.05,.002,0,.0060,.0085),(TP+.09,.001,0,-.0035,.0032),(TP+.24,.004,-.004,.0030,.0022),(TP+.40,.006,-.008,.0034,.0024),(TP+.60,.002,-.006,.0028,.0022),(TP+.86,.003,-.012,.0022,.0020)))
     up=lambda t:ease(t,3.33,3.57);rk=lambda t:ease(t,.66,.98);foc=lambda t:1/((1-up(t))/(float(H_(t))/math.sin(math.radians(min(max(-float(P_(t)),30.),90.)))*(1+rk(t))+.0015*rk(t))+up(t)/E_('FF',90.));fn=lambda t:math.exp(math.log(E_('FA',10.))*(1-up(t))+math.log(5.6)*up(t));lz=lambda t:E_('LZ',38.)*(1-up(t))+E_('LB',28.)*up(t)
+    def foot(x,y):
+        z=float(ground(np.atleast_1d(float(x)),np.atleast_1d(float(y)))[0]);d=max(POOL[0]-x,x-POOL[2],POOL[1]-y,y-POOL[3]);k=float(ease_(d,5.,20.));return z+.17 if d>40 else (lv+.02)*(1-k)+(z+.10)*k
     def upd(t):
         pool.update(t);w_=(.0065*t+.0010*math.sin(t*1.9),-.0040*t+.0008*math.sin(t*1.3+1),0.)
         for o in(LF,SP):
             if o is not None: o.location=w_
-        UP.energy=E_('GE',5.)*(1+(.30*math.sin(t*47)+.22*math.sin(t*71+1))*ease(t,TP,TP+.05)*math.exp(-max(t-TP,0)*1.3));[p.update(t,lambda x,y:float(ground(np.atleast_1d(float(x)),np.atleast_1d(float(y)))[0])+.17) for p in PP]
+        if LF is not None: pool.carry(LF,LF['k'],t,w_)
+        UP.energy=E_('GE',5.)*(1+(.30*math.sin(t*47)+.22*math.sin(t*71+1))*ease(t,TP,TP+.05)*math.exp(-max(t-TP,0)*1.3));[p.update(t,foot) for p in PP]
     NEAR or apply(vis=E_('LV',9000),H=420,gain=.8,glow=.5);return f.Shot(cam,look,38.,lambda t:float(R_(t))+.010*n1(t,7,.6),upd,dof=(foc,fn),dur=5.8,shut=.45,zoom=lz,own=OW)

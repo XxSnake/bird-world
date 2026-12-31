@@ -37,7 +37,7 @@ def notes(d):
     return _N[d]
 D3A,D3B=7.4,4.6
 def p03(f):
-    t=f/FPS;A=t<D3A;d,g=('m03a',f) if A else ('m03b',f-int(round(D3A*FPS)));img=base(d,g);c=notes(d)[str(g)];cam=Cam(c['loc'],c['to'],c['lens'])
+    t=f/FPS;A=t<D3A;d,g=('m03a',f) if A else ('m03b',f-int(round(D3A*FPS)));img=base(d,g,1. if A else 1+.55*ease(g/FPS,3.1,4.3));c=notes(d)[str(g)];cam=Cam(c['loc'],c['to'],c['lens'])
     if A:
         count(img,c['tiles'],'片',t,ramp(t,1.3,1.9,6.9,7.3),'已落下的瓦')
         k=ramp(t,3.5,4.6,5.3,5.6)

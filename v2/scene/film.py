@@ -54,6 +54,7 @@ class Shot:
         q=f'{out}/path.json';C=json.load(open(q)) if os.path.exists(q) else {}                  # how the head was held, frame by frame: tools/level.py takes the tremble out of it afterwards
         for f in range(a,b+1): sc.frame_set(f);C[str(f)]=dict(loc=list(o.location),rot=[list(r_) for r_ in o.rotation_quaternion.to_matrix()],lens=o.data.lens)
         json.dump(C,open(q,'w'))
+        if os.environ.get('PATHS'): print('frame paths',a,b,flush=True);return
         if os.environ.get('ONLYPOS'):                                                        # no light, only where every pixel lies (tools/steady.py)
             y_=sc.cycles;y_.max_bounces=y_.diffuse_bounces=y_.glossy_bounces=y_.transmission_bounces=0;y_.use_denoising=False;v.cycles.denoising_store_passes=False;v.use_pass_position=True;v.use_pass_z=v.use_pass_mist=False;sc.render.use_motion_blur=False
         for f in fr:

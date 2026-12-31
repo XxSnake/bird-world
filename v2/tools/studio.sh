@@ -1,7 +1,7 @@
 #!/bin/bash
 # studio.sh - the studio renders of the making-of, a dozen frames at a time, only while no large scene (flya, fly, rise) is being rendered: both together do not fit in the memory. Stop: touch making/stop
 cd /home/user/bird-world/v2/scene; echo 1000 > /proc/self/oom_score_adj; L=../making/studio.log
-big(){ pgrep -f "film.py (flya|fly|rise) " >/dev/null; }
+big(){ pgrep -f "film.py (flya|fly|rise|perch|leaf|street|coda) " >/dev/null && return 0; [ $(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo) -lt 4200 ]; }
 job(){ d=$1;n=$2;s=$3;shift 3; for k in $(seq 1 400); do
   [ -e ../making/stop ] && exit; while big; do sleep 20; done
   F=$(python3 -I -c "
