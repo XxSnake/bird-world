@@ -4,13 +4,14 @@ import film as f
 from film import *
 from close import ease
 from weed import Grass,rot_to
+from glint import Sparks
 E_=lambda k,d:float(os.environ.get(k,d))
 VH=math.radians(E_('VA',241));FW,RT=np.array([math.sin(VH),math.cos(VH),0.]),np.array([math.cos(VH),-math.sin(VH),0.]);UP=np.array([0,0,1.]);S0=np.array([5165.,3385.]);EZ=1.75;C0=np.r_[S0,LAKE+EZ];TP=1.30                                                        # TP: the moment the feet close on the stalk
 A=lambda a,b,z=0.: C0+FW*a+RT*b+UP*z
 LEE=math.atan2(RT[1]*.85+FW[1]*-.5,RT[0]*.85+FW[0]*-.5)                                      # the wind off the mountain lays blades and plumes over to one side
 class Reeds(Grass):
     """rows: (target of the plume's middle or None, root or None, culm height, azimuth and lean, nod, plume length, density of silk)"""
-    def __init__(s,rows,seed=5,name='reedbed'):
+    def __init__(s,rows,seed=5,name='reedbed',thick=1.,snap=.22):
         s.r=r=np.random.default_rng(seed);s.V,s.F,s.K,s.U,s.X,s.A,s.uv,s.col=[],[],[],[],[],[],[],[];s.n=0;s.ax=[];N=120;g=np.linspace(0,1,N)
         for j,(tg,root,h,az,lean,nod,hl,ds) in enumerate(rows):
             L=h+hl;u=g;us=min(h/L,.9995);ph=az+.18*np.sin(u*3+r.random()*6);th=lean*(.35+.9*u*u)+nod*np.clip((u-us*.985)/(1-us*.985),0,1)**1.25;d=np.stack([np.sin(th)*np.cos(ph),np.sin(th)*np.sin(ph),np.cos(th)],1)
@@ -18,11 +19,11 @@ class Reeds(Grass):
             for k in kn: d+=(u>k)[:,None]*r.normal(0,.013,3)
             d/=np.linalg.norm(d,axis=1,keepdims=True);P=np.r_[np.zeros((1,3)),np.cumsum(d[:-1]*L/(N-1),0)];i_=int((us+.5*(1-us))*(N-1));P=P+(tg-P[i_] if tg is not None else root);s.ax.append((P,d,L));tone=r.uniform(.78,1.12)*np.array([(.50,.40,.235),(.45,.36,.21),(.54,.45,.29),(.42,.35,.22)][r.integers(0,4)])
             s.at=lambda v,P=P: np.stack([np.interp(v,g,P[:,i]) for i in range(3)],-1);s.dr=lambda v,d=d: np.stack([np.interp(v,g,d[:,i]) for i in range(3)],-1)
-            m=150;v=np.linspace(0,us+.96*(1-us),m);R_=np.where(v<us,.0040-.0022*v/us,.0017*(1-(v-us)/(1-us))**1.1+.00025);kb=sum(np.exp(-((v-k)*L/.006)**2) for k in kn);R_=R_*(1+.22*np.minimum(kb,1));a=np.arange(9)*2*np.pi/9;o=np.stack([np.cos(a)*R_[:,None],np.sin(a)*R_[:,None],0*R_[:,None]*a],-1);o=rot_to(s.dr(v)[:,None],o);i=np.arange(m*9).reshape(m,9)
+            m=150;v=np.linspace(0,us+.96*(1-us),m);R_=np.where(v<us,(.0040-.0022*v/us)*thick,.0017*(1-(v-us)/(1-us))**1.1+.00025);kb=sum(np.exp(-((v-k)*L/.006)**2) for k in kn);R_=R_*(1+.22*np.minimum(kb,1));a=np.arange(9)*2*np.pi/9;o=np.stack([np.cos(a)*R_[:,None],np.sin(a)*R_[:,None],0*R_[:,None]*a],-1);o=rot_to(s.dr(v)[:,None],o);i=np.arange(m*9).reshape(m,9)
             s.add(j,np.repeat(v,9),o.reshape(-1,3),np.stack([i[:-1],np.roll(i[:-1],-1,1),np.roll(i[1:],-1,1),i[1:]],-1).reshape(-1,4),np.stack([np.tile(a*.6,m),np.repeat(v*L*2.2,9)],1),np.repeat(tone*(1-.45*np.minimum(kb,1))[:,None],9,0),.06)
             sd=r.random()*6.28
             for q,k in enumerate(kn):
-                if k>us*.30 and r.random()<.80: s.blade(j,k,L,tone,sd+q*math.pi+r.normal(0,.3),r.random()<.22)
+                if k>us*.30 and r.random()<.80: s.blade(j,k,L,tone,sd+q*math.pi+r.normal(0,.3),r.random()<snap)
             if hl>.05: s.plume(j,us,hl,L,tone,ds,38 if ds>.45 else 26)
         s.V=np.concatenate(s.X);s.K=np.concatenate(s.K);s.U=np.concatenate(s.U);s.A=np.concatenate(s.A);n=len(rows);s.L=np.array([a[2] for a in s.ax]);s.w=r.uniform(4.2,7.4,n)*np.sqrt(2.1/s.L);s.ph=r.random((n,4))*6.28;s.am=r.uniform(.6,1.4,(n,2));s.C=np.empty_like(s.V);s.T=np.empty_like(s.V);s.near=np.array([np.linalg.norm((a[0][-20]-C0)[:2]) for a in s.ax])
         for j,(P,d,L) in enumerate(s.ax): k=s.K==j;x=s.U[k];s.C[k]=np.stack([np.interp(x,g,P[:,i]) for i in range(3)],1);s.T[k]=np.stack([np.interp(x,g,d[:,i]) for i in range(3)],1)
@@ -51,9 +52,9 @@ class Reeds(Grass):
         s.sil=getattr(s,'sil',[]);s.sil.append((j,n,m))
     def warp(s,K,U,T,O,A_,t):
         q=max(t-TP,0.);g_=s.gust(t);kick=np.exp(-((s.near-.2)/1.3)**2)*.055*math.exp(-1.2*q)*(q>0);a=s.am;ph=s.ph;w=s.w
-        bx=(s.L/2.)*(a[:,0]*g_*(.020*np.sin(w*.55*t+ph[:,0])+.010*np.sin(w*t+ph[:,1])+.030*g_)+kick*np.sin(w*1.05*q));by=(s.L/2.)*(a[:,1]*g_*(.010*np.sin(w*.6*t+ph[:,2])+.006*np.sin(w*1.1*t+ph[:,3]))+kick*.6*np.sin(w*.95*q))
-        D=bx[K,None]*np.array([math.cos(LEE),math.sin(LEE),0])+by[K,None]*FW;W_=np.cross(T,D*(1.8*U**.8/s.L[K])[:,None]);z=A_.clip(0,1.3);fl=(.0042*np.sin(6.1*t+ph[K,0]+5*z)+.0022*np.sin(13.*t+ph[K,1]+9*z))*z*(.5+g_);return D*(U**1.8)[:,None]+O+np.cross(W_,O)+(RT*.8+UP*.6)*fl[:,None]
-    gust=staticmethod(lambda t:.5);halo=E_('HA',2.7)
+        bx=(s.L/2.)*(a[:,0]*g_*(.020*np.sin(w*.55*t+ph[:,0])+.010*np.sin(w*t+ph[:,1])+.040*g_)+kick*np.sin(w*1.05*q));by=(s.L/2.)*(a[:,1]*g_*(.010*np.sin(w*.6*t+ph[:,2])+.006*np.sin(w*1.1*t+ph[:,3]))+kick*.6*np.sin(w*.95*q))
+        D=bx[K,None]*np.array([math.cos(LEE),math.sin(LEE),0])+by[K,None]*FW;W_=np.cross(T,D*(1.8*U**.8/s.L[K])[:,None]);z=A_.clip(0,1.3);fl=(.0070*np.sin(6.1*t+ph[K,0]+5*z)+.0034*np.sin(13.*t+ph[K,1]+9*z))*z*(.5+g_);return D*(U**1.8)[:,None]+O+np.cross(W_,O)+(RT*.8+UP*.6)*fl[:,None]
+    gust=staticmethod(lambda t:.5);halo=E_('HA',6.2)
 class Silk:
     """fluff shaken out of the plumes: a seed on its brush of hairs, each on its own way with the wind"""
     def __init__(s,src,n,seed=8):
@@ -68,11 +69,11 @@ def path(t):
     """along the line of flight: metres still to go, then the stalk that swings under the bird"""
     q=max(TP-t,0.)/TP;u=max(t-TP,0.);go=5.6*q**1.55;sw=.095*math.exp(-1.0*u)*math.sin(5.4*u);return -go+sw,-.62*q**1.7*math.sin(1.2+2.6*q)+.034*math.exp(-.9*u)*math.sin(4.7*u+.3)-.010*(u>0),(-.34*q**1.2+.30*math.sin(math.pi*min(q*1.6,1.))**2*.45)-.055*(1-math.exp(-5*u))*(1 if u>0 else 0)+.020*math.exp(-1.3*u)*math.sin(10.8*u)
 def reed_shot():
-    Q=os.environ.get('QUICK');sky('syferfontein_18d_clear_puresky',234);GULLY[0]=True;basin();r=np.random.default_rng(int(E_('RS',4)))
+    Q=os.environ.get('QUICK');sky('syferfontein_18d_clear_puresky',234);GULLY[0]=True;WALLD[0]=E_('WD',1.);RAG[0]=1.;SPOTS[0]=1.;basin();r=np.random.default_rng(int(E_('RS',4)))
     if not Q: buildings(2300,1500,4300,skip=lambda x,y:bil(lakesd,x,y,10.)<60);shore(3900,2300,1700,var=E_('SV',.85));forest((-4200,-2500,-300,4500),1/170.)
     ha=math.atan2(FW[1],FW[0]);sd=FW*math.cos(.122)-RT*math.sin(.122);sea=Sea(heading=ha,half=34,con=(.62,.40,.08,1.6),calm=tuple((*(S0+sd[:2]*q),ha+math.pi/2+e,l,w,k) for q,e,l,w,k in((21.,.16,13,2.4,.34),(37.,-.10,22,3.8,.22),(70.,.07,48,8.,.16)))+tuple((*(S0+FW[:2]*a_+RT[:2]*b_),ha+math.pi/2+e,l,w,k) for a_,b_,e,l,w,k in((9.5,-3.4,.2,2.6,3.2,.24),(13.5,4.6,-.15,3.6,3.6,.26),(20.,-7.2,.1,4.4,4.6,.28),(23.,8.4,-.1,5.,5.,.30))));rows=[]
     def hero(a,b,z,lean,nod,hl,az=LEE,ds=1.): rows.append((A(a,b,z),None,1.62+z,az+r.normal(0,.15),lean,nod,hl,ds))
-    hero(1.10,-.055,.045,.05,1.05,.27);hero(1.42,.33,.10,.09,.85,.24);hero(1.62,-.40,-.05,.07,1.15,.25);hero(2.0,.05,-.10,.06,.9,.22,ds=.5);hero(2.3,.62,.14,.08,.7,.26,ds=.5);hero(2.5,-.72,.12,.10,1.,.24,ds=.5)
+    hero(1.10,-.055,.045,.125,1.0,.27);hero(1.42,.33,.10,.17,.78,.24);hero(1.62,-.40,-.05,.15,1.08,.25);hero(2.0,.05,-.10,.13,.85,.22,ds=.5);hero(2.3,.62,.14,.16,.65,.26,ds=.5);hero(2.5,-.72,.12,.18,.95,.24,ds=.5)
     for a,b,z,h in((-.75,.30,.02,.24),(-1.6,-.34,.10,.22),(-2.3,.42,-.02,.25),(-3.1,-.30,.05,.2),(.42,.36,-.13,.22),(.55,-.42,.02,.24)): hero(a,b,z,.08,.9,h,ds=.35)          # only streaks and veils
     def clumps(n,a0,a1,per,rad,gap):
         """reeds stand in stools: a dozen stalks from one root, then open water"""
@@ -85,7 +86,7 @@ def reed_shot():
     for a,b in clumps(int(E_('N1',8)),1.9,5.6,(2,6),.16,.8):
         if a<1.5 or abs(b)<.10*a: continue
         k=r.random();rows.append((None,np.r_[A(a,b)[:2],LAKE-.05],r.normal(1.60,.2)*(.55 if k<.12 else 1),LEE+r.normal(0,.6),r.uniform(.03,.16),r.uniform(.6,1.25),0. if k<.25 else r.uniform(.16,.27),.25))
-    V8=[Reeds([(None,np.zeros(3),r.uniform(1.45,2.0),LEE+r.normal(0,.5),r.uniform(.04,.18),r.uniform(.6,1.25),0. if i in(2,6) else r.uniform(.16,.27),.22)],60+i,f'reed{i}').o for i in range(8)];P=clumps(int(E_('N2',34)),5.6,30.,(5,19),.30,.85);w=r.integers(0,8,len(P));print('far reeds',len(P))
+    V8=[Reeds([(None,np.zeros(3),r.uniform(1.45,2.0),LEE+r.normal(0,.5),r.uniform(.04,.18),r.uniform(.6,1.25),0. if i in(2,6) else r.uniform(.16,.27),.22)],60+i,f'reed{i}',1.45,.07).o for i in range(8)];P=clumps(int(E_('N2',34)),5.6,30.,(5,19),.30,.85);w=r.integers(0,8,len(P));print('far reeds',len(P))
     for i,o in enumerate(V8): k=w==i;q=S0+P[k,:1]*FW[:2]+P[k,1:]*RT[:2];o.data.materials[0].name=f'straw{i}';instances(o,np.c_[q,np.full(k.sum(),LAKE-.05)],r.normal(0,.45,k.sum()),r.uniform(.72,1.08,k.sum())*np.where(np.abs(P[k,1]/P[k,0]+.12)<.10,.80,1.),f'farreed{i}',.05,r)
     n1=f.noise1;R=Reeds(rows);R.gust=lambda t:.55+.22*n1(t,9,.35)+.75*ease(t,2.0,2.5)*(1-.5*ease(t,2.9,3.5))+(1.15*ease(t,4.3,4.9)*(1-.6*ease(t,5.6,7.)) if t>4.3 else 0.);H1=R.ax[0][0][-14];src=np.concatenate([q[0][-26:-2] for q in R.ax[:6]]);sk=Silk(src,int(E_('NS',46)));import birds;G,v0=birds.flock(7,4,'gull') if not Q else ([],None);off=[(52+17*i+r.normal(0,5),r.normal(4,9),r.uniform(1.,9.),r.normal(1.5,1.5)) for i in range(7)]
     # the long version: a second gust, a glance at the gulls far out, then off the stalk and away over the reeds into the light. seconds, on, to the right, up
@@ -103,4 +104,4 @@ def reed_shot():
     def gp(i,t): a,b,z,vb=off[i];q=S0+FW[:2]*(a+6.5*t)+RT[:2]*(b+vb*t);return (q[0],q[1],LAKE+z+.4*n1(t,40+i,.4))
     def upd(t): sea.update(cam(t),t);R.update(t);sk.update(t);(None if Q else birds.flap(G,v0,t,gp))
     R.dk=None
-    apply(vis=E_('LV',24000),H=460,gain=.8,glow=.5,mist=(16,12000));return f.Shot(cam,look,E_('LN',50),lambda t:.05*(1-ease(t,.3,1.2))*math.sin(4*t)-.02+.035*math.exp(-1.*max(t-TP,0))*math.sin(4.7*max(t-TP,0))+.02*ease(t,2.34,2.48)+.008*n1(t,7,.5)+(0. if t<5.6 else -.13*math.sin(math.pi*ease(t,5.8,7.6))+.10*math.sin(math.pi*ease(t,7.4,9.6))),upd,dof=(foc,E_('FN',2.2)),dur=3.7,shut=.4,ring=(.024,.0140))
+    apply(vis=E_('LV',24000),H=460,gain=.8,glow=.5,mist=(16,12000));sh=f.Shot(cam,look,E_('LN',50),lambda t:.05*(1-ease(t,.3,1.2))*math.sin(4*t)-.02+.035*math.exp(-1.*max(t-TP,0))*math.sin(4.7*max(t-TP,0))+.02*ease(t,2.34,2.48)+.008*n1(t,7,.5)+(0. if t<5.6 else -.13*math.sin(math.pi*ease(t,5.8,7.6))+.10*math.sin(math.pi*ease(t,7.4,9.6))),upd,dof=(foc,E_('FN',2.2)),dur=3.7,shut=.4,ring=(.024,.0140));sh.glint=Sparks(sea,(S0,FW[:2],RT[:2]));return sh

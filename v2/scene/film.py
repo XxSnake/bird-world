@@ -23,11 +23,11 @@ class Shot:
         if s.ring:                                                                           # the lens barrel: wide open, the edge of the frame looks through a cat's eye
             d_,r_=s.ring;n=64;e=np.arange(n)*2*np.pi/n;V=np.concatenate([np.stack([q*np.cos(e),q*np.sin(e),np.full(n,-d_)],1) for q in(r_,.3)]);k=np.arange(n);g=NT('barrel');bl=mesh('barrel',V,np.stack([k,np.roll(k,-1),np.roll(k,-1)+n,k+n],1),g.done(g('Emission',Color=(0,0,0),Strength=0.)));bl.parent=o;bl.visible_diffuse=bl.visible_glossy=bl.visible_transmission=bl.visible_shadow=bl.visible_volume_scatter=False;o.data.clip_start=.005;o.data.dof.aperture_blades=9
         for q_ in s.own: q_.parent=o;o.data.clip_start=.004                                # what the bird carries before its eyes: its beak
-        prev=None;SP={}
+        prev=None;SP={};PO={}
         for f in range(a-1,b+2):
             t=f/FPS;c=np.array(s.cam(t),float);l=np.array(s.look(t),float);aim(o,c,l,s.roll(t))
             if prev is not None and prev.dot(o.rotation_quaternion)<0: o.rotation_quaternion.negate()
-            SP[f]=sunpos(o,s.zoom(t) if s.zoom else s.lens);prev=o.rotation_quaternion.copy();o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_quaternion',frame=f)
+            SP[f]=sunpos(o,s.zoom(t) if s.zoom else s.lens);PO[f]=(c,np.array(o.rotation_quaternion.to_matrix()));prev=o.rotation_quaternion.copy();o.keyframe_insert('location',frame=f);o.keyframe_insert('rotation_quaternion',frame=f)
             if s.dof: o.data.dof.focus_distance=s.dof[0](t);o.data.dof.keyframe_insert('focus_distance',frame=f)
             if s.dof and callable(s.dof[1]): o.data.dof.aperture_fstop=s.dof[1](t);o.data.dof.keyframe_insert('aperture_fstop',frame=f)
             if s.zoom:
@@ -37,6 +37,7 @@ class Shot:
         output('',W,H,N)
         if os.environ.get('BORDER'): sc.render.use_border=True;sc.render.use_crop_to_border=False;sc.render.border_min_x,sc.render.border_min_y,sc.render.border_max_x,sc.render.border_max_y=map(float,os.environ['BORDER'].split(','))      # trials only: part of the frame
         v=sc.view_layers[0];v.use_pass_position=bool(s.fog);v.use_pass_z=False
+        if getattr(s,'glint',None): s.glint.open(v)                                          # the sparks of the sun on the lake, drawn one by one (glint.py)
         if isinstance(s.fog,dict) and 'town' in s.fog: v.use_pass_mist=True;q_=sc.world.mist_settings;q_.use_mist=True;q_.start,q_.depth,q_.falloff=0.,2500.,'INVERSE_QUADRATIC'      # the mean of all samples, where the positions keep one: tells how much of a pixel is leaf and how much is what lies behind
         if s.fog:                                                                            # what tools/fog.py needs to march through the same air
             from lib import SUN,SKY;from air import horizon;C={}
@@ -69,7 +70,7 @@ class Shot:
             sc.cycles.samples=N
             for q_ in filter(None,os.environ.get('SPPS','').split(',')):                      # SPPS=161-204:24 - more samples where the picture is dark
                 r_,n_=q_.split(':');a_,b_=map(int,r_.split('-'));sc.cycles.samples=int(n_) if a_<=f<=b_ else sc.cycles.samples
-            if k==1: sc.cycles.seed=f*7+1;sc.render.filepath=p[:-4]+'_part.exr';bpy.ops.render.render(write_still=True);os.replace(p[:-4]+'_part.exr',p)
+            if k==1: sc.cycles.seed=f*7+1;sc.render.filepath=p[:-4]+'_part.exr';bpy.ops.render.render(write_still=True);getattr(s,'glint',None) and s.glint.close(p[:-4]+'_part.exr',f,PO,s);os.replace(p[:-4]+'_part.exr',p)
             else: strips(sc,f,p,W,H,k)
             if os.environ.get('COMPACT') and not getattr(s,'freed',False):                   # the renderer holds its own copies of the pictures by now
                 s.freed=True

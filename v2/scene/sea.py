@@ -1,6 +1,7 @@
 """sea.py - lake surface as one polar mesh around the camera: dense near the bird, coarse at the horizon; a measured-like wind-sea slope budget split between geometry and shader ripple"""
 from basin import *
 from numba import njit,prange
+RAG=[0.]                                                    # how ragged the rims of the calm lanes are
 @njit(parallel=True,fastmath=True)
 def heights(x,y,sp,lam,ax,ay,w,ph,amp,t,gu):
     z=np.zeros(len(x),np.float32);dx=np.zeros(len(x),np.float32);dy=np.zeros(len(x),np.float32);un=np.zeros(len(x),np.float32)
@@ -17,7 +18,7 @@ def gusts(x,y,wind,t,calm,con=(.72,.30,.16,1.55),slick=.72):
     """wind is never even: cat's paws darken the water in patches, slicks lie as long smooth streaks down the wind, and there is a lee behind anything that stands in it"""
     c,q=math.cos(wind),math.sin(wind);a=(x*c+y*q)-1.6*t;b=-x*q+y*c;w1=26*np.sin(a/90.+1.7*np.sin(b/61.));g=np.sin((b+w1)/19.+1.1*np.sin(a/57.))+np.sin(a/43.+1.9*np.sin((b+.5*w1)/37.)+2.)+.6*np.sin((b-.4*w1)/8.3+a/31.)+.45*np.sin(a/11.+2.2*np.sin(b/9.));o=con[0]+con[1]*g
     sl=np.sin((b+w1*.8+5*np.sin(a/23.))/7.7)*np.sin((b-w1*.3)/29.+1.);o=o*(1-slick*np.clip((sl-.72)/.18,0,1));o=np.clip(o,con[2],con[3])
-    for px,py,al,l,w,k in calm: ca,sa=math.cos(al),math.sin(al);u=((x-px)*ca+(y-py)*sa)/l;v=(-(x-px)*sa+(y-py)*ca)/w;o=o*(1-(1-k)*np.exp(-(u*u+v*v)**1.5))
+    for px,py,al,l,w,k in calm: ca,sa=math.cos(al),math.sin(al);u=((x-px)*ca+(y-py)*sa)/l;v=(-(x-px)*sa+(y-py)*ca)/w;v=v+RAG[0]*(.40*np.sin(u*5.3+px)+.30*np.sin(u*13.7+1.3*py)+.22*np.sin(u*31.+px*2.1+.8*np.sin(u*9.)));o=o*(1-(1-k)*np.exp(-(u*u+v*v)**1.5))
     return o.astype('f4')
 class Sea:
     def __init__(s,wind=(math.radians(35)),mss=.019,seed=5,heading=None,half=40,na=960,nr=2500,r0=.35,far=15000.,level=LAKE,lam=(.09,14.),calm=(),con=(.72,.30,.16,1.55),slick=.72):
