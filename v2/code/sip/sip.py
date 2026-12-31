@@ -56,15 +56,26 @@ def self_():
     """head, beak and shoulder in the space of a camera that sits in the left eye and looks out of it: forward is to the right of the frame, up stays up"""
     from mathutils import Matrix
     O=[bird.bill()]+bird.head();B=bird.torso();e=bird.EYE*[-1,1,1];nn=(e-bird.SK)/bird.AX**2;nn=bird.U(nn);z=-nn;x=bird.U(np.cross([0,1.,0],z));y=np.cross(z,x);M=np.stack([x,y,z]);T=Matrix([[*M[i],float(-(M@e)[i])] for i in range(3)]+[[0,0,0,1]])
-    DN=Matrix.Translation((0,float(os.environ.get('DN','-.0022')),0))
+    DN=Matrix.Translation((0,float(os.environ.get('DN','-.0008')),0))
     for q in B: q.data.transform(DN)
     for q in O+B: q.data.transform(T);q.visible_camera=False
     return O+B
+def wet_leaf():
+    m=m_leafhi()
+    for n in m.node_tree.nodes:
+        if n.type=='BUMP': n.inputs['Distance'].default_value*=.22                                 # soaked and soft: the ribs hardly stand up any more
+    return m
 def floaters(lv,n=46):
     """a few ginkgo leaves the wind has carried over: thin boats, dry above, held flat by the water"""
     from litter import dry_fans
-    r=np.random.default_rng(12);sz=r.uniform(.030,.042,n);v,F,uv=dry_fans(n,r,sz,np.clip(r.normal(.16,.10,n),.03,.5));k=v.shape[1];d=r.uniform(.6,1.,n);R=.22*(60./.22)**(r.random(n)**1.2);a=math.radians(90)-VH+r.normal(0,.55,n);x=E0[0]+R*np.cos(a);y=E0[1]+R*np.sin(a);t=r.random(n)*6.28;s=np.ones(n);q=v-v.mean(1,keepdims=True);X=(q[...,0]*np.cos(t)[:,None]-q[...,1]*np.sin(t)[:,None])*s[:,None];Y=(q[...,0]*np.sin(t)[:,None]+q[...,1]*np.cos(t)[:,None])*s[:,None];Z=q[...,2]*s[:,None]*.6;Z=Z-np.percentile(Z,30,axis=1)[:,None]+.0004
-    ok=inpool(x,y,-.03);V=np.stack([x[:,None]+X,y[:,None]+Y,lv+Z],-1)[ok];m=len(V);F=np.asarray(F);G=(F[None]+np.arange(m)[:,None,None]*k).reshape(-1,F.shape[-1]);U_=np.asarray(uv);U_=np.broadcast_to(U_,(m,)+U_.shape[-2:]).reshape(-1,2) if U_.ndim==2 else U_[ok].reshape(-1,2);mesh('floaters',V.reshape(-1,3),G,m_leafhi(),uv=U_[G],smooth=True)
+    r=np.random.default_rng(12);sz=r.uniform(.030,.042,n);v,F,uv=dry_fans(n,r,sz,np.clip(r.normal(.16,.10,n),.03,.5));k=v.shape[1];d=r.uniform(.6,1.,n);R=.22*(60./.22)**(r.random(n)**1.2);a=math.radians(90)-VH+r.normal(0,.55,n);x=E0[0]+R*np.cos(a);y=E0[1]+R*np.sin(a);t=r.random(n)*6.28;s=np.ones(n);az=math.radians(227);f_,g_=np.array([math.sin(az),math.cos(az)]),np.array([math.cos(az),-math.sin(az)])                    # two of them right under us: the eye rests on the leaf before it finds the face beneath
+    for j,(u_,w_,t_) in enumerate(((.050,-.036,.7),(.082,.052,2.9),(-.004,.088,4.4))): x[j],y[j]=E0+f_*u_+g_*w_;t[j]=t_
+    q=v-v.mean(1,keepdims=True);X=(q[...,0]*np.cos(t)[:,None]-q[...,1]*np.sin(t)[:,None])*s[:,None];Y=(q[...,0]*np.sin(t)[:,None]+q[...,1]*np.cos(t)[:,None])*s[:,None];Z=q[...,2]*s[:,None]*.36;Z=Z-np.percentile(Z,30,axis=1)[:,None]+.0004
+    ok=inpool(x,y,-.03);V=np.stack([x[:,None]+X,y[:,None]+Y,lv+Z],-1)[ok];m=len(V);F=np.asarray(F);G=(F[None]+np.arange(m)[:,None,None]*k).reshape(-1,F.shape[-1]);U_=np.asarray(uv);U_=np.broadcast_to(U_,(m,)+U_.shape[-2:]).reshape(-1,2) if U_.ndim==2 else U_[ok].reshape(-1,2);return mesh('floaters',V.reshape(-1,3),G,wet_leaf(),uv=U_[G],col=np.repeat((np.array([.66,.40,.035])*r.uniform(.72,1.1,(m,1))*np.stack([np.ones(m),r.uniform(.72,1.12,m),r.uniform(.5,2.,m)],1)).clip(0,1),k,0)[G],smooth=True)
+def specks(lv,n=900):
+    """what lies on any pond: dust, pollen, a seed or two; it tells the eye where the surface is"""
+    r=np.random.default_rng(77);R=.62*r.random(n)**1.1;a=r.random(n)*6.283;c=E0+np.stack([R*np.cos(a),R*np.sin(a)],1)+.018*np.sin(np.stack([a*7,a*5],1));k=c[:,0]<POOL[2]-.001;c=c[k];n=len(c);sz=np.clip(r.lognormal(-9.05,.55,n),.00006,.0006);m=7;t=np.arange(m)*2*np.pi/m;ph=r.random((n,1))*6.28;q=sz[:,None]*(1+.35*np.sin(2*t+ph)+.2*np.sin(3*t+ph*2));e=r.uniform(.35,1.,(n,1));u=q*np.cos(t);w=q*np.sin(t)*e;x=c[:,:1]+u*np.cos(ph)-w*np.sin(ph);y=c[:,1:]+u*np.sin(ph)+w*np.cos(ph)
+    V=np.concatenate([np.stack([x,y,np.full_like(x,lv+.00016)],-1),np.stack([c[:,0],c[:,1],lv+.00016+sz*.5],-1)[:,None]],1).reshape(-1,3);b=np.arange(n)[:,None]*(m+1);i=np.arange(m)[None];F=np.stack([b+i,b+(i+1)%m,np.broadcast_to(b+m,(n,m))],-1).reshape(-1,3);col=np.array([[.20,.165,.085],[.10,.075,.045],[.25,.235,.20],[.05,.04,.025]])[r.choice(4,n,p=[.35,.3,.2,.15])];g=NT('speck');return mesh('specks',V,F,g.done(g('BsdfDiffuse',Color=g('VertexColor',_set={'layer_name':'Col'}).outputs[0])),col=np.repeat(col,m,0)[:,None].repeat(3,1))
 def sip_shot():
     E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK');sky('syferfontein_18d_clear_puresky',SA);GULLY[0]=True;lv=0. if NEAR else gz(*(E0+FW*30))+.05;NEAR or (basin(hole=HOLE),three());bank(lv);clear=lambda x,y:~inpool(x,y,7.)&~((np.abs((x-E0[0])*FW[1]-(y-E0[1])*FW[0])<9+.05*((x-E0[0])*FW[0]+(y-E0[1])*FW[1]))&((x-E0[0])*FW[0]+(y-E0[1])*FW[1]>-6)&((x-E0[0])*FW[0]+(y-E0[1])*FW[1]<150))
     if not Q and not NEAR:
@@ -74,17 +85,22 @@ def sip_shot():
             if q not in cells: cells.add(q);kk.append(i)
         x,y=x[kk],y[kk];print('temple trees',len(x));plant(x,y,np.clip(rng.lognormal(2.0,.40,len(x)),2.5,19),dict(ever0=.13,ever1=.15,ever2=.10,ever3=.10,ever4=.13,ever5=.12,cyp0=.06,cyp1=.07,cyp2=.04,pine0=.02,pine1=.02,gold0=.03,gold1=.03,rust0=.02),5,'temple',tilt=.09);forest((-4200,-300,-1500,3600),1/150.)
     else: PP=[]
-    r=np.random.default_rng(9);B=E0+np.array([[2.6,-3.4],[1.9,-7.2],[5.6,1.6],[8.,-9.],[7.,7.]]);plant(B[:,0],B[:,1],np.array([10.5,12.,11.,12.,9.]),dict(gold0=.5,gold1=.5),21,'overhead',z=np.full(5,lv)) if E_('TR',1) else 0;floaters(lv) if E_('FL',1) else 0      # the ginkgos behind the bird, whose crowns stand in the water round its face
-    n1=f.noise1;TP=E_('TP',1.88);OW=self_();UP=glow(OW,E_('GE',5.),SA)
+    r=np.random.default_rng(9);B=E0+np.array([[2.6,-3.4],[1.9,-7.2],[5.6,1.6],[8.,-9.],[7.,7.]]);plant(B[:,0],B[:,1],np.array([10.5,12.,11.,12.,9.]),dict(gold0=.5,gold1=.5),21,'overhead',z=np.full(5,lv)) if E_('TR',1) else 0;LF=floaters(lv) if E_('FL',1) else None;SP=specks(lv) if E_('SP',1) else None      # the ginkgos behind the bird, whose crowns stand in the water round its face
+    n1=f.noise1;TP=E_('TP',2.45);OW=self_();UP=glow(OW,E_('GE',5.),SA)
     # height over the water, metres on and to the side; where the eye points: azimuth, degrees up; roll
     from scipy.interpolate import PchipInterpolator as PI
-    H_=PI((-.4,0,.30,1.08,1.24,1.74,TP,TP+.10,TP+.22,2.75,3.02,3.6,4.2,5.6),(.120,.085,.053,.051,.043,.042,.017,.020,.045,.048,.066,.068,.067,.067))
-    A_=PI((-.4,0,.26,1.08,1.22,1.74,TP-.02,TP+.06,TP+.24,2.74,3.00,3.35,4.02,4.16,5.6),(268,244,226,226,223,223,262,262,228,228,282,279.,278.4,276.6,276.2))
-    P_=PI((-.4,0,.26,1.08,1.22,1.74,TP-.02,TP+.06,TP+.24,2.74,3.00,3.35,4.02,4.16,5.6),(-20,-52,-87.5,-87.5,-85.5,-85.5,-58,-58,-86.5,-86.5,1.6,3.1,3.2,3.9,4.0))
-    R_=PI((-.4,0,.30,1.08,1.24,1.74,TP,TP+.24,2.74,3.00,5.6),(0,0,.03,.03,.36,.36,.10,.12,.10,-.03,-.02))
+    T_=(-.4,0,.28,1.08,1.42,1.62,1.80,2.30,TP-.02,TP+.06,TP+.24,3.31,3.57,3.95,4.62,4.76,6.2)
+    H_=PI((-.4,0,.28,1.08,1.42,1.62,1.80,2.30,TP,TP+.10,TP+.22,3.32,3.59,4.2,4.8,6.2),(.160,.122,.104,.101,.056,.052,.044,.043,.017,.020,.045,.048,.066,.068,.067,.067))
+    A_=PI(T_,(268,244,228,227,226,226,223,223,262,262,228,228,282,279.,278.4,276.6,276.2))
+    P_=PI(T_,(-20,-54,-80,-81,-87.5,-87.5,-85.5,-85.5,-58,-58,-86.5,-86.5,1.6,3.1,3.2,3.9,4.0))
+    R_=PI((-.4,0,.28,1.62,1.80,2.30,TP,TP+.24,3.31,3.57,6.2),(0,0,.03,.03,.36,.36,.10,.12,.10,-.03,-.02))
     cam=lambda t:np.array([E0[0]-.004*n1(t,1,.6)-.012*ease(t,TP-.12,TP)*(1-ease(t,TP+.06,TP+.24)),E0[1]+.004*n1(t,2,.6),lv+float(H_(t))+.0012*n1(t,3,.7)])
     def look(t): a=math.radians(float(A_(t))+.7*n1(t,5,.5));p=math.radians(float(P_(t))+.6*n1(t,6,.5));return cam(t)+np.array([math.sin(a)*math.cos(p),math.cos(a)*math.cos(p),math.sin(p)])*3.
     tip=np.array([E0[0]-.017,E0[1]+.010]);pool=Pool(tip,lv,((TP,0,0,.0045,.0034),(TP+.05,.002,0,.0060,.0085),(TP+.09,.001,0,-.0035,.0032),(TP+.24,.004,-.004,.0030,.0022),(TP+.40,.006,-.008,.0034,.0024),(TP+.60,.002,-.006,.0028,.0022),(TP+.86,.003,-.012,.0022,.0020)))
-    up=lambda t:ease(t,2.76,3.0);foc=lambda t:1/((1-up(t))/(2*float(H_(t))+.0015)+up(t)/E_('FF',90.));fn=lambda t:math.exp(math.log(E_('FA',10.))*(1-up(t))+math.log(5.6)*up(t));lz=lambda t:E_('LZ',38.)*(1-up(t))+E_('LB',28.)*up(t)
-    def upd(t): pool.update(t);UP.energy=E_('GE',5.)*(1+(.30*math.sin(t*47)+.22*math.sin(t*71+1))*ease(t,TP,TP+.05)*math.exp(-max(t-TP,0)*1.3));[p.update(t,lambda x,y:float(ground(np.atleast_1d(float(x)),np.atleast_1d(float(y)))[0])+.17) for p in PP]
-    NEAR or apply(vis=E_('LV',9000),H=420,gain=.8,glow=.5);return f.Shot(cam,look,38.,lambda t:float(R_(t))+.010*n1(t,7,.6),upd,dof=(foc,fn),dur=5.2,shut=.45,zoom=lz,own=OW)
+    up=lambda t:ease(t,3.33,3.57);rk=lambda t:ease(t,.66,.98);foc=lambda t:1/((1-up(t))/(float(H_(t))/math.sin(math.radians(min(max(-float(P_(t)),30.),90.)))*(1+rk(t))+.0015*rk(t))+up(t)/E_('FF',90.));fn=lambda t:math.exp(math.log(E_('FA',10.))*(1-up(t))+math.log(5.6)*up(t));lz=lambda t:E_('LZ',38.)*(1-up(t))+E_('LB',28.)*up(t)
+    def upd(t):
+        pool.update(t);w_=(.0065*t+.0010*math.sin(t*1.9),-.0040*t+.0008*math.sin(t*1.3+1),0.)
+        for o in(LF,SP):
+            if o is not None: o.location=w_
+        UP.energy=E_('GE',5.)*(1+(.30*math.sin(t*47)+.22*math.sin(t*71+1))*ease(t,TP,TP+.05)*math.exp(-max(t-TP,0)*1.3));[p.update(t,lambda x,y:float(ground(np.atleast_1d(float(x)),np.atleast_1d(float(y)))[0])+.17) for p in PP]
+    NEAR or apply(vis=E_('LV',9000),H=420,gain=.8,glow=.5);return f.Shot(cam,look,38.,lambda t:float(R_(t))+.010*n1(t,7,.6),upd,dof=(foc,fn),dur=5.8,shut=.45,zoom=lz,own=OW)

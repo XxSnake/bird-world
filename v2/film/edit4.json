@@ -35,7 +35,7 @@
   {
    "id": "perch",
    "dir": "film/perch",
-   "look": "leaf",
+   "look": "perch",
    "a": 0,
    "b": 95,
    "calm": [
@@ -155,7 +155,7 @@
    "id": "sip",
    "dir": "film/sip",
    "a": 0,
-   "b": 124,
+   "b": 138,
    "out": {
     "dir": [
      0.2,

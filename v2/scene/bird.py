@@ -38,12 +38,22 @@ def down(name,S,N,D,L,w,col,seed=0,seg=4,curl=.5):
     """soft plumage: one thin blade per barb, rooted at S, lying along D, lifted by N, its colour along its length"""
     r=np.random.default_rng(seed);n=len(S);t=np.linspace(0,1,seg+1)[None,:,None];D=D/np.linalg.norm(D,axis=1,keepdims=True);X=np.cross(D,N);X/=np.linalg.norm(X,axis=1,keepdims=True).clip(1e-9);j=r.normal(0,1,(n,2));D2=D+X*j[:,:1]*.22+N*(.16+.10*j[:,1:]);L=np.broadcast_to(L,n)[:,None,None]*r.uniform(.7,1.25,(n,1,1));P=S[:,None]+D2[:,None]*L*t+N[:,None]*L*curl*.35*(t-t*t)*2-N[:,None]*L*curl*.16*t**2+X[:,None]*L*.10*np.sin(t*4+j[:,None,:1]*3)
     W=np.broadcast_to(w,n)[:,None,None]*(1-t**2.2*.92)*.5;ro=r.normal(0,.5,(n,1));Y=(X*np.cos(ro)+N*np.sin(ro))[:,None];V=np.stack([P-Y*W,P+Y*W],2).reshape(-1,3);b=np.arange(n)[:,None]*(2*(seg+1));i=np.arange(seg)[None]*2;F=np.stack([b+i,b+i+1,b+i+3,b+i+2],-1).reshape(-1,4);tc=np.repeat(np.repeat((.40+.62*t[0,:,0])[None,:,None]*np.ones((n,1,1)),2,1).reshape(n,-1)[...,None],3,2);C=(col[:,None]*tc*r.normal(1,.10,(n,1,1)).clip(.7,1.3)).reshape(-1,3);return V,F,C
+def spread(n,r,j=.35):
+    """n points spread evenly over a sphere, a little out of order"""
+    i=np.arange(n)+.5;z=1-2*i/n;a=i*2.399963;q=np.stack([np.sqrt(1-z*z)*np.cos(a),np.sqrt(1-z*z)*np.sin(a),z],1)+r.normal(0,j*1.9/np.sqrt(n),(n,3));return q/np.linalg.norm(q,axis=1,keepdims=True)
+def coat(S,N,D,L,W,col,seed=0,nb=20,seg=5,lift=.10,dark=.62,fray=.10,wide=1.35):
+    """contour feathers: each one a rounded vane of nb barbs that lie side by side and come loose at the tip, laid over the next like tiles. S root, N outward, D the way it lies, L length, W width"""
+    r=np.random.default_rng(seed);n=len(S);D=D-N*(D*N).sum(1,keepdims=True);D=D/(np.linalg.norm(D,axis=1,keepdims=True)+1e-9);X=np.cross(D,N);a=r.normal(0,.11,(n,1));D,X=D*np.cos(a)+X*np.sin(a),X*np.cos(a)-D*np.sin(a)
+    L=(np.broadcast_to(L,n)*r.uniform(.88,1.12,n))[:,None,None];W=np.broadcast_to(W,n)[:,None,None];f=(np.linspace(-1,1,nb)[None]+r.normal(0,.35/nb,(n,nb)))[:,:,None];t=np.linspace(0,1,seg+1)[None,None];e=1+r.normal(0,fray,(n,nb,1))*(.35+.65*r.random((n,nb,1)))
+    x=W*.5*f*np.sin(np.minimum(t*1.25,1.)*np.pi/2)**.9*(1+r.normal(0,.10,(n,nb,1))*t**2);y=L*t*(1-.26*f*f)*e;z=L*(lift*np.sin(t*np.pi*.62)-.05*f*f*(W/L)*2+r.normal(0,.018,(n,nb,1))*t**2+r.normal(0,.03,(n,1,1))*t)
+    P=S[:,None,None]+D[:,None,None]*y[...,None]+X[:,None,None]*x[...,None]+N[:,None,None]*z[...,None];w=(W/nb*wide*np.sin(np.minimum(t*1.25+.12,1.)*np.pi/2)*(1-.72*t**3.5))[...,None]*.5;ro=r.normal(0,.30,(n,nb,1,1));Y=X[:,None,None]*np.cos(ro)+N[:,None,None]*np.sin(ro);V=np.stack([P-Y*w,P+Y*w],3).reshape(-1,3)
+    b=np.arange(n*nb)[:,None]*(2*(seg+1));i=np.arange(seg)[None]*2;F=np.stack([b+i,b+i+1,b+i+3,b+i+2],-1).reshape(-1,4);sh=(dark+(1-dark)*np.clip(t*1.5,0,1))*(1-.13*np.exp(-(f/.10)**2))*r.normal(1,.055,(n,nb,1)).clip(.8,1.2)*r.normal(1,.07,(n,1,1)).clip(.8,1.2)*np.ones((n,nb,seg+1));C=(col[:,None,None]*sh[...,None]);C=np.repeat(C[:,:,:,None],2,3).reshape(-1,3);return V,F,C
 def plume():
     g=NT('plume');c=g('VertexColor',_set={'layer_name':'Col'}).outputs[0];d=g('BsdfPrincipled',Base_Color=c,Roughness=.72);d.inputs['Specular IOR Level'].default_value=.18;d.inputs['Sheen Weight'].default_value=.12;t=g('BsdfTranslucent',Color=g.mix(1.,c,(1.06,1.,.86),'MULTIPLY'));m=g('MixShader');m.inputs[0].default_value=.42;g.put(m.inputs[1],d);g.put(m.inputs[2],t);return g.done(m)
-def body(c,ax,up,side,a,b,h,n=30000,seed=4,puff=1.,front=None):
+def body(c,ax,up,side,a,b,h,n=1500,seed=4,puff=1.,front=None):
     """breast and belly as an egg of down: c centre, half axes a (along ax), b (to the side), h (up). Yellow throat, pearl-grey flanks, white middle"""
-    r=np.random.default_rng(seed);q=r.normal(size=(n,3));q/=np.linalg.norm(q,axis=1,keepdims=True);M=np.stack([ax,side,up]);S=(q*[a,b,h]*.93)@M+c;N=(q/[a,b,h]);N/=np.linalg.norm(N,axis=1,keepdims=True);N=N@M;D=-ax*.75-up*.65+0*N;D=D-N*(D*N).sum(1,keepdims=True)
-    th=np.clip((q[:,0]-.86)/.20+r.normal(0,.13,n),0,1)[:,None];fl=np.clip((np.abs(q[:,1])-.38)/.35+r.normal(0,.15,n),0,1)[:,None];w=np.array([.40,.385,.350]);g=np.array([.25,.245,.225]);y=np.array([.33,.285,.045]);col=(w*(1-fl)+g*fl)*(1-th)+y*th;return down('down',S,N,D,.0066*puff,.00056,col,seed)
+    r=np.random.default_rng(seed);q=spread(n,r);M=np.stack([ax,side,up]);S=(q*[a,b,h]*.93)@M+c;N=(q/[a,b,h]);N/=np.linalg.norm(N,axis=1,keepdims=True);N=N@M;D=-ax*.75-up*.65+0*N;D=D-N*(D*N).sum(1,keepdims=True)
+    th=np.clip((q[:,0]-.86)/.20+r.normal(0,.13,n),0,1)[:,None];fl=np.clip((np.abs(q[:,1])-.38)/.35+r.normal(0,.15,n),0,1)[:,None];w=np.array([.40,.385,.350]);g=np.array([.25,.245,.225]);y=np.array([.33,.285,.045]);col=(w*(1-fl)+g*fl)*(1-th)+y*th;return coat(S,N,D,.0072*puff,.0054*puff,col,seed,nb=22,lift=.10+.10*(puff-1)*4,dark=.70)
 def feet(twig,fw,up,side,R,gap=.0215,lift=(0.,0.),heel=None,seed=5):
     """both feet on a twig through `twig`; returns one mesh block"""
     FW_[0]=U(fw);O=[]
@@ -55,20 +65,20 @@ def bill(k_=1.,dy=0.):
     """our own beak in the space of the camera (x right, y up, -z ahead; the camera sits between the eyes): two horny blades, a nostril, slate above and bluish below, always there and never sharp"""
     n=70;k=30;s=np.linspace(0,1,n);a=np.arange(k)*2*np.pi/k;O=[]
     for j in(0,1):                                                                           # upper, lower
-        L=(.0121,.0116)[j];z=-.0031-L*s;y=-.0011-.0013*s-.0007*s**2.6;h=(.00205,.00125)[j]*(1-s)**(.70,.62)[j]+.00005;w=.00185*(1-s)**(.86,.84)[j]+.00005
+        L=(.0098,.0093)[j];z=-.0031-L*s;y=-.0011-.0013*s-.0007*s**2.6;h=(.00185,.00112)[j]*(1-s)**(.70,.62)[j]+.00005;w=.00185*(1-s)**(.86,.84)[j]+.00005
         cu=np.cos(a);up=(cu>0)!=bool(j);Y=np.where(up,np.sign(cu)*np.abs(cu)**1.15*h[:,None],-.02*h[:,None]*(1-2*j));X=np.sin(a)*np.abs(np.sin(a))**.10*w[:,None]*(1-.16*(up*np.abs(cu)))
         V=np.stack([X,y[:,None]+Y+(j*.00004),np.repeat(z[:,None],k,1)],-1);i=np.arange(n*k).reshape(n,k);F=np.stack([i[:-1],np.roll(i[:-1],-1,1),np.roll(i[1:],-1,1),i[1:]],-1).reshape(-1,4)
-        no=np.exp(-(((s[:,None]-.17)/.055)**2+((np.abs(cu)-.52)/.22)**2)*1.2)*up*(1-j);V[...,0]*=1-.30*no;C=np.stack([no,np.repeat(s[:,None],k,1),np.full((n,k),float(j))],-1);O.append((V.reshape(-1,3),F,C.reshape(-1,3)))
+        no=np.exp(-(((s[:,None]-.17)/.055)**2+((np.abs(cu)-.52)/.22)**2)*1.2)*up*(1-j);V[...,0]*=1-.30*no;C=np.stack([np.maximum(no,.85*np.exp(-((np.abs(cu)*h[:,None])/.00011)**2)*np.clip(1.15-s[:,None],0,1)),np.repeat(s[:,None],k,1),np.full((n,k),float(j))],-1);O.append((V.reshape(-1,3),F,C.reshape(-1,3)))
     v,f,c=join(O);v=v*[k_,k_,1.]+[0,dy,0];g=NT('horn');q=g('SeparateColor',Color=g('VertexColor',_set={'layer_name':'Col'}).outputs[0]);no,t,lo=q.outputs;p=g('TexCoord').outputs['Object'];nz=g.noise(p,900.,4,.6);b=g.mix(g.ramp(t,.10,.75),(.082,.100,.126),(.022,.024,.031));b=g.mix(lo,g.mix(1.,b,(.62,.60,.58),'MULTIPLY'),b);b=g.mix(1.,b,g.mix(nz,(.80,)*3,(1.18,)*3),'MULTIPLY');b=g.mix(no,b,(.004,.004,.005))
-    d=g('BsdfPrincipled',Base_Color=b,Roughness=g.mix(nz,(.26,)*3,(.42,)*3),Normal=g.bump(nz,.00003));return mesh('bill',v,f,g.done(d),col=c[f],smooth=True)
+    d=g('BsdfPrincipled',Base_Color=b,Roughness=g.mix(nz,(.44,)*3,(.62,)*3),Normal=g.bump(nz,.00005));d.inputs['Specular IOR Level'].default_value=.30;return mesh('bill',v,f,g.done(d),col=c[f],smooth=True)
 EYE=np.array([.00515,0.,.0008]);SK=np.array([0,.0012,.0050]);AX=np.array([.0067,.0074,.0092])
-def head(n=34000,seed=21):
+def head(n=2600,seed=21):
     """our own face, as only still water shows it: skull in short plumage swept back from the beak, dark lores, the broken white ring, two wet eyes. Space of the camera"""
-    r=np.random.default_rng(seed);q=r.normal(size=(int(n*1.25),3));q/=np.linalg.norm(q,axis=1,keepdims=True);tp=1-.16*np.clip(-q[:,2],0,1)**2;S=q*AX*np.stack([tp,tp,tp*0+1],1)+SK;bl=(np.hypot(S[:,0]/.0015,(S[:,1]+.0012)/.0016)<1)&(S[:,2]<-.0025);ed=np.minimum(*[np.linalg.norm(S-EYE*[k,1,1],axis=1) for k in(1,-1)]);k=(~bl)&(ed>.00262);S,q,ed=S[k],q[k],ed[k];N=q/AX;N/=np.linalg.norm(N,axis=1,keepdims=True)
-    D=S-np.array([0,-.0012,-.0046]);D=D-N*(D*N).sum(1,keepdims=True);D/=np.linalg.norm(D,axis=1,keepdims=True)+1e-9;fr=np.clip((S[:,2]+.0040)/.0110,0,1);L=.0012+.0026*fr;hy=(S[:,1]+.0010)/.0062+r.normal(0,.09,len(S))+.10*fr
+    r=np.random.default_rng(seed);q=spread(int(n*1.1),r);tp=1-.16*np.clip(-q[:,2],0,1)**2;S=q*AX*np.stack([tp,tp,tp*0+1],1)+SK;bl=(np.hypot(S[:,0]/.0015,(S[:,1]+.0012)/.0016)<1)&(S[:,2]<-.0025);ed=np.minimum(*[np.linalg.norm(S-EYE*[k,1,1],axis=1) for k in(1,-1)]);k=(~bl)&(ed>.00262);S,q,ed=S[k],q[k],ed[k];N=q/AX;N/=np.linalg.norm(N,axis=1,keepdims=True)
+    D=S-np.array([0,-.0012,-.0046]);D=D-N*(D*N).sum(1,keepdims=True);D/=np.linalg.norm(D,axis=1,keepdims=True)+1e-9;fr=np.clip((S[:,2]+.0040)/.0110,0,1);L=.0011+.0027*fr;hy=(S[:,1]+.0010)/.0062+r.normal(0,.05,len(S))+.10*fr
     cr,th,gn=np.array([.36,.315,.022]),np.array([.66,.50,.012]),np.array([.30,.285,.040]);w=np.clip(.5-hy*1.6,0,1)[:,None];col=(cr*(1-fr[:,None]*.5)+gn*fr[:,None]*.5)*(1-w)+th*w
     lo=np.exp(-((S[:,1]+.0004-(S[:,2]+.0040)*.10)/.00060)**2)*np.clip((-.0002-S[:,2])/.0012,0,1)*(np.abs(S[:,0])>.0012);lo=np.maximum(lo,.45*np.exp(-((ed-.00285)/.00016)**2))[:,None];col=col*(1-.90*lo)+np.array([.018,.016,.010])*.9*lo
-    v,f,c=down('hd',S,N,D,L,.00023,col,seed,seg=4,curl=.65);O=[(v,f,c)];nv=len(v)
+    v,f,c=coat(S,N,D,L,.0010+.0017*fr,col,seed,nb=12,seg=4,lift=.13,dark=.72,fray=.09);O=[(v,f,c)];nv=len(v)
     V=[];A=[]
     for k in(1,-1):
         e=EYE*[k,1,1];nn=(e-SK)/AX**2;nn=U(nn);x=U(np.cross([0,1.,0],nn));y=np.cross(nn,x);m=3200;a=r.random(m)*6.2832;ra=r.uniform(.00160,.00242,m);dv=np.cos(a)[:,None]*x+np.sin(a)[:,None]*y;front=(dv@np.array([0,0,-1.]));keep=~((front>.90)|((front>.80)&(r.random(m)<.7)));a,ra,dv=a[keep],ra[keep],dv[keep]
@@ -89,13 +99,14 @@ def tops(twig,fw,up,side,R,gap=.0215,lift=(0.,0.),seed=5):
     for i,(d,dx) in enumerate(((-1,.0014),(1,.0006))): b=np.asarray(twig)+U(side)*(d*gap/2+dx)+U(up)*(R+.00075+lift[i]*.0016);B.append(b);H.append(b+U(up)*.0118-U(fw)*.0082-U(side)*d*.0020)
     return H,B
 
-def torso(n=24000,seed=31):
+def torso(n=1500,seed=31):
     """neck, breast and shoulder as they hang below and behind the head (space of the head): yellow bib, white middle, grey flanks, olive back"""
     O=[];nv=0;HP=[]
-    for j,(c,ax,a,b,h,m,L) in enumerate((((0,-.0245,.0205),(0,.62,-.50),.0290,.0190,.0180,n,.0062),((0,-.0085,.0092),(0,.72,-.42),.0135,.0092,.0098,n//2,.0042))):
-        c=np.array(c);ax=U(np.array(ax,float));up=U(np.array([0,.0,1.])-ax*ax[2]);sd=np.cross(up,ax);r=np.random.default_rng(seed+j);q=r.normal(size=(m,3));q/=np.linalg.norm(q,axis=1,keepdims=True);M=np.stack([ax,sd,up]);S=(q*[a,b,h]*.95)@M+c;N=q/[a,b,h];N/=np.linalg.norm(N,axis=1,keepdims=True);N=N@M;D=-ax-N*(N@-ax)[:,None];D/=np.linalg.norm(D,axis=1,keepdims=True)+1e-9
+    for j,(c,ax,a,b,h,m,L) in enumerate((((0,-.0245,.0205),(0,.62,-.50),.0290,.0190,.0180,n,.0062),((0,-.0076,.0112),(0,.66,-.52),.0148,.0095,.0100,n*4//5,.0050))):
+        c=np.array(c);ax=U(np.array(ax,float));up=U(np.array([0,.0,1.])-ax*ax[2]);sd=np.cross(up,ax);r=np.random.default_rng(seed+j);q=spread(m,r);M=np.stack([ax,sd,up]);S=(q*[a,b,h]*.95)@M+c;N=q/[a,b,h];N/=np.linalg.norm(N,axis=1,keepdims=True);N=N@M;D=-ax-N*(N@-ax)[:,None];D/=np.linalg.norm(D,axis=1,keepdims=True)+1e-9
         back=np.clip((q[:,2]-.05)/.30+r.normal(0,.10,m),0,1)[:,None];bib=np.clip(((S[:,1]+.0128)/.0030)+r.normal(0,.16,m),0,1)[:,None]*(1-back);fl=np.clip((np.abs(q[:,1])-.35)/.35,0,1)[:,None];col=(np.array([.50,.485,.445])*(1-fl)+np.array([.29,.29,.275])*fl)*(1-bib)+np.array([.62,.47,.012])*bib;col=col*(1-back)+np.array([.25,.245,.040])*back
-        v,f,k=down('b',S,N,D,L,.00036,col,seed+j,curl=.5);O.append((v,f+nv,k));nv+=len(v);HP.append((c,M,np.array([a,b,h])*.98))
+        ok=~((np.linalg.norm((S-SK)/AX,axis=1)<1.24)&(S[:,2]<.0026)&(S[:,1]>-.0026-.20*(S[:,2]+.002)));S,N,D,col=S[ok],N[ok],D[ok],col[ok]                    # nothing of the neck lies over the cheek
+        v,f,k=coat(S,N,D,L,L*.72,col,seed+j,nb=22,lift=.10,dark=.66,fray=.10);O.append((v,f+nv,k));nv+=len(v);HP.append((c,M,np.array([a,b,h])*(.98-.10*j)))
     v,f,k=[np.concatenate([o[i] for o in O]) for i in range(3)];return [mesh('torso',v,f,bpy.data.materials.get('plume') or plume(),col=k[f],smooth=True),mesh('hide',*hide(HP),smooth=True)]
 
 def hide(parts,k=.90,col=(.10,.085,.030)):

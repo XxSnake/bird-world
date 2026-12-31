@@ -2,7 +2,7 @@
 edit.json: {"size":[1920,1080],"shots":[{"dir":"film/leaf","a":0,"b":119,"exp":.9,"wb":[1,1,1],"con":1.22,"out":{"dir":[1,.1],"n":5}}...]}"""
 import sys,os,json,math,subprocess,numpy as np,cv2;sys.path.insert(0,'/home/user/bird-world/v2/tools')
 from concurrent.futures import ThreadPoolExecutor
-from camera import shoot,look,sun_of,lin as rawlin;from devel import load,pick;from lids import events,lid;from calm import calm
+from camera import shoot,look,sun_of,lin as rawlin;from devel import load,pick;from lids import events,lid;from calm import calm;import level
 cv2.setNumThreads(1);R='/home/user/bird-world/v2/'
 def beyond(x,pad):
     """what lies outside the frame is not known: carry the edge outwards and let it dissolve, so it shows neither bands nor a mirrored sun"""
@@ -28,7 +28,7 @@ def larger(x,w,h):
     """scene light at the size of the master, before lens, grain and tone curve act on it, so those are native to the finished format; compressed first, or the sun would ring. The interpolation softens: a little of it is given back at the scale of the old pixel"""
     k=w/x.shape[1];y=np.log1p(np.maximum(x,0)*8);y=cv2.resize(y,(w,h),interpolation=cv2.INTER_LANCZOS4);b=cv2.GaussianBlur(y,(0,0),.62*k);d=y-b;y=y+.55*np.clip(d,-.22,.22);return (np.expm1(np.maximum(y,0))/8).astype('f4')
 def frame(J,k):
-    S=J['shots'];i,f,h,t=J['_L'][k];s=S[i];K={**look(s.get('look',os.path.basename(s['dir']))),**s.get('dev',{})};q=(K.pop("raw",.22),K.pop("speck",False));x=calm(R+s['dir'],f,*q,*np.atleast_1d(s['calm']).tolist()) if s.get('calm') else rawlin(R+f"{s['dir']}/{f:04d}.exr",*q);mv=None
+    S=J['shots'];i,f,h,t=J['_L'][k];s=S[i];K={**look(s.get('look',os.path.basename(s['dir']))),**s.get('dev',{})};q=(K.pop("raw",.22),K.pop("speck",False));x=calm(R+s['dir'],f,*q,*np.atleast_1d(s['calm']).tolist()) if s.get('calm') else rawlin(R+f"{s['dir']}/{f:04d}.exr",*q);x=level.apply(x,R+s['dir'],f);mv=None                    # the head held still (tools/level.py)
     if t<s.get('out',{}).get('n',0): n=s['out']['n'];u=1-(t+.5)/n;d=s['out']['dir'];sp=.34*ease(u);mv=(d,sp,.30*u**2.2,1.)
     p=S[i-1].get('out') if i else None
     if p and h<p.get('m',p['n']): n=p.get('m',p['n']);u=1-(h+.5)/n;d=p['dir'];sp=.30*ease(u);mv=(d,sp,-.26*u**2.,-1.)
