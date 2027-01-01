@@ -5,7 +5,7 @@ def horizon(name='autumn_field_puresky',u0=.601,el=(1.0,4.)):
     import cv2
     i=cv2.imread(R+f'ph/hdri/{name}.hdr',cv2.IMREAD_UNCHANGED)[...,::-1];h,w=i.shape[:2];r=i[int(h*(.5-el[1]/180)):int(h*(.5-el[0]/180))].mean(0);r=cv2.blur(r[None],(w//24,1))[0];d=lambda a:r[int((u0+a/360)%1*w)%w]
     return [np.mean([d(a),d(-a)],0) for a in(0,25,60,110,180)]
-def group(vis,H,z0,sun,hz,gain,patch=0.,glow=0.,bank=None,val=0.,mist=None,belt=None):
+def group(vis,H,z0,sun,hz,gain,patch=0.,glow=0.,bank=None,val=0.,mist=None,belt=None,lay=None):
     t=bpy.data.node_groups.new('air','ShaderNodeTree');t.interface.new_socket('Shader',in_out='INPUT',socket_type='NodeSocketShader');t.interface.new_socket('Shader',in_out='OUTPUT',socket_type='NodeSocketShader')
     g=NT.__new__(NT);g.t=t;I=t.nodes.new('NodeGroupInput');O=t.nodes.new('NodeGroupOutput');lp=g('LightPath');geo=g('NewGeometry');L=lp.outputs['Ray Length'];z=g('SeparateXYZ',Vector=geo.outputs['Position']).outputs[2];iz=g('SeparateXYZ',Vector=geo.outputs['Incoming']).outputs[2]
     zo=g.math('ADD',z,g.math('MULTIPLY',iz,L));zm=g.math('MULTIPLY',g.math('ADD',z,zo),.5);e=lambda q:g.math('EXPONENT',g.math('MULTIPLY',g.math('SUBTRACT',q,z0),-1/H))
@@ -14,6 +14,10 @@ def group(vis,H,z0,sun,hz,gain,patch=0.,glow=0.,bank=None,val=0.,mist=None,belt=
     if val: tau=g.math('MULTIPLY',tau,g.math('ADD',1.,g.math('MULTIPLY',g('Attribute',_set={'attribute_name':'hol'}).outputs['Fac'],val)))          # smoke and damp collect in the valleys, spurs stand out of them (terrain carries 'hol')
     if mist:                                                                                 # a thin layer lying on water: (height, visibility in it); exact integral, for it is far thinner than the ray is long
         mh,mv=mist;u=g.math('DIVIDE',g.math('SUBTRACT',z,zo),mh);u=g.math('ADD',u,g.math('MULTIPLY',g.math('LESS_THAN',g.math('ABSOLUTE',u),.004),.008));lay=g.math('DIVIDE',g.math('SUBTRACT',1.,g.math('EXPONENT',g.math('MULTIPLY',g.math('MINIMUM',g.math('MAXIMUM',u,-20.),60.),-1.))),u);k0=g.math('EXPONENT',g.math('MULTIPLY',g.math('MAXIMUM',g.math('SUBTRACT',zo,z0),0.),-1/mh));tau=g.math('ADD',tau,g.math('MULTIPLY',g.math('MULTIPLY',L,g.math('MULTIPLY',lay,k0)),3./mv))
+    if lay:                                                                                  # smoke and breath of the night, a few metres deep in lanes and yards; it lies on sloping ground z = a x + b y + c: (a, b, c, depth, visibility in it, how patchy)
+        a_,b_,c_,mh,mv,pt=lay;M=g.math;P=geo.outputs['Position'];pl=lambda q:M('ADD',g('VectorMath',_set={'operation':'DOT_PRODUCT'},i0=q,i1=(a_,b_,0.)).outputs['Value'],c_);eye=g('VectorMath',_o=0,_set={'operation':'ADD'},i0=P,i1=g('VectorMath',_o=0,_set={'operation':'MULTIPLY'},i0=geo.outputs['Incoming'],i1=g('CombineXYZ',X=L,Y=L,Z=L).outputs[0]))
+        h0=M('MAXIMUM',M('SUBTRACT',zo,pl(eye)),0.);h1=M('MAXIMUM',M('SUBTRACT',z,pl(P)),0.);u=M('DIVIDE',M('SUBTRACT',h1,h0),mh);u=M('ADD',u,M('MULTIPLY',M('LESS_THAN',M('ABSOLUTE',u),.004),.008));ly=M('DIVIDE',M('SUBTRACT',1.,M('EXPONENT',M('MULTIPLY',M('MINIMUM',M('MAXIMUM',u,-20.),60.),-1.))),u);pn=g.ramp(g.noise(g.scale(P,(1/38.,1/38.,1/9.)),1.,5,.58,.6),.36,.66,1.-pt,1.+pt)
+        tl=M('MULTIPLY',M('MULTIPLY',M('MULTIPLY',L,M('MULTIPLY',ly,M('EXPONENT',M('DIVIDE',h0,-mh)))),3./mv),M('MULTIPLY',pn,g.ramp(L,260.,900.,1.,0.)));tau=M('ADD',tau,M('MINIMUM',tl,1.5))
     if bank:                                                                                 # fog lies in banks kilometres long and thins out over one place (x,y,radius,share left)
         bx,by,br,bk=bank;P_=g('SeparateXYZ',Vector=geo.outputs['Position']).outputs;M=g.math;u=M('DIVIDE',M('SUBTRACT',P_[0],bx),br);v=M('DIVIDE',M('SUBTRACT',P_[1],by),br*1.6);wob=g.noise(geo.outputs['Position'],1/900.,5,.6);d2=M('ADD',M('ADD',M('MULTIPLY',u,u),M('MULTIPLY',v,v)),M('MULTIPLY',M('SUBTRACT',wob,.5),2.2));hole=g.ramp(d2,.10,1.5,bk,1.);big=g.ramp(g.noise(g.scale(geo.outputs['Position'],(1.,.45,1.)),1/3100.,4,.55),.34,.66,.35,1.75);tau=M('MULTIPLY',tau,M('MULTIPLY',hole,big))
     tr=g.math('SUBTRACT',1.,g.math('EXPONENT',g.math('MULTIPLY',tau,-1.)))
@@ -34,8 +38,8 @@ def group(vis,H,z0,sun,hz,gain,patch=0.,glow=0.,bank=None,val=0.,mist=None,belt=
         c0=M('ADD',bh,M('MULTIPLY',M('SUBTRACT',slow,.5),bw*5.));u=M('DIVIDE',M('SUBTRACT',M('ADD',z,M('MULTIPLY',M('SUBTRACT',tear,.5),bw*2.6)),c0),bw_);up=M('EXPONENT',M('MULTIPLY',M('MULTIPLY',u,u),-1.));dn=M('EXPONENT',M('MULTIPLY',M('MULTIPLY',u,u),-3.2));body=M('ADD',M('MULTIPLY',up,M('GREATER_THAN',u,0.)),M('MULTIPLY',dn,M('LESS_THAN',u,0.0001)))
         den=M('MULTIPLY',M('MULTIPLY',body,g.ramp(M('ADD',M('MULTIPLY',tear,.65),M('MULTIPLY',wisp,.35)),.40,.66)),g.ramp(slow,.40,.56,.0,1.));tb=M('SUBTRACT',1.,M('EXPONENT',M('MULTIPLY',den,-bd)));eb=g('Emission',Color=g.mix(g.ramp(den,.1,.9),(.80,.88,1.),(1.,.97,.92)),Strength=bb);mb=g('MixShader');t.links.new(M('MULTIPLY',M('MULTIPLY',tb,see),M('GREATER_THAN',L,900.)),mb.inputs[0]);t.links.new(src,mb.inputs[1]);t.links.new(eb.outputs[0],mb.inputs[2]);src=mb.outputs[0]
     m=g('MixShader');t.links.new(f,m.inputs[0]);t.links.new(src,m.inputs[1]);t.links.new(em.outputs[0],m.inputs[2]);t.links.new(m.outputs[0],O.inputs[0]);return t
-def apply(vis=30000.,H=1100.,z0=-65.,gain=.8,patch=0.,glow=0.,bank=None,val=0.,mist=None,belt=None,skip=()):
-    G=group(vis,H,z0,(SUN['az'],SUN['el']),horizon(SKY['name'],SKY['u']),gain*SKY['k'],patch,glow,bank,val,mist,belt)
+def apply(vis=30000.,H=1100.,z0=-65.,gain=.8,patch=0.,glow=0.,bank=None,val=0.,mist=None,belt=None,skip=(),lay=None):
+    G=group(vis,H,z0,(SUN['az'],SUN['el']),horizon(SKY['name'],SKY['u']),gain*SKY['k'],patch,glow,bank,val,mist,belt,lay)
     for m in bpy.data.materials:
         if m.name in skip or not m.use_nodes or 'air' in [n.name for n in m.node_tree.nodes]: continue
         for o in [n for n in m.node_tree.nodes if n.type=='OUTPUT_MATERIAL']:

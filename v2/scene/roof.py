@@ -42,7 +42,7 @@ def wuhua(K):
 VARY=[False]
 def ontop(K,q,a,b,c,d,z):
     """nobody ever cleared the roof of the stair hut: bricks from the last repair, a plank, a basin, a sheet of plastic under stones, two rods left for the next storey"""
-    for _ in range(int(q.integers(7,17))): x,y=q.uniform(a+.1,b-.3),q.uniform(c+.1,d-.2);k=q.random()<.5;K.box('brick',x,x+(.24 if k else .115),y,y+(.115 if k else .24),z,z+.06*int(q.integers(1,4)))
+    for _ in range(int(q.integers(3,9))): x,y=q.uniform(a+.1,b-.3),q.uniform(c+.1,d-.2);k=q.random()<.5;K.box('brick',x,x+(.24 if k else .115),y,y+(.115 if k else .24),z,z+.06*int(q.integers(1,4)))
     x=q.uniform(a,b-1.3);y=q.uniform(c+.2,d-.3);K.box('oldw',x,x+q.uniform(1.,2.),y,y+.16,z+.03,z+.07);K.box('goods1',*np.sort(q.uniform(a+.2,b-.2,2)),*np.sort(q.uniform(c+.2,d-.2,2)),z,z+.05);[K.box('black',x_-.008,x_+.008,y_-.008,y_+.008,z,z+q.uniform(.3,.8)) for x_ in(a+.25,b-.25) for y_ in(c+.25,d-.25) if q.random()<.7]
 def flat_house(K,s0,s1,n0,n1,H,org,sol):
     """plastered concrete house: parapet, stair head, tank, solar heater, washing line"""
@@ -307,7 +307,7 @@ def roof_shot():
         al_=float((o[i]-A)@ab/np.linalg.norm(ab));bare_=dist<17 and al_<62                  # no bare concrete box right under the first wingbeats
         if i in TR: K.alias=({'plaster':'plaster2'},{'plaster':'mud'},{'plaster':'plaster2'},{'plaster':'cem'})[TR.index(i)];flat_house(K,s-l/2,s+l/2,n-w/2,n+w/2,(3.5,3.9,3.4,4.3)[TR.index(i)],org,sol);top=5.;nf+=1
         elif r.random()<.07 and l*w>40 and dist>42: flat_house(K,s-l/2,s+l/2,n-w/2,n+w/2,3.*fl+.2,org,sol);top=3.*fl+1.2;nf+=1
-        else: low_=K.family();K.house(s-l/2,s+l/2,n-w/2,w,fl,1,skirt=False,org=org,ov=.55 if w>4 else .32,low=low_,shop=False);K.plain=False;top=K.tops[-1][5];K.tinf.append((K.tops[-1],K.fr.copy()));K.sags[round(K.tops[-1][0],3)]=K.sagk;K.acw+=[(*W2(np.array([q[0]]),np.array([q[1]]))[0],q[2]+q[4],math.atan2(K.fr[1],K.fr[0])) for q in K.ac if fl>1];K.ac.clear()
+        else: low_=K.family();K.alias=dict(K.alias,**({'mort':'mortd'} if K.sr.random()<.55 else {}));K.house(s-l/2,s+l/2,n-w/2,w,fl,1,skirt=False,org=org,ov=.55 if w>4 else .32,low=low_,shop=False);K.plain=False;top=K.tops[-1][5];K.tinf.append((K.tops[-1],K.fr.copy()));K.sags[round(K.tops[-1][0],3)]=K.sagk;K.acw+=[(*W2(np.array([q[0]]),np.array([q[1]]))[0],q[2]+q[4],math.atan2(K.fr[1],K.fr[0])) for q in K.ac if fl>1];K.ac.clear()
         K.age.update({q:age_ for q in range(t0_,len(K.tiles))});HM.append((*o[i],top+org,max(l,w)/2))
     dp=(B_-A)/np.linalg.norm(B_-A);dn=np.array([-dp[1],dp[0]]);FL=flue(K,A,dp,dn,((92,-14,.75),(176,31,1.05),(232,22,1.5),(128,-33,.8),(262,-46,1.7)));backs(K);ward.stains(K);SH_=ward.sheds(K,(o,U,L,W),A,dp,dn,frame);frame(EX0)
     K.alias={};K.sagk=0.;print('houses',len(HM),'flat',nf);wuhua(K);frame(EX0);K.lamps=[]
@@ -363,7 +363,8 @@ def roof_shot():
     for _ in range(46): i,j=r.integers(0,len(h),2);d=np.hypot(*(h[i,:2]-h[j,:2])); d<48 and d>9 and Lw.append((h[i,:3]-[0,0,1.2],h[j,:3]-[0,0,1.2]))
     if Lw: wires(Lw,0,sag=.6)
     skyline(A,dp,dn)
-    apply(vis=E_('LV',2300),H=E_('LH',56),gain=E_('LG',.85),patch=.62,glow=E_('LW',.85));smoke(FL+[(*(A+dp*330+dn*40),float(ground(*(A+dp*330+dn*40)))+6.5,2.1,A+dp*30)]);n1=f.noise1;tree_=cKDTree(P[:,:2]);S=np.linspace(-20,190,211);d=(B_-A)/np.linalg.norm(B_-A);nn=np.array([-d[1],d[0]]);prof=[]
+    tx=np.random.default_rng(3).uniform(-150,150,(900,2))+c0;LAY=(*[float(q) for q in np.linalg.lstsq(np.c_[tx,np.ones(900)],np.asarray(ground(tx[:,0],tx[:,1])).ravel(),rcond=None)[0]],E_('MH',3.4),E_('MV',560.),.75) if E_('MV',560.) else None;print('ground plane',LAY)
+    apply(lay=LAY,vis=E_('LV',2300),H=E_('LH',56),gain=E_('LG',.85),patch=.62,glow=E_('LW',.85),skip={m.name for m in bpy.data.materials if m.name.startswith('k_drip')});ward.hazed();smoke(FL+[(*(A+dp*330+dn*40),float(ground(*(A+dp*330+dn*40)))+6.5,2.1,A+dp*30)]);n1=f.noise1;tree_=cKDTree(P[:,:2]);S=np.linspace(-20,190,211);d=(B_-A)/np.linalg.norm(B_-A);nn=np.array([-d[1],d[0]]);prof=[]
     for s in S: k=tree_.query_ball_point(A+d*s,4.2);prof.append(max([P[k,2].max()] if k else [float(ground(*(A+d*s)))+3.]))
     prof=np.array(prof);env=np.maximum.reduce([np.roll(prof,-j) for j in range(-2,6)]);w=np.hanning(23)[1:-1];env=np.convolve(np.pad(env,10,'edge'),w/w.sum(),'valid')
     # the long version goes on where the first four seconds ended: slower, a flock of pigeons goes up from a ridge ahead and wheels through the light, the head follows it round
@@ -400,7 +401,7 @@ def roof_shot():
                 for q_ in [q_ for q_ in PP[-1].acc if q_[0]=='hat'] if rq.random()<.8 else []: PP[-1].acc.remove(q_);bpy.data.objects.remove(q_[1])
             if g_>=3: break
     print('about in the lanes',len(seen),'groups',len(PP))
-    had={m.name for m in bpy.data.materials if m.use_nodes and m.name.startswith('smoke')};apply(vis=E_('LV',2300),H=E_('LH',56),gain=E_('LG',.85),patch=.62,glow=E_('LW',.85),skip=had)               # pigeons and people stand in the same air as the houses
+    had={m.name for m in bpy.data.materials if m.use_nodes and m.name.startswith(('smoke','k_drip'))};apply(lay=LAY,vis=E_('LV',2300),H=E_('LH',56),gain=E_('LG',.85),patch=.62,glow=E_('LW',.85),skip=had)               # pigeons and people stand in the same air as the houses
     def upd(t):
         folk(t);birds.flap(PG,pv,t,pig,PS)
     folk=lambda t:[p.update(t,(lambda x,y,z_=p.zf:z_) if hasattr(p,'zf') else (lambda x,y:float(ground(x,y))+.34)) for p in PP]

@@ -7,7 +7,13 @@ def m_drip():
     """what runs off a sill or a leaking eave: soot and rust drawn down in threads, dark at the top, gone within a metre or two"""
     g=NT('k_drip');M=g.math;P=g('NewGeometry').outputs['Position'];v=g('SeparateXYZ',Vector=g('TexCoord').outputs['UV']).outputs[1];th=g.ramp(g.noise(g.scale(P,(13.,13.,.55)),1.,6,.72),.44,.70);fi=g.ramp(g.noise(g.scale(P,(46.,46.,.9)),1.,3,.6),.42,.70);ln=g.ramp(M('ADD',v,M('MULTIPLY',M('SUBTRACT',g.noise(g.scale(P,(5.,5.,.05)),1.,3,.7),.5),1.5)),1.,.15)
     a=M('MULTIPLY',M('MULTIPLY',M('ADD',M('MULTIPLY',th,.60),M('MULTIPLY',fi,.28)),ln),M('MULTIPLY',g.ramp(v,0.,.04),.80),clamp=True);b=g('BsdfDiffuse',Color=g.mix(g.noise(P,.9,3),(.040,.037,.032),(.085,.060,.036)));t=g('BsdfTransparent');m=g('MixShader');g.put(m.inputs[0],a);g.put(m.inputs[1],t);g.put(m.inputs[2],b);return g.done(m)
-MORE=dict(drip=m_drip,oldw=lambda:m_wood('k_oldw',(.62,.56,.48),v=1.25),gwood=lambda:m_wood('k_gwood',(.20,.36,.30)),ywood=lambda:m_wood('k_ywood',(.62,.44,.25)),alu=lambda:m_plain_('k_alu',(.36,.37,.37),.42))
+def hazed():
+    """stains stand in the same air as the wall behind them: the haze goes onto the stain, not onto the clear part of the film that carries it"""
+    G=next(n.node_tree for m in bpy.data.materials if m.use_nodes for n in m.node_tree.nodes if n.name=='air' and n.type=='GROUP')
+    for m in bpy.data.materials:
+        if m.name.startswith('k_drip') and m.use_nodes and 'air' not in [n.name for n in m.node_tree.nodes]:
+            t=m.node_tree;x=next(n for n in t.nodes if n.type=='MIX_SHADER');f=x.inputs[2].links[0].from_socket;n=t.nodes.new('ShaderNodeGroup');n.node_tree=G;n.name='air';t.links.new(f,n.inputs[0]);t.links.new(n.outputs[0],x.inputs[2])
+MORE=dict(drip=m_drip,mortd=lambda:scan('k_mortd','concrete_moss',1.1,sat=.55,val=.30,bump=1.5),oldw=lambda:m_wood('k_oldw',(.62,.56,.48),v=1.25),gwood=lambda:m_wood('k_gwood',(.20,.36,.30)),ywood=lambda:m_wood('k_ywood',(.62,.44,.25)),alu=lambda:m_plain_('k_alu',(.36,.37,.37),.42))
 class Ward(Kit):
     style=0;plain=False;sr=np.random.default_rng(61)
     def family(s):

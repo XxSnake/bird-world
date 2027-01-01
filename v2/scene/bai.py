@@ -49,7 +49,7 @@ class Kit:
         s.add(m,w,u)
     def beam(s,m,s0,s1,n0,n1,za,zb):
         """a box whose two ends stand at different heights: za,zb = (bottom, top) at s0 and at s1"""
-        b0=len(s.B[m][0]) if m in s.B else 0;s.box(m,s0,s1,n0,n1,0.,1.);w=s.B[m][0][-1];e,f=(za,zb) if s0<=s1 else (zb,za);k=np.array([(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6,7),(3,2,1,0)]);at=np.array([0,1,1,0,0,1,1,0]);tp=np.array([0,0,0,0,1,1,1,1]);z=np.where(at==0,np.where(tp==0,e[0],e[1]),np.where(tp==0,f[0],f[1]))[k].ravel()
+        m=s.alias.get(m,m);s.box(m,s0,s1,n0,n1,0.,1.);w=s.B[m][0][-1];e,f=(za,zb) if s0<=s1 else (zb,za);k=np.array([(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6,7),(3,2,1,0)]);at=np.array([0,1,1,0,0,1,1,0]);tp=np.array([0,0,0,0,1,1,1,1]);z=np.where(at==0,np.where(tp==0,e[0],e[1]),np.where(tp==0,f[0],f[1]))[k].ravel()
         if s.sg<0: z=z[np.arange(24).reshape(6,4)[:,::-1].ravel()]
         w[:,2]=z+s.org
     def tri(s,m,p):
