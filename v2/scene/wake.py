@@ -29,7 +29,7 @@ def wake_shot(home=False):
     for q in P:
         if max(float(np.dot(q.path(q.speed*t_)[0] if q.path else q.at,EX)) for t_ in(0.,3.,6.))<S0-24: far.append(q);continue
         [bpy.data.objects.remove(x[1]) for x in getattr(q,'acc',None) or []];bpy.data.objects.remove(q.o)
-    P=far;r_=np.random.default_rng(61);polish.wires();polish.company(P,EX,EN)
+    P=far;r_=np.random.default_rng(61);polish.wires();polish.boles();polish.paint();polish.onetree();polish.sober();polish.parties(P,EX,EN);polish.company(P,EX,EN)
     if LITE[0]:                                                                              # eyes down: nobody of them is ever in the picture
         for q in P: [bpy.data.objects.remove(x[1]) for x in getattr(q,'acc',None) or []];bpy.data.objects.remove(q.o)
         P=[];people._D.clear();__import__('gc').collect();[bpy.data.meshes.remove(m) for m in list(bpy.data.meshes) if not m.users];[bpy.data.images.remove(m) for m in list(bpy.data.images) if not m.users]

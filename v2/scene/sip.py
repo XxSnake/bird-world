@@ -43,14 +43,21 @@ class Pool:
         s.o.data.vertices.foreach_set('co',s.pts(t).astype('f4').ravel());s.o.data.update()
         for n in bpy.data.materials['pool'].node_tree.nodes:
             if n.name.startswith('W4'): n.inputs['W'].default_value=t*.35
+def worn(g,p,n,n2,b):
+    """what people and seasons did to the lawn: a path trodden along the water, bare earth round it, straw-coloured and dark green quarters"""
+    s=g('SeparateXYZ',Vector=p);X,Y=s.outputs[0],s.outputs[1];M=lambda o,a,c=None:g.math(o,a,c) if c is not None else g.math(o,a)
+    b=g.mix(g.ramp(g.noise(p,.09,4,.6),.42,.62),b,g.mix(n2,(.035,.050,.016),(.075,.082,.026)));b=g.mix(g.ramp(g.noise(g.scale(p,(1.,1.,1.)),.055,3,.6),.50,.66),b,g.mix(n2,(.16,.125,.060),(.25,.20,.100)))
+    w=M('ADD',M('MULTIPLY',M('SINE',M('MULTIPLY',Y,.11)),1.3),M('MULTIPLY',n,1.6));d=M('ABSOLUTE',M('ADD',M('SUBTRACT',X,POOL[0]-7.2),w));return g.mix(g.ramp(M('ADD',d,M('MULTIPLY',n2,.9)),.75,1.45),g.mix(n2,(.20,.165,.110),(.31,.265,.185)),b)
 def bank(lv):
     """lawn, a flagged path and the granite edge; it meets the ground of the slope outside the excavation"""
     x=np.unique(np.r_[np.arange(HOLE[0]-22,HOLE[2]+22.1,2.),POOL[0]-.45,POOL[2]+.45,POOL[0],POOL[2]]);y=np.unique(np.r_[np.arange(HOLE[1]-22,HOLE[3]+22.1,2.),POOL[1]-.45,POOL[3]+.45,POOL[1],POOL[3]]);X,Y=np.meshgrid(x,y);d=np.maximum(np.maximum(POOL[0]-X,X-POOL[2]),np.maximum(POOL[1]-Y,Y-POOL[3])).ravel();z=np.full(X.size,lv) if NEAR else ground(X.ravel(),Y.ravel());k=ease_(d,5.,20.);Z=(lv+.02)*(1-k)+(z+.10)*k;w=len(x);i=np.arange(X.size).reshape(X.shape);F=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4);c=np.stack([X.ravel(),Y.ravel()],1)[F].mean(1);F=F[~inpool(c[:,0],c[:,1])]
-    g=NT('bank');p=g('NewGeometry').outputs['Position'];n=g.noise(p,.35,5,.65);n2=g.noise(p,9.,4,.7);b=g.mix(n,(.050,.062,.018),(.120,.105,.040));b=g.mix(g.ramp(n2,.5,.72),b,(.15,.12,.055));mesh('bank',np.c_[c0(X),c0(Y),Z],F,g.done(g('BsdfPrincipled',Base_Color=b,Roughness=.95,Normal=g.bump(n2,.05))))
+    g=NT('bank');p=g('NewGeometry').outputs['Position'];n=g.noise(p,.35,5,.65);n2=g.noise(p,9.,4,.7);b=g.mix(n,(.050,.062,.018),(.120,.105,.040));b=g.mix(g.ramp(n2,.5,.72),b,(.15,.12,.055));b=b if NEAR else worn(g,p,n,n2,b);mesh('bank',np.c_[c0(X),c0(Y),Z],F,g.done(g('BsdfPrincipled',Base_Color=b,Roughness=.95,Normal=g.bump(n2,.05))))
     V=[];Q=[];r=np.random.default_rng(6);x0,y0,x1,y1=POOL
     def slab(a,b,c_,d_): h=lv+.026+r.uniform(-.002,.002);n_=len(V)*8;V.append([(a,b,lv-.5),(c_,b,lv-.5),(c_,d_,lv-.5),(a,d_,lv-.5),(a,b,h),(c_,b,h),(c_,d_,h),(a,d_,h)]);Q.extend([[n_+j for j in q] for q in((4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7))])
-    for a in np.arange(x0-.45,x1+.45,1.2): slab(a+.003,y0-.45,min(a+1.197,x1+.45),y0);slab(a+.003,y1,min(a+1.197,x1+.45),y1+.45)
-    for b in np.arange(y0,y1,1.2): slab(x0-.45,b+.003,x0,min(b+1.197,y1));slab(x1,b+.003,x1+.45,min(b+1.197,y1))
+    for a in np.arange(x0-.45,x1+.45,1.2) if NEAR else (): slab(a+.003,y0-.45,min(a+1.197,x1+.45),y0);slab(a+.003,y1,min(a+1.197,x1+.45),y1+.45)
+    for b in np.arange(y0,y1,1.2):
+        if NEAR: slab(x0-.45,b+.003,x0,min(b+1.197,y1))
+        slab(x1,b+.003,x1+.45,min(b+1.197,y1))
     from bai import scan;g=NT('granite');p=g('NewGeometry').outputs['Position'];n=g.noise(p,90.,5,.7);n2=g.noise(p,3.,4,.6);mesh('coping',np.array(V).reshape(-1,3),Q,g.done(g('BsdfPrincipled',Base_Color=g.mix(1.,g.mix(n,(.23,.22,.20),(.44,.42,.39)),g.mix(n2,(.6,.6,.56),(1.1,1.08,1.03)),'MULTIPLY'),Roughness=.8,Normal=g.bump(n,.004))))
 ease_=lambda x,a,b:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1));c0=lambda q:np.asarray(q).ravel()
 def glow(objs,e,az):
@@ -94,10 +101,10 @@ def meadow(lv,n=52000):
         dry=(r.random((nb,1,1))<.42)*1.;col=(np.array([.060,.088,.022])*(1-dry)+np.array([.25,.19,.085])*dry)*(.55+.60*u[...,None])*r.uniform(.75,1.25,(nb,1,1));col=np.repeat(col[:,:,None],2,2).reshape(-1,3).clip(0,1);PR.append(mesh(f'sward{j}',V,F,mt,col=col[F]))
     x=POOL[0]-.55-48*r.random(n)**1.25;y=r.uniform(POOL[1]-14,POOL[3]+20,n);dn=np.sin(x*.21+1.7*np.sin(y*.11))+np.sin(y*.17+x*.07)+r.normal(0,.5,n);k=dn>-1.3;x,y,dn=x[k],y[k],dn[k];dd=np.maximum(np.maximum(POOL[0]-x,x-POOL[2]),np.maximum(POOL[1]-y,y-POOL[3]));e=ease_(dd,5.,20.);z=(lv+.02)*(1-e)+(ground(x,y)+.10)*e-.012;w=np.where(dd<1.4,r.choice(5,len(x),p=[.15,.2,.1,.25,.3]),r.choice(5,len(x),p=[.34,.33,.25,.06,.02]))
     for j in range(5): k=w==j;instances(PR[j],np.stack([x[k],y[k],z[k]],1),r.random(k.sum())*6.283,r.lognormal(0,.22,k.sum())*1.15,f'sw{j}',tilt=.10,rng=r)
-    n=9000;y=r.uniform(POOL[1]-2,POOL[3]+2,n);k=np.sin(y*.9+2*np.sin(y*.31))+np.sin(y*.23+1)+r.normal(0,.7,n)>-.95;y=y[k];n=len(y);x=POOL[0]-.38-np.abs(r.normal(0,1.2,n))+(r.random(n)<.10)*r.uniform(0,.7,n)*(np.sin(y*.47+2)>.1);P_=np.stack([x,y,np.full(n,lv-.01)],1);w=r.random(n)<.6
+    n=9000;y=r.uniform(POOL[1]-2,POOL[3]+2,n);k=np.sin(y*.9+2*np.sin(y*.31))+np.sin(y*.23+1)+r.normal(0,.7,n)>-.95;y=y[k];n=len(y);x=POOL[0]+np.maximum(__import__('shore').wob(y-POOL[1],0.),.1)*r.uniform(-.2,1.1,n)-np.abs(r.normal(0,1.0,n));P_=np.stack([x,y,np.full(n,lv-.01)],1);w=r.random(n)<.6
     for j,q in((4,w),(3,~w)): instances(PR[j],P_[q],r.random(q.sum())*6.283,(r.lognormal(.72,.50,q.sum())*(1+.45*np.sin(y[q]*.61+1.3*np.sin(y[q]*.17)))).clip(.5,6.),f'sedge{j}',tilt=.22,rng=r)
     m=64;x=POOL[0]-r.uniform(9,40,m);y=r.uniform(POOL[1]-8,POOL[3]+14,m);k=np.sin(y*.21)+r.normal(0,.6,m)>-.1;x,y=x[k],y[k];plant(x,y,r.lognormal(-.10,.42,len(x)).clip(.45,2.1),dict(ever0=.34,ever1=.26,ever3=.28,rust0=.08,gold0=.04),33,'hedge',tilt=.08)
-    m=230;x=POOL[0]-r.uniform(19.,27.,m)-3.*(r.random(m)<.3);y=r.uniform(POOL[1]-34,POOL[3]+34,m);k=np.sin(y*.17+1.)+np.sin(y*.071)+r.normal(0,.5,m)>-1.05;x,y=x[k],y[k];plant(x,y,r.lognormal(.66,.30,len(x)).clip(1.0,3.6),dict(ever0=.30,ever1=.24,ever2=.12,ever3=.24,rust0=.06,gold0=.04),34,'shrubs',tilt=.08);print('lawn')
+    m=230;x=POOL[0]-r.uniform(19.,27.,m)-3.*(r.random(m)<.3);y=r.uniform(POOL[1]-34,POOL[3]+34,m);k=np.sin(y*.17+1.)+np.sin(y*.071)+r.normal(0,.5,m)>-1.05;x,y=x[k],y[k];plant(x,y,r.lognormal(.66,.30,len(x)).clip(1.0,3.6),dict(ever0=.30,ever1=.24,ever2=.12,ever3=.24,rust0=.06,gold0=.04),34,'shrubs',tilt=.08);__import__('shore').lips(POOL,lv);print('lawn')
 def floaters(lv,n=46):
     """a few ginkgo leaves the wind has carried over: thin boats, dry above, held flat by the water"""
     from litter import dry_fans
@@ -131,7 +138,7 @@ def sip_shot():
             q=(int(a//4.4),int(b//4.4))
             if q not in cells: cells.add(q);kk.append(i)
         x,y=x[kk],y[kk];print('temple trees',len(x));plant(x,y,np.clip(rng.lognormal(2.0,.40,len(x)),2.5,19),dict(ever0=.11,ever1=.13,ever2=.08,ever3=.10,ever4=.09,ever5=.08,cyp0=.07,cyp1=.08,cyp2=.05,pine0=.03,pine1=.03,euc0=.03,euc1=.03,gold0=.03,gold1=.03,rust0=.03),5,'temple',tilt=.09);__import__('cypress').renew();forest((-4200,-300,-1500,3600),1/150.)
-        plant(GP[:,0],GP[:,1],np.array([11.5,9.,12.5,8.2,12.,9.4,10.8]),dict(gold0=.5,gold1=.5),22,'bankgold',tilt=.05)                              # a few ginkgos and bare trees along the far bank: early winter has reached them at different times
+        plant(GP[:,0],GP[:,1],np.array([11.5,9.,12.5,8.2,12.,9.4,10.8]),dict(gold0=.5,gold1=.5),22,'bankgold',tilt=.05);__import__('shore').fallen(GP-FW*3.,lambda u_,w_:(lambda e_:(lv+.02)*(1-e_)+(ground(u_,w_)+.10)*e_)(ease_(np.maximum(np.maximum(POOL[0]-u_,u_-POOL[2]),np.maximum(POOL[1]-w_,w_-POOL[3])),5.,20.)))                              # a few ginkgos and bare trees along the far bank: early winter has reached them at different times
         from air import plants
         for j,nm in enumerate(('bare0','skel1')): o=plants([nm])[nm];H=max(v_[2] for v_ in o.bound_box);q=BP[j::2];instances(o,np.c_[q,ground(q[:,0],q[:,1])-.1],rng.random(len(q))*6.28,np.array([8.5,10.5])/H,'bankbare'+nm,.05,rng)
     else: PP=[]
@@ -156,4 +163,4 @@ def sip_shot():
             if o is not None: o.location=w_
         if LF is not None: pool.carry(LF,LF['k'],t,w_)
         UP.energy=E_('GE',5.)*(1+(.30*math.sin(t*47)+.22*math.sin(t*71+1))*ease(t,TP,TP+.05)*math.exp(-max(t-TP,0)*1.3));[p.update(t,foot) for p in PP]
-    NEAR or apply(vis=E_('LV',12500),H=420,gain=.8,glow=.5);return f.Shot(cam,look,38.,lambda t:float(R_(t))+.010*n1(t,7,.6),upd,dof=(foc,fn),dur=5.8,shut=.45,zoom=lz,own=OW)
+    NEAR or apply(vis=E_('LV',12500),H=420,gain=.72,glow=E_('GW',.36));return f.Shot(cam,look,38.,lambda t:float(R_(t))+.010*n1(t,7,.6),upd,dof=(foc,fn),dur=5.8,shut=.45,zoom=lz,own=OW)

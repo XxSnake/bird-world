@@ -25,7 +25,7 @@ def avenue_shot():
         s_=max(float(np.dot(q.path(q.speed*t_)[0] if q.path else q.at,EX)) for t_ in(0.,2.6,5.2))
         if s_<S0-E_('PD',15): far.append(q);continue
         [bpy.data.objects.remove(x[1]) for x in getattr(q,'acc',None) or []];bpy.data.objects.remove(q.o)
-    P=far;print('crowd',len(P));polish.wires();polish.company(P,EX,EN)
+    P=far;print('crowd',len(P));polish.wires();polish.boles();polish.paint();polish.onetree();polish.sober();polish.parties(P,EX,EN);polish.company(P,EX,EN)
     for q in P:                                                                              # nobody needs a parasol in December
         for x in q.acc:
             if x[0]=='parasol': bpy.data.objects.remove(x[1])
