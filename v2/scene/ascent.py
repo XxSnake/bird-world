@@ -322,6 +322,7 @@ def tufts(v,live,k,r,part,reach=.13):
     if part<=0 or not len(live): return v
     from scipy.spatial import cKDTree
     v=v.copy();b=v[live,k-4];S,i=np.unique(b.round(4),axis=0,return_inverse=True);i=i.ravel();stay=r.random(len(S))>part;d,j=cKDTree(S[stay]).query(S);to=np.where((d<reach)[:,None],S[stay][j],S);v[live]+=(to-S)[i][:,None].astype(v.dtype);print('tufts',len(S),'->',len(np.unique(to,axis=0)));return v
+NOTCH=[0]                                                                                    # how many gaps a crown has where a limb is missing or the wind has been through
 def spurs(names,k=13,size=.62,both=.9,seed=6,stalk=True,tuft=None):
     """fans at the size a botanist measures (6-7 cm across), two to a short shoot; the vertices thin() has collapsed are left behind"""
     for i,nm in enumerate(names):
@@ -329,7 +330,9 @@ def spurs(names,k=13,size=.62,both=.9,seed=6,stalk=True,tuft=None):
         if old is None or old.get('spur'): continue
         r=np.random.default_rng(seed+i);g=lambda c,a,n,t:(lambda q:(c.foreach_get(a,q),q)[1])(np.empty(n,t));v=g(old.vertices,'co',len(old.vertices)*3,'f4').reshape(-1,k,3);n=len(v);ls=g(old.loops,'vertex_index',len(old.loops),'i4');nl=len(ls)//n;od=(np.argsort(ls[::3]//k,kind='stable')[:,None]*3+np.arange(3)).ravel();ls=ls[od];assert len(ls)%n==0 and (ls.reshape(n,nl)//k==np.arange(n)[:,None]).all()
         uv=g(old.uv_layers[0].data,'uv',len(ls)*2,'f4').reshape(-1,2)[od].reshape(n,nl,2);co=g(old.color_attributes[0].data,'color',len(ls)*4,'f4').reshape(-1,4)[od].reshape(n,nl,4) if old.color_attributes else None;ls=ls.reshape(n,nl)%k
-        live=np.where(np.ptp(v,axis=1).max(1)>1e-4)[0];v=tufts(v,live,k,r,float(os.environ.get('TUFT',.5)) if tuft is None else tuft);b=v[:,k-4:k-3];d=v-b;two=live[r.random(len(live))<both];ax=r.normal(size=(len(two),3));ax/=np.linalg.norm(ax,axis=1,keepdims=True);a=r.uniform(.7,2.2,len(two))[:,None,None];x=d[two];kx=np.cross(ax[:,None],x);kk=(x*ax[:,None]).sum(2,keepdims=True)*ax[:,None];y=x*np.cos(a)+kx*np.sin(a)+kk*(1-np.cos(a))
+        live=np.where(np.ptp(v,axis=1).max(1)>1e-4)[0]
+        if NOTCH[0]: b0=v[live,k-4];H_=np.ptp(b0[:,2]);cn=b0[r.choice(len(b0),NOTCH[0])];rd=H_*r.uniform(.045,.12,NOTCH[0]);ins=(np.linalg.norm((b0[:,None]-cn[None])*[1,1,.8],axis=2)<rd[None]).any(1);live=live[~(ins&(r.random(len(live))>.10))]
+        v=tufts(v,live,k,r,float(os.environ.get('TUFT',.5)) if tuft is None else tuft);b=v[:,k-4:k-3];d=v-b;two=live[r.random(len(live))<both];ax=r.normal(size=(len(two),3));ax/=np.linalg.norm(ax,axis=1,keepdims=True);a=r.uniform(.7,2.2,len(two))[:,None,None];x=d[two];kx=np.cross(ax[:,None],x);kk=(x*ax[:,None]).sum(2,keepdims=True)*ax[:,None];y=x*np.cos(a)+kx*np.sin(a)+kk*(1-np.cos(a))
         V=np.concatenate([b[live]+d[live]*size*np.exp(r.normal(-.10,.33,len(live))).clip(.36,1.7)[:,None,None],b[two]+y*size*np.exp(r.normal(-.24,.34,len(two))).clip(.32,1.5)[:,None,None]]);sel=np.r_[live,two];m=len(V);V=fan(V,r,k) if k==13 else V;L=(ls[sel]+np.arange(m)[:,None]*k).reshape(-1,3)
         T_=[tuple(q) for q in ls[0].reshape(-1,3)];F_=[(0,1,5),(0,5,6),(0,6,2),(0,2,7),(0,7,8),(0,8,4)]+([(9,10,11)] if stalk else [])            # a fan with the notch in its middle needs six facets, not nine
         cu={int(q):uv[:,int(np.where(ls[0]==q)[0][0])] for q in range(k) if (ls[0]==q).any()};cc={q:co[:,int(np.where(ls[0]==q)[0][0])] for q in cu} if co is not None else None

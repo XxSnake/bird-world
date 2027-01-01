@@ -2,7 +2,7 @@
 import sys;sys.path.insert(0,'/home/user/bird-world/v2/scene');from lib import *
 import bird,os
 a=[q for q in sys.argv[1:] if '=' not in q];V=dict(q.split('=') for q in sys.argv[1:] if '=' in q);E=lambda k,d:float(V.get(k,d));reset();sky('syferfontein_18d_clear_puresky',E('LA',226))
-R=.0035;fz=math.radians(E('FZ',205.));fw,up=np.array([math.sin(fz),math.cos(fz),0]),np.array([0,0,1.]);sd=np.cross(fw,up);T=np.zeros(3)             # the way the bird faces in the film
+R=E('R',.0060);fz=math.radians(E('FZ',205.));fw,up=np.array([math.sin(fz),math.cos(fz),0]),np.array([0,0,1.]);sd=np.cross(fw,up);T=np.zeros(3)             # the way the bird faces in the film
 v,f,c=bird.feet(T,fw,up,sd,R,lift=(E('L0',0),E('L1',0)));bird.mesh('feet',v,f,bird.skin(),col=c[f],smooth=True)
 import perch;P_,KN=perch.twig(T,sd,R)
 if E('PL',1):
