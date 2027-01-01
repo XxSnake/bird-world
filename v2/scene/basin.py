@@ -143,12 +143,15 @@ def buildings(cx,cy,rad,seed=4,skip=None):
         i=k[rng.random(len(k))<.45];m=len(i);box(i,(hl[i]-1.4)*rng.uniform(-1,1,m),(hw[i]-1.4)*rng.uniform(-1,1,m),top[i]-.4,rng.uniform(.5,1.1,m),rng.uniform(.4,.7,m),rng.uniform(.4,1.5,m),np.where(rng.random((m,1))<.5,[[.55,.56,.58]],[[.07,.09,.13]])*rng.uniform(.6,1.2,(m,1)))
     ob=mesh('buildings',np.concatenate(vs),np.concatenate(fs),[m_roof(),m_wall(),m_flat(),m_flat()],uv=np.concatenate(uvs),col=np.concatenate(cs),fmat=np.concatenate(ms));print('buildings',n,'faces',len(ob.data.polygons));return x,y,area
 MIX=dict(ever0=.19,ever1=.15,ever2=.20,ever3=.17,cyp0=.05,cyp1=.03,cyp2=.05,pine0=.03,pine1=.04,gold0=.035,rust0=.025)
-def plant(x,y,h,mix=MIX,seed=1,name='gv',sink=.15,z=None,tilt=.05):
+def plant(x,y,h,mix=MIX,seed=1,name='gv',sink=.15,z=None,tilt=.05,full=False):
     """closed-crown library trees at given spots and heights; species follow slow patches, so neighbours tend to be alike"""
     import trees2;rng=np.random.default_rng(seed);x,y,h=[np.asarray(q,'f8') for q in(x,y,h)];z=ground(x,y) if z is None else z;N=list(mix);p=np.cumsum([mix[n] for n in N]);p/=p[-1];u=(.5+.5*np.sin(x/47+2.3*np.sin(y/71+seed))*np.cos(y/39+1.7*np.sin(x/83))+.35*rng.normal(size=len(x)))%1.;w=np.searchsorted(p,u).clip(0,len(N)-1);T=trees2.grab(N)
     for j,n in enumerate(N):
         o=T[n];H=max(v[2] for v in o.bound_box);k=w==j
-        if k.any(): instances(o,np.stack([x[k],y[k],z[k]-sink],1),rng.random(k.sum())*6.283,h[k]/H,f'{name}_{n}_{seed}',tilt,rng)
+        if k.any():
+            a_=rng.random(k.sum())*6.283;instances(o,np.stack([x[k],y[k],z[k]-sink],1),a_,h[k]/H,f'{name}_{n}_{seed}',tilt,rng)
+            if full:                                                                         # a closed crown: the same foliage again, turned, a little lower - against the sky one layer of it was all sprigs
+                for w_,(tu,sm) in enumerate(((2.4,.93),(4.4,.82))): c_=o.copy();bpy.context.scene.collection.objects.link(c_);instances(c_,np.stack([x[k],y[k],z[k]-sink],1),a_+tu,h[k]/H*sm,f'{name}{w_}_{n}_{seed}',tilt,rng)
         else: bpy.data.objects.remove(o)
 def trees(cx,cy,rad,dens=1/95.,seed=9,protos=None,skip=None,mix=MIX,hm=1.75):
     """trees and thickets wherever the satellite saw green on the plain, clumped, kept off the footprints and roads"""

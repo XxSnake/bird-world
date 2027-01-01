@@ -34,10 +34,10 @@ def group(vis,H,z0,sun,hz,gain,patch=0.,glow=0.,bank=None,val=0.,mist=None,belt=
         c0=M('ADD',bh,M('MULTIPLY',M('SUBTRACT',slow,.5),bw*5.));u=M('DIVIDE',M('SUBTRACT',M('ADD',z,M('MULTIPLY',M('SUBTRACT',tear,.5),bw*2.6)),c0),bw_);up=M('EXPONENT',M('MULTIPLY',M('MULTIPLY',u,u),-1.));dn=M('EXPONENT',M('MULTIPLY',M('MULTIPLY',u,u),-3.2));body=M('ADD',M('MULTIPLY',up,M('GREATER_THAN',u,0.)),M('MULTIPLY',dn,M('LESS_THAN',u,0.0001)))
         den=M('MULTIPLY',M('MULTIPLY',body,g.ramp(M('ADD',M('MULTIPLY',tear,.65),M('MULTIPLY',wisp,.35)),.40,.66)),g.ramp(slow,.40,.56,.0,1.));tb=M('SUBTRACT',1.,M('EXPONENT',M('MULTIPLY',den,-bd)));eb=g('Emission',Color=g.mix(g.ramp(den,.1,.9),(.80,.88,1.),(1.,.97,.92)),Strength=bb);mb=g('MixShader');t.links.new(M('MULTIPLY',M('MULTIPLY',tb,see),M('GREATER_THAN',L,900.)),mb.inputs[0]);t.links.new(src,mb.inputs[1]);t.links.new(eb.outputs[0],mb.inputs[2]);src=mb.outputs[0]
     m=g('MixShader');t.links.new(f,m.inputs[0]);t.links.new(src,m.inputs[1]);t.links.new(em.outputs[0],m.inputs[2]);t.links.new(m.outputs[0],O.inputs[0]);return t
-def apply(vis=30000.,H=1100.,z0=-65.,gain=.8,patch=0.,glow=0.,bank=None,val=0.,mist=None,belt=None):
+def apply(vis=30000.,H=1100.,z0=-65.,gain=.8,patch=0.,glow=0.,bank=None,val=0.,mist=None,belt=None,skip=()):
     G=group(vis,H,z0,(SUN['az'],SUN['el']),horizon(SKY['name'],SKY['u']),gain*SKY['k'],patch,glow,bank,val,mist,belt)
     for m in bpy.data.materials:
-        if not m.use_nodes or 'air' in [n.name for n in m.node_tree.nodes]: continue
+        if m.name in skip or not m.use_nodes or 'air' in [n.name for n in m.node_tree.nodes]: continue
         for o in [n for n in m.node_tree.nodes if n.type=='OUTPUT_MATERIAL']:
             l=o.inputs[0].links
             if not l: continue

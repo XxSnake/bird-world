@@ -30,7 +30,7 @@ class Kit:
         for k,f_ in s.more.items(): s.M[k]=f_()
         if s.endvar: s.M['mort']=scan('k_mort','grey_plaster_02',.9,sat=.5,val=.36,bump=1.5);s.M['brick']=scan('k_brickN','castle_wall_slates',2.1,sat=.45,val=.80,notile=True,wet=.7)
     more={}                                                                                  # further materials a shot wants: name -> function that builds it
-    alias={}
+    alias={};smooth_eaves=False
     def add(s,m,q,uv):
         m=s.alias.get(m,m);s.B.setdefault(m,([],[],[]));b=s.B[m];b[0].append(q);b[1].append(uv);b[2].append(len(q)//4)
     def box(s,m,s0,s1,n0,n1,z0,z1):
@@ -52,6 +52,12 @@ class Kit:
     def fascia(s,s0,s1,nl,nh,zl,lift):
         """the board behind the drip tiles rises with them towards the corners (it used to run on level, and the sky showed between)"""
         e=.1 if nh>nl else -.1;g=np.array([0,1]) if not lift else np.array([0,.03,.07,.12,.2,.8,.88,.93,.97,1.]);f=lambda t:lift*abs(2*t-1)**5
+        if lift and s.smooth_eaves:                                                              # one board bent to the curve: in short level pieces its lower edge was a flight of steps
+            g=np.linspace(0,1,25);g=np.unique(np.r_[0,.5-.5*np.cos(np.pi*g),1]);S=(s0+(s1-s0)*g).clip(s0+.05,s1-.05);n0,n1=sorted((nl+.02*np.sign(e),nl+e*.8));F=f(g)
+            for i in range(len(g)-1):
+                a,b=S[i],S[i+1];za,zb=zl+F[i],zl+F[i+1];lo,hi=-.115,-.03
+                for Q in ([(a,n0,za+lo),(b,n0,zb+lo),(b,n0,zb+hi),(a,n0,za+hi)],[(b,n1,zb+lo),(a,n1,za+lo),(a,n1,za+hi),(b,n1,zb+hi)],[(a,n1,za+lo),(b,n1,zb+lo),(b,n0,zb+lo),(a,n0,za+lo)]): s.tri('dark',Q if s.sg>0 else Q[::-1])
+            return
         for a,b in zip(g[:-1],g[1:]): s.box('dark',max(s0+.05,s0+(s1-s0)*a),min(s1-.05,s0+(s1-s0)*b),nl,nl+e,zl-.14+min(f(a),f(b)),zl-.03+max(f(a),f(b)))
     def slab(s,s0,s1,nl,zl,nh,zh,lift):
         r=s.rng;L=s1-s0;H=math.hypot(nh-nl,zh-zl);nu=max(1,math.ceil(L/1.175-.12));nv=max(1,math.ceil(H/.99-.12));u,v=np.meshgrid((np.arange(nu)+.5)/nu,(np.arange(nv)+.5)/nv);u,v=u.ravel(),v.ravel();mu,mv=min(.5,.5875/L),min(.5,.495/H);u=u.clip(mu,1-mu) if L>1.2 else u;v=v.clip(mv,1-mv*.8) if H>1. else v

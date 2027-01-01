@@ -179,10 +179,12 @@ def clutter(K,o,U,L,W,HM,free,c0,R0,r):
 def aged(g,c,sz,P):
     """what sixty rainy seasons do to a limewashed wall: runs under the eaves, damp climbing from the ground, grey cement repairs, places where the coat has fallen and the mud brick looks out"""
     M=g.math;uv=g('TexCoord').outputs['UV'];mul=lambda c,k,t:g.mix(k,c,g.mix(1.,c,t,'MULTIPLY'));big=g.noise(P,.23,4,.6)
-    c=mul(c,M('MULTIPLY',g.ramp(g.noise(P,.62,6,.72),.575,.592),.85),(.60,.61,.62));c=mul(c,g.ramp(g.noise(g.scale(P,(1.,1.,1.6)),.47,6,.70),.60,.615),(1.30,1.27,1.20))
+    # repairs are laid on with a trowel: squarish fields with torn edges, where a hand could reach, not clouds
+    pv=g('TexVoronoi',_set={'feature':'F1','distance':'CHEBYCHEV'},Vector=g.scale(uv,(.31,.40,1.)),Scale=1.,Randomness=.9);p3=g('SeparateColor',i0=pv.outputs[1]).outputs;jag=M('ADD',pv.outputs[0],M('MULTIPLY',M('SUBTRACT',g.noise(P,4.2,5,.7),.5),.045));rp=M('MULTIPLY',g.ramp(M('SUBTRACT',jag,M('ADD',.12,M('MULTIPLY',p3[1],.20))),.006,-.006),M('GREATER_THAN',p3[0],.80));c=mul(c,M('MULTIPLY',rp,.8),g.mix(p3[2],(.58,.59,.60),(1.18,1.16,1.12)));
+    top=g.ramp(g.noise(g.scale(uv,(5.5,.09,1)),1.,5,.74),.50,.64);c=mul(c,M('MULTIPLY',top,.55),(.56,.56,.54));c=mul(c,g.ramp(g.noise(g.scale(P,(1.,1.,1.6)),.47,6,.70),.60,.615),(1.30,1.27,1.20))
     run=g.ramp(g.noise(g.scale(uv,(2.9,.13,1)),1.,7,.70),.47,.70);c=mul(c,M('MULTIPLY',run,g.ramp(big,.42,.66)),(.52,.52,.50));fine=g.ramp(g.noise(g.scale(uv,(23.,.35,1)),1.,3,.6),.52,.72);c=mul(c,M('MULTIPLY',M('MULTIPLY',fine,.5),g.ramp(g.noise(P,.31,4,.6),.40,.66)),(.60,.60,.59))
     damp=g.ramp(M('ADD',sz.outputs[1],M('MULTIPLY',g.noise(P,1.7,5,.66),-2.6)),1.3,-.5);c=mul(c,damp,(.52,.54,.47))
-    return g.mix(g.ramp(g.noise(g.scale(P,(1.,1.,.8)),1.15,7,.74),.645,.655),c,g.mix(g.noise(P,9.,3),(.17,.125,.085),(.30,.225,.15)))
+    return g.mix(M('MULTIPLY',g.ramp(g.noise(g.scale(P,(1.,1.,.8)),1.15,7,.74),.645,.655),g.ramp(M('ADD',sz.outputs[1],M('MULTIPLY',g.noise(P,.4,3),3.)),4.2,2.4)),c,g.mix(g.noise(P,9.,3),(.17,.125,.085),(.30,.225,.15)))
 def m_pane():
     """old window glass: dark room behind, the sky in front, never quite flat; here and there a curtain, newspaper, a pane that is missing"""
     g=NT('k_pane');M=g.math;P=g('NewGeometry').outputs['Position'];c=g('TexWhiteNoise',Vector=g('VectorMath',_set={'operation':'FLOOR'},i0=g.scale(P,(.45,.45,.45))).outputs[0]);q=g('SeparateColor',i0=c.outputs[1]).outputs;cur=M('MULTIPLY',M('GREATER_THAN',q[0],.52),g.ramp(M('SINE',M('MULTIPLY',g('SeparateXYZ',Vector=P).outputs[0],44.)),-1.,1.,.72,1.));col=g.mix(cur,(.012,.013,.014),g.mix(q[1],(.20,.17,.125),(.33,.33,.31)));col=g.mix(g.ramp(g.noise(P,6.,4,.7),.52,.72),col,(.085,.078,.066))
@@ -221,7 +223,7 @@ def flue(K,A,dp,dn,spots,seed=8):
     frame(EX0);return O
 def skyline(A,dp,dn,seed=19):
     """the edge of the old town is not a row of bare blocks: big trees between them, and on every flat roof a stair hut, a tank, a heater"""
-    r=np.random.default_rng(seed);n=900;a=r.uniform(170,470,n);b=a*np.tan(np.radians(r.uniform(-19,19,n)));p=A+a[:,None]*dp+b[:,None]*dn;k=(np.sin(b/17+2*np.sin(a/41))+np.sin(b/7+a/29)+r.normal(0,.35,n))>.30;p=p[k];g=shapely.from_wkb(np.load(G+'b_wkb.npy',allow_pickle=True));tr=shapely.STRtree(g);hit=np.unique(tr.query(shapely.points(p[:,0],p[:,1]),predicate='dwithin',distance=1.2)[0]);k=np.ones(len(p),bool);k[hit]=False;p=p[k][:170];plant(p[:,0],p[:,1],r.lognormal(2.0,.34,len(p)).clip(4,14.5),dict(ever0=.28,ever1=.16,ever2=.22,ever3=.16,euc0=.05,gold0=.08,rust0=.05),seed,'edge');print('edge trees',len(p))
+    r=np.random.default_rng(seed);n=900;a=r.uniform(170,470,n);b=a*np.tan(np.radians(r.uniform(-19,19,n)));p=A+a[:,None]*dp+b[:,None]*dn;k=(np.sin(b/17+2*np.sin(a/41))+np.sin(b/7+a/29)+r.normal(0,.35,n))>.30;p=p[k];g=shapely.from_wkb(np.load(G+'b_wkb.npy',allow_pickle=True));tr=shapely.STRtree(g);hit=np.unique(tr.query(shapely.points(p[:,0],p[:,1]),predicate='dwithin',distance=1.2)[0]);k=np.ones(len(p),bool);k[hit]=False;p=p[k][:170];plant(p[:,0],p[:,1],r.lognormal(2.0,.34,len(p)).clip(4,14.5),dict(ever0=.30,ever1=.16,ever2=.24,ever3=.18,euc0=.04,gold0=.06,rust0=.02),seed,'edge',full=True);print('edge trees',len(p))
     q=np.load(G+'tex/slabs.npy');u=q[:,:2]-A;k=(u@dp>120)&(u@dp<620)&(np.abs(u@dn)<.42*(u@dp))&(q[:,4]>2.4)&(q[:,5]>2.);q=q[k];V,F=[],[];T=[];Hx=[];nv=0
     for x,y,z,th,l,w in q[:,:6]:
         c,s=math.cos(th),math.sin(th);W=lambda i,j:(x+i*c-j*s,y+i*s+j*c)
@@ -234,7 +236,7 @@ def skyline(A,dp,dn,seed=19):
     if Hx: heaters(np.array(Hx)+[0,0,1.05],r,'sol3')
 def roof_shot():
     import film as f
-    bai.HUE=float(os.environ.get('HU','1.'))
+    bai.HUE=float(os.environ.get('HU','.55'))
     c0=np.array([698.,-434.]);R0=135.;E_=lambda k,d:float(os.environ.get(k,d));sky('hilly_terrain_01_puresky',128);f.basin();import basin as bs;bs.WALL=E_('BW',.72);MX=dict(ever0=.22,ever1=.17,ever2=.22,ever3=.18,euc0=.04,pine1=.03,gold0=.055,rust0=.035);sk=lambda x,y:np.hypot(x-c0[0],y-c0[1])<R0;buildings(1900,-900,3300,skip=sk);trees(1500,-700,2700,mix=MX);forest((9000,-6500,15500,3500),1/900.);o,U,L,W=rects(*c0,R0)
     # long measured blocks are really rows of adjoining houses; open ground inside the wards is really more courtyards
     r_=np.random.default_rng(12);O2,U2,L2,W2_=[],[],[],[]
@@ -252,12 +254,12 @@ def roof_shot():
         if ok: o.append(c_);U.append(u_);L.append(l_);W.append(w_)
     print('measured',n0_,'added',len(o)-n0_);o,U,L,W=[np.array(q) for q in(o,U,L,W)];bai.Kit.more={**bai.Kit.more,'pane':m_pane};K=Kit();K.lan=[];K.flats=[];K.tinf=[];K.sags={};K.acw=[];r=np.random.default_rng(4);K.rng=r;K.sagk_age=True;K.endvar=True
     # each family built, limewashed and repaired in its own decade
-    K.M.update(plaster=scan('k_plasterR','white_plaster_02',2.6,notile=True,wet=.62,val=1.08,sat=.45,extra=aged),plaster2=scan('k_plaster2R','worn_plaster_wall',2.4,notile=True,wet=.45,sat=.55,val=1.05,extra=aged),mort=scan('k_mort','grey_plaster_02',.9,sat=.5,val=.36,bump=1.5),cemf=scan('k_cemf','grey_plaster_02',3.1,notile=True,wet=.85,sat=.4,val=.74,box=True,extra=aged),mud=scan('k_mud','grey_plaster_02',4.1,notile=True,wet=.6,tint=(1.30,1.02,.70),sat=.5,val=.92,extra=aged),cem=scan('k_cem','grey_plaster_02',2.4,notile=True,wet=.5,sat=.35,val=.82,extra=aged),cream=scan('k_cream','plastered_wall_02',2.4,notile=True,wet=.5,tint=(1.04,.98,.86),sat=.6,val=1.0,extra=aged),ash=scan('k_ash','plastered_wall_02',3.3,notile=True,wet=.85,tint=(.93,.95,.96),sat=.35,val=.78,extra=aged),rub=scan('k_rub','medieval_wall_01',2.4,notile=True,sat=.5,val=.8));A_=[({},.30),({'plaster':'cream'},.17),({'plaster':'ash','plaster2':'ash'},.17),({'plaster':'mud','plaster2':'mud','stone':'rub'},.12),({'plaster':'cem','stone':'cem'},.10),({'plaster':'plaster2','stone':'rub'},.14)];A_p=np.array([q[1] for q in A_]);A_p/=A_p.sum();far=np.hypot(o[:,0]-554,o[:,1]+363)>15;A,B_=np.array([586.,-379.]),np.array([752.,-462.]);sol=[];HM=[];nf=0
+    K.M.update(plaster=scan('k_plasterR','white_plaster_02',2.6,notile=True,wet=.62,val=1.08,sat=.45,extra=aged),plaster2=scan('k_plaster2R','grey_plaster_02',3.7,notile=True,wet=.50,sat=.38,val=1.02,extra=aged),mort=scan('k_mort','grey_plaster_02',.9,sat=.5,val=.36,bump=1.5),cemf=scan('k_cemf','grey_plaster_02',3.1,notile=True,wet=.85,sat=.4,val=.74,box=True,extra=aged),mud=scan('k_mud','grey_plaster_02',4.1,notile=True,wet=.6,tint=(1.30,1.02,.70),sat=.5,val=.92,extra=aged),cem=scan('k_cem','grey_plaster_02',2.4,notile=True,wet=.5,sat=.35,val=.82,extra=aged),cream=scan('k_cream','plastered_wall_02',2.4,notile=True,wet=.5,tint=(1.04,.98,.86),sat=.6,val=1.0,extra=aged),ash=scan('k_ash','plastered_wall_02',3.3,notile=True,wet=.85,tint=(.93,.95,.96),sat=.35,val=.78,extra=aged),rub=scan('k_rub','medieval_wall_01',2.4,notile=True,sat=.5,val=.8));A_=[({},.30),({'plaster':'cream'},.17),({'plaster':'ash','plaster2':'ash'},.17),({'plaster':'mud','plaster2':'mud','stone':'rub'},.12),({'plaster':'cem','stone':'cem'},.10),({'plaster':'plaster2','stone':'rub'},.14)];A_p=np.array([q[1] for q in A_]);A_p/=A_p.sum();far=np.hypot(o[:,0]-554,o[:,1]+363)>15;A,B_=np.array([586.,-379.]),np.array([752.,-462.]);sol=[];HM=[];nf=0
     for i in np.where(far&(W>2.4))[0]:
         u=U[i]*(1 if r.random()<.5 else -1);frame(u);K.fr=u.copy();s,n=o[i]@bai.EX,o[i]@bai.EN;l,w=L[i]-.25,min(W[i],11.)-.2;org=float(ground(*o[i]))+.34;ab=B_-A;t=np.clip(((o[i]-A)@ab)/(ab@ab),-.2,1.3);dist=np.linalg.norm(o[i]-A-ab*t);fl=1 if l*w<30 else int(r.choice([1,2,2]))
         K.alias=A_[int(r.choice(len(A_),p=A_p))][0];K.sagk=float(np.clip(r.gamma(1.8,.085),.0,.42)) if l>6 else .03;t0_=len(K.tiles);age_=(float(np.clip([r.normal(.04,.05),r.normal(.90,.09),r.beta(1.6,1.9)][int(r.choice(3,p=[.24,.24,.52]))],0,1)),float(r.beta(1.2,1.6)))
         al_=float((o[i]-A)@ab/np.linalg.norm(ab));bare_=dist<17 and al_<62                  # no bare concrete box right under the first wingbeats
-        if r.random()<.09 and l*w>40 and not bare_: flat_house(K,s-l/2,s+l/2,n-w/2,n+w/2,3.*fl+.2,org,sol);top=3.*fl+1.2;nf+=1
+        if r.random()<.07 and l*w>40 and dist>42: flat_house(K,s-l/2,s+l/2,n-w/2,n+w/2,3.*fl+.2,org,sol);top=3.*fl+1.2;nf+=1
         else: K.house(s-l/2,s+l/2,n-w/2,w,fl,1,skirt=False,org=org,ov=.55 if w>4 else .32,low=.86,shop=False);top=K.tops[-1][5];K.tinf.append((K.tops[-1],K.fr.copy()));K.sags[round(K.tops[-1][0],3)]=K.sagk;K.acw+=[(*W2(np.array([q[0]]),np.array([q[1]]))[0],q[2]+q[4],math.atan2(K.fr[1],K.fr[0])) for q in K.ac];K.ac.clear()
         K.age.update({q:age_ for q in range(t0_,len(K.tiles))});HM.append((*o[i],top+org,max(l,w)/2))
     dp=(B_-A)/np.linalg.norm(B_-A);dn=np.array([-dp[1],dp[0]]);FL=flue(K,A,dp,dn,((92,-14,.75),(232,22,1.5)));backs(K)
@@ -274,7 +276,7 @@ def roof_shot():
         q=np.ones(len(px),bool)
         for c_,u_,l_,w_ in zip(ce,Ux,Lx,Wx): d_=np.stack([px-c_[0],py-c_[1]],1);q&=(np.abs(d_@u_)>l_/2+m)|(np.abs(d_@np.array([-u_[1],u_[0]]))>w_/2+m)
         return q
-    n_=2600;a_=r.random(n_)*6.283;q_=(R0+4)*np.sqrt(r.random(n_));px,py=c0[0]+q_*np.cos(a_),c0[1]+q_*np.sin(a_);k_=free(px,py,.9)&(np.hypot(px-554,py+363)>17);px,py=px[k_][:330],py[k_][:330];plant(px,py,r.lognormal(1.55,.42,len(px)).clip(1.4,9.5),dict(ever0=.26,ever1=.13,ever2=.28,ever3=.16,gold0=.08,rust0=.05,pine1=.04),14,'yard');print('yard trees',len(px));clutter(K,o,U,L,W,HM,free,c0,R0,r)
+    n_=2600;a_=r.random(n_)*6.283;q_=(R0+4)*np.sqrt(r.random(n_));px,py=c0[0]+q_*np.cos(a_),c0[1]+q_*np.sin(a_);k_=free(px,py,.9)&(np.hypot(px-554,py+363)>17);px,py=px[k_][:330],py[k_][:330];plant(px,py,r.lognormal(1.55,.42,len(px)).clip(1.4,9.5),dict(ever0=.26,ever1=.13,ever2=.28,ever3=.16,gold0=.08,rust0=.03,pine1=.06),14,'yard',full=True);print('yard trees',len(px));clutter(K,o,U,L,W,HM,free,c0,R0,r)
     dp=(B_-A)/np.linalg.norm(B_-A);lived(K,r,A,dp,HM,c0,R0,free);K.B and K.flush2()
     if K.acw:
         q=np.array(K.acw);h_=np.array(HM);kk=np.ones(len(q),bool)
@@ -312,6 +314,29 @@ def roof_shot():
     cam=lambda t:(*(A+d*run(t)+nn*(1.6*n1(t,2,.45)+1.2*math.sin(.9*t))),float(np.interp(run(t),S,env))+E_('H1',1.9)+E_('H0',7.5)*(1-f.smooth(t,-.6,5.2))+.4*n1(t,3,.6))
     def look(t):
         c=cam(t);k=np.clip(t/6,0,1);y_,p_=turn(t);e=d*math.cos(math.radians(y_))+nn*math.sin(math.radians(y_));e_=np.array([-e[1],e[0]]);return (*(np.array(c[:2])+e*60+e_*(5*n1(t,5,.45)-2)),c[2]-E_('P0',9.)+E_('P1',8.)*k**.8+.9*n1(t,6,.5)+60*math.tan(math.radians(p_)))
+    # somebody is always about: where the bird can look down into a lane or a yard there are people in it, two and three together
+    O_=o[W>2.4];Uo=U[W>2.4];Lo=L[W>2.4];Wo=W[W>2.4];hm=np.array(HM);To=np.array([hm[np.argmin(np.hypot(*(hm[:,:2]-c_).T)),2] for c_ in O_]);rq=np.random.default_rng(77);seen=[]
+    def open_(c,p):                                                                          # nothing between the eye and that head
+        u=np.linspace(.03,.985,70)[:,None];q=np.array(c)*(1-u)+np.array(p)*u
+        for c_,u_,l_,w_,z_ in zip(O_,Uo,Lo,Wo,To):
+            e_=q[:,:2]-c_;v_=np.abs(e_@np.array([-u_[1],u_[0]]))
+            if ((np.abs(e_@u_)<l_/2+.4)&(v_<w_/2+.5)&(q[:,2]<z_-.3-1.3*v_/(w_/2))).any(): return False
+        return True
+    for t_ in(.6,2.,3.4,4.8,6.4,8.2,9.6,10.6,11.4,12.2,12.9):
+        c=np.array(cam(t_));e=np.array(look(t_))[:2]-c[:2];e/=np.linalg.norm(e);g_=0
+        for _ in range(260):
+            dd=rq.uniform(16,75);m_=dd*rq.uniform(-.30,.30);p=c[:2]+e*dd+np.array([-e[1],e[0]])*m_
+            if not free(p[:1],p[1:],.8)[0] or any(np.hypot(*(p-q))<5 for q in seen) or np.hypot(*(p-c0))>R0-6: continue
+            z_=float(ground(*p))+.34
+            if not open_(c,(*p,z_+1.3)): continue
+            seen.append(p);g_+=1;a_=AX+rq.choice([0,1.571,3.142,4.712])+rq.normal(0,.2);w_=rq.random()<.7
+            for j in range(int(rq.choice([1,2,2,3]))):
+                i_=len(PP);nm=ALL[(i_*5+j)%len(ALL)]
+                if 'Child' in nm: nm='Female_Adult_09'
+                sx='f' if 'Female' in nm else 'm';s_=p+np.array([-math.sin(a_),math.cos(a_)])*(.72*j)+rq.normal(0,.12,2)-np.array([math.cos(a_),math.sin(a_)])*(1.1*t_ if w_ else 0);PP.append(dress(Person(nm,f"{sx}_{'walk_stroll_01' if w_ else 'gestic_talk_neutral_02'}",1300+i_,path=line(s_,s_+np.array([math.cos(a_),math.sin(a_)])*16,.05,i_) if w_ else None,at=s_,yaw=a_+(0 if w_ else rq.uniform(-1,1)+2.1*j)),1900+i_))
+            if g_>=3: break
+    print('about in the lanes',len(seen),'groups',len(PP))
+    had={m.name for m in bpy.data.materials if m.use_nodes and m.name.startswith('smoke')};apply(vis=E_('LV',2300),H=E_('LH',56),gain=E_('LG',.85),patch=.45,glow=E_('LW',.6),skip=had)               # pigeons and people stand in the same air as the houses
     def upd(t):
         folk(t);birds.flap(PG,pv,t,pig,PS)
     folk=lambda t:[p.update(t,(lambda x,y,z_=p.zf:z_) if hasattr(p,'zf') else (lambda x,y:float(ground(x,y))+.34)) for p in PP]

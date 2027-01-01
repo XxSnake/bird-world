@@ -203,6 +203,8 @@ def wires(L,z,sag=.5,rad=.011,seed=1):
 LITTER=[230000]
 ROW=[]                                                                                          # where the trees of the street stand: along, across, turn, size, kind
 SQUARE=[False]                                                                                 # repairs in the asphalt cut square to the road (from the air their outline is seen)
+FULL=[(2.399,.97,1.01),(4.31,.93,.72)]                                                        # how many crowns get the foliage a second and a third time
+LEAN=[.06]
 BUILD=((1.,1.,1.),(1.42,1.30,.84),(-.92,1.10,1.02),(1.20,1.36,.94),(-1.30,1.05,.76))
 GK=[.66,1.08,.88,4.6,8.6]                                                                   # the row: smallest and largest tree, share of full-grown ones, spacing
 def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
@@ -256,9 +258,9 @@ def build(s0=-16.,s1=330.,people=True,tree_to=270.,tskip=None,gk=3):
                 for v_,sc in enumerate(BUILD):
                     k=(T[:,4]==i)&(vr==v_)
                     if not k.any(): continue
-                    c_=o.copy();bpy.context.scene.collection.objects.link(c_);instances(c_,np.c_[W2(T[k,0],T[k,1]),profile_z(T[k,0],T[k,1])-.05],T[k,2],T[k,3],f"{'lv' if e else 'tr'}{i}{v_}",.06,np.random.default_rng(5+v_));c_.scale=sc
+                    c_=o.copy();bpy.context.scene.collection.objects.link(c_);instances(c_,np.c_[W2(T[k,0],T[k,1]),profile_z(T[k,0],T[k,1])-.05],T[k,2],T[k,3],f"{'lv' if e else 'tr'}{i}{v_}",LEAN[0],np.random.default_rng(5+v_));c_.scale=sc
                     if RL and e:                                                             # full crowns: the same foliage once or twice more, turned, a little smaller - no polygon more in memory
-                        for h_,(tu,sm,sh) in enumerate(((2.399,.97,1.01),(4.31,.93,.72))):
+                        for h_,(tu,sm,sh) in enumerate(FULL):
                             k2=k&(((T[:,0]*7.13+T[:,1]*3.7+h_*.41)%1.)<sh)
                             if k2.any(): c_=o.copy();bpy.context.scene.collection.objects.link(c_);instances(c_,np.c_[W2(T[k2,0],T[k2,1]),profile_z(T[k2,0],T[k2,1])+.12],T[k2,2]+tu,T[k2,3]*sm,f"lx{h_}{i}{v_}",.05,np.random.default_rng(55+v_+9*h_));c_.scale=sc
                 bpy.data.objects.remove(o)

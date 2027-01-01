@@ -20,7 +20,7 @@ def wake_shot(home=False):
     import film as f
     E_=lambda k,d:float(os.environ.get(k,d));Q=os.environ.get('QUICK');sky('syferfontein_18d_clear_puresky',E_('LA',226));f.basin();o=bpy.data.objects['in'];v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);k=corridor(v[:,0],v[:,1],-14,410,33.)|corridor(v[:,0],v[:,1],-165,-10,8.4);v[k,2]-=1.6;o.data.vertices.foreach_set('co',v.ravel());o.data.update();bpy.context.scene.cycles.diffuse_bounces=5;bpy.context.scene.cycles.max_bounces=10
     import people;people.WINTER[0]=True;people.COATS[0]=1.;people.ROOM[0]=True
-    import ascent,westgate,street as st_,polish;westgate.NOCORNER[0]=True;st_.LOOSE[0]=1.;st_.SPAN[0]=(48.,122.) if LITE[0] else None;after=ascent.true_gate(o);SK_=ascent.same_street() if E_('SAME',1) else (lambda s,n:False)
+    import ascent,westgate,street as st_,polish;westgate.NOCORNER[0]=True;st_.LOOSE[0]=1.;st_.FULL[:]=[(2.399,.97,.62),(4.31,.90,.20)];st_.LEAN[0]=.10;__import__('bai').Kit.smooth_eaves=True;st_.SPAN[0]=(48.,122.) if LITE[0] else None;after=ascent.true_gate(o);SK_=ascent.same_street() if E_('SAME',1) else (lambda s,n:False)
     S0,M0,H0=82.,2.2,6.1;P=[]
     if not Q:
         buildings(0,0,1800 if LITE[0] else 3000,skip=lambda x,y:corridor(x,y,-34,345,20.)|corridor(x,y,-86,20,60.)|corridor(x,y,-170,-30,12.));trees(-300,0,1100 if LITE[0] else 2000,skip=lambda x,y:corridor(x,y,-40,345,19.)|corridor(x,y,-86,20,47.)|corridor(x,y,-170,-30,8.));LITE[0] or forest((-5600,-3300,-180,3300),1/75.,skip=lambda x,y:np.abs((np.arctan2(y-W2(82,0)[1],x-W2(82,0)[0])-(AX+np.pi)+np.pi)%(2*np.pi)-np.pi)>.5)      # only the slopes the bird will look at

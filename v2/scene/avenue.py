@@ -8,7 +8,7 @@ def avenue_shot():
     E_=lambda k,d:float(os.environ.get(k,d));sky('syferfontein_18d_clear_puresky',E_('LA',226));f.basin();o=bpy.data.objects['in'];v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);k=corridor(v[:,0],v[:,1],-14,410,33.)|corridor(v[:,0],v[:,1],-165,-10,8.4);v[k,2]-=1.6;o.data.vertices.foreach_set('co',v.ravel());o.data.update();bpy.context.scene.cycles.diffuse_bounces=5;bpy.context.scene.cycles.max_bounces=10
     S0,M0,H0=E_('CS',116),E_('CM',1.2),E_('CH',3.9)
     import people;people.WINTER[0]=True;people.COATS[0]=1.;people.ROOM[0]=True
-    import ascent,westgate,street as st_,polish;westgate.NOCORNER[0]=True;st_.LOOSE[0]=1.;after=ascent.true_gate(o);SK_=ascent.same_street() if E_('SAME',1) else (lambda s,n:False);Q=os.environ.get('QUICK');K,P=None,[]
+    import ascent,westgate,street as st_,polish;westgate.NOCORNER[0]=True;st_.LOOSE[0]=1.;st_.FULL[:]=[(2.399,.97,.62),(4.31,.90,.20)];st_.LEAN[0]=.10;__import__('bai').Kit.smooth_eaves=True;after=ascent.true_gate(o);SK_=ascent.same_street() if E_('SAME',1) else (lambda s,n:False);Q=os.environ.get('QUICK');K,P=None,[]
     if not Q:
         buildings(0,0,3000,skip=lambda x,y:corridor(x,y,-34,345,20.)|corridor(x,y,-86,20,60.)|corridor(x,y,-170,-30,12.));trees(-300,0,2200,skip=lambda x,y:corridor(x,y,-40,345,19.)|corridor(x,y,-86,20,47.)|corridor(x,y,-170,-30,8.));forest((-5600,-3300,-180,3300),1/75.,skip=lambda x,y:np.abs((np.arctan2(y-W2(128,0)[1],x-W2(128,0)[0])-(AX+np.pi)+np.pi)%(2*np.pi)-np.pi)>.5)
         K,P=build(s1=215.,tree_to=190.,gk=5,tskip=lambda s,n:SK_(s,n) or (n>0 and S0-E_('TR',17)<s<S0+7) or (n<0 and 94.5<s<102.5));after(K);E_('SAME',1) and ascent.street_life()
