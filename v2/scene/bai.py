@@ -28,6 +28,7 @@ def m_wood(name,col,tex='weathered_brown_planks',v=1.6): return scan(name,tex,1.
 r_=lambda q,a,b:float(q.uniform(a,b))
 class Kit:
     smooth_ridge=False
+    bay=3.3;pitr=(23,27);hsm=99.                                                           # width of a bay, pitch of the roof, how high the stone may reach
     laid=False
     ragged=False                                                                            # stonework that ends in single stones, not along a ruler
     ends=(.42,.60)                                                                          # how many ridges have lost their upturned ends, how many keep a stump
@@ -145,8 +146,8 @@ class Kit:
             s.lamps.append((W2((a+b)/2,(n+1.4)*s.sg),s.org+z+h-.25))
     lamps=[];signs=[];endvar=False;wares=None;backs=None
     def house(s,s0,s1,n0,depth,fl,sg,kinds=None,skirt=True,org=None,ov=1.0,low=1.,shop=True):
-        r=s.rng;s.sg=sg;s.org=float(gs((s0+s1)/2))+.15 if org is None else org;L=s1-s0;nb=max(1 if L<4.5 else 2,round(L/3.3));bw=L/nb;h0=r.uniform(3.2,3.6)*low;h=r.uniform(2.65,2.95)*low;H=h0+h*(fl-1);n1=n0+depth;tim='red' if r.random()<.45 else 'brown';pl='plaster' if r.random()<.75 else 'plaster2'
-        s.box('plaster',s0,s0+.24,n0+.05,n1,0,H);s.box('plaster',s1-.24,s1,n0+.05,n1,0,H);s.box('plaster',s0,s1,n1-.24,n1,0,H);hs=r.choice([.7,1.1,h0-.2,H*.62]);s.box('stone',s0-.03,s0+.27,n0,n1,-.6,hs);s.box('stone',s1-.27,s1+.03,n0,n1,-.6,hs);s.box('stone',s0-.03,s1+.03,n1-.27,n1+.03,-.6,hs)
+        r=s.rng;s.sg=sg;s.org=float(gs((s0+s1)/2))+.15 if org is None else org;L=s1-s0;nb=max(1 if L<4.5 else 2,round(L/s.bay));bw=L/nb;h0=r.uniform(3.2,3.6)*low;h=r.uniform(2.65,2.95)*low;H=h0+h*(fl-1);n1=n0+depth;tim='red' if r.random()<.45 else 'brown';pl='plaster' if r.random()<.75 else 'plaster2'
+        s.box('plaster',s0,s0+.24,n0+.05,n1,0,H);s.box('plaster',s1-.24,s1,n0+.05,n1,0,H);s.box('plaster',s0,s1,n1-.24,n1,0,H);hs=min(r.choice([.7,1.1,h0-.2,H*.62]),s.hsm);s.box('stone',s0-.03,s0+.27,n0,n1,-.6,hs);s.box('stone',s1-.27,s1+.03,n0,n1,-.6,hs);s.box('stone',s0-.03,s1+.03,n1-.27,n1+.03,-.6,hs)
         if s.ragged:
             q=np.random.default_rng(int(abs(s0*997+n0*131))+7)
             def crest_(a,b,put):
@@ -171,7 +172,7 @@ class Kit:
             for i in range(nb+1): x=min(max(s0+i*bw,s0+.1),s1-.1);s.box('brown',x-.09,x+.09,nn-.07,nn+.2,z,z+h)
             for i in range(nb):
                 a,b=s0+i*bw+.09,s0+(i+1)*bw-.09;m=(b-a)*r.uniform(.12,.24);sill=z+r.uniform(.85,1.0);top=z+h-r.uniform(.38,.5);s.box(pl,a,a+m,nn+.02,nn+.2,z+.2,z+h-.24);s.box(pl,b-m,b,nn+.02,nn+.2,z+.2,z+h-.24);s.box(pl,a+m,b-m,nn+.02,nn+.2,z+.2,sill);s.box(pl,a+m,b-m,nn+.02,nn+.2,top,z+h-.24);s.lattice(tim,a+m,b-m,nn+.06,sill,top,r.choice([2,2,3,4]));s.box('black',a+m,b-m,nn+.5,nn+.52,sill,top)
-        pit=math.tan(math.radians(r.uniform(23,27)));mid=(n0+n1)/2;rz=H+(mid-n0)*pit;ez=H-ov*pit+.1
+        pit=math.tan(math.radians(r.uniform(*s.pitr)));mid=(n0+n1)/2;rz=H+(mid-n0)*pit;ez=H-ov*pit+.1
         s.slope(s0-.45,s1+.45,n0-ov,ez,mid,rz+.1,.10);s.slope(s0-.45,s1+.45,n1+ov,ez,mid,rz+.1,.10);s.ridge(s0-.45,s1+.45,mid,rz+.12);[s.box('brown',x-.035,x+.035,n0-ov+.05,n0+.1,ez-.12+.0,ez-.03) for x in np.arange(s0,s1,.36)]
         for e in(s0,s1-.02): s.tri('plaster',[[e,n0,H],[e,n1,H],[e,mid,rz],[e,mid,rz]]);s.tri('plaster',[[e+.02,mid,rz],[e+.02,mid,rz],[e+.02,n1,H],[e+.02,n0,H]])
         for e,d in((s0,-1),(s1,1)):                                                         # painted gable: grey band under the verge, white line, black-ink rosette panel

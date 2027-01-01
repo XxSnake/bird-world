@@ -40,6 +40,10 @@ def wuhua(K):
         storey4(K,s-a,s+a,n-b,n+b,z,h,5 if i<2 else 3,rail=True);hip(K,s-a,s+a,n-b,n+b,z+h+.05,1.7,1.15 if i<2 else 2.6,1.0 if i<2 else 2.7,1.1);z+=h+(1.1 if i<2 else 0)
     zt=z+.05+2.6;K.box('kerb',s-.16,s+.16,n-2.9,n+2.9,zt-.1,zt+.5);[K.box('kerb',s-.12,s+.12,n+d*(2.9+i*.16),n+d*(2.9+(i+1)*.16),zt+.4+.05*i*i*.5,zt+.65+.07*i*i*.5) for d in(-1,1) for i in range(7)]
 VARY=[False]
+def ontop(K,q,a,b,c,d,z):
+    """nobody ever cleared the roof of the stair hut: bricks from the last repair, a plank, a basin, a sheet of plastic under stones, two rods left for the next storey"""
+    for _ in range(int(q.integers(7,17))): x,y=q.uniform(a+.1,b-.3),q.uniform(c+.1,d-.2);k=q.random()<.5;K.box('brick',x,x+(.24 if k else .115),y,y+(.115 if k else .24),z,z+.06*int(q.integers(1,4)))
+    x=q.uniform(a,b-1.3);y=q.uniform(c+.2,d-.3);K.box('oldw',x,x+q.uniform(1.,2.),y,y+.16,z+.03,z+.07);K.box('goods1',*np.sort(q.uniform(a+.2,b-.2,2)),*np.sort(q.uniform(c+.2,d-.2,2)),z,z+.05);[K.box('black',x_-.008,x_+.008,y_-.008,y_+.008,z,z+q.uniform(.3,.8)) for x_ in(a+.25,b-.25) for y_ in(c+.25,d-.25) if q.random()<.7]
 def flat_house(K,s0,s1,n0,n1,H,org,sol):
     """plastered concrete house: parapet, stair head, tank, solar heater, washing line"""
     r=K.rng;K.sg=1;K.org=org;m='plaster';K.box(m,s0,s1,n0,n1,-.6,H);[K.box(m,*b,H,H+.85) for b in((s0,s1,n0,n0+.16),(s0,s1,n1-.16,n1),(s0,s0+.16,n0,n1),(s1-.16,s1,n0,n1))];K.box('cemf',s0+.16,s1-.16,n0+.16,n1-.16,H,H+.03);K.flats.append((s0,s1,n0,n1,H,org,K.fr.copy()))
@@ -48,7 +52,7 @@ def flat_house(K,s0,s1,n0,n1,H,org,sol):
     if n1-n0>4 and s1-s0>5:
         if VARY[0]:                                                                          # no two stair heads alike: some have a tin lean-to, some only a hatch
             q=np.random.default_rng(int(abs(s0*131+n0*57+org*11))%99991);w,d,h=q.uniform(1.9,3.3),q.uniform(2.,3.4),q.uniform(1.95,2.6);k=q.random()
-            if k<.55: K.box(m,s0+.2,s0+.2+w,n1-.2-d,n1-.2,H,H+h);K.box('cemf',s0-.05,s0+.45+w,n1-.45-d,n1,H+h,H+h+q.uniform(.08,.16));K.box('brown',s0+.2+w-1.1,s0+.2+w-.3,n1-.24-d,n1-.2-d,H,H+1.85)
+            if k<.55: K.box(m,s0+.2,s0+.2+w,n1-.2-d,n1-.2,H,H+h);K.box('cemf',s0-.05,s0+.45+w,n1-.45-d,n1,H+h,H+h+q.uniform(.08,.16));EVEN[0]<1 and ontop(K,q,s0-.05,s0+.45+w,n1-.45-d,n1,H+h+.10);K.box('brown',s0+.2+w-1.1,s0+.2+w-.3,n1-.24-d,n1-.2-d,H,H+1.85)
             elif k<.8: K.box('black',s0+.6,s0+1.7,n1-1.8,n1-.7,H,H+.35)
             if q.random()<.6: a_=s0+(s1-s0)*q.uniform(.3,.5);b_=q.uniform(2.2,4.2);[K.box('brown',x_,x_+.07,y_,y_+.07,H,H+2.2) for x_ in(a_,min(a_+b_,s1-.4)) for y_ in(n0+.4,n0+2.6)];K.box(('goods2','brown','cemf')[int(q.integers(0,3))],a_-.2,min(a_+b_,s1-.4)+.25,n0+.2,n0+2.85,H+2.2,H+2.25)
         else: K.box(m,s0+.2,s0+2.6,n1-2.8,n1-.2,H,H+2.3);K.box('kerb',s0+.0,s0+2.8,n1-3.,n1,H+2.3,H+2.45)
@@ -63,7 +67,7 @@ def washing(spots,seed=5):
             w=r.uniform(.35,.75) if r.random()<.78 else r.uniform(1.3,1.9);h=r.uniform(.5,.95) if w<1 else r.uniform(1.2,1.7)
             if u+w>L-.1: break
             a_,b_=np.meshgrid(np.linspace(0,1,9),np.linspace(0,1,8));a_,b_=a_.ravel(),b_.ravel();sg=-.05-.12*np.sin(np.pi*(u+a_*w)/L);tp=1-.18*b_*np.abs(2*a_-1)*(w<1);q=A+d*(u+w*(.5+(a_-.5)*tp))[:,None]+np.array([0,0,1.])*(sg-h*b_)[:,None]+n*(.05*np.sin(a_*9+r.random()*6)*b_+.06*np.sin(b_*3+u)*b_)[:,None];i=nv+np.arange(72).reshape(8,9);f=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4);V.append(q);F.append(f);C.append(np.tile(pal[r.integers(0,10)]*r.uniform(.7,1.1),(len(f),1)));nv+=72;u+=w+r.uniform(.03,.3)
-    g=NT('washing');c=g('VertexColor',_set={'layer_name':'Col'}).outputs[0];b=g('BsdfPrincipled',Base_Color=c,Roughness=.9);t=g('BsdfTranslucent',Color=c);m=g('MixShader');m.inputs[0].default_value=.3;g.put(m.inputs[1],b);g.put(m.inputs[2],t);mesh('washing',np.concatenate(V),np.concatenate(F),g.done(m),col=np.concatenate(C),smooth=True);wires(Lw,0,sag=.10,rad=.004)
+    g=NT('washing');c=g('VertexColor',_set={'layer_name':'Col'}).outputs[0];b=g('BsdfPrincipled',Base_Color=c,Roughness=.9);t=g('BsdfTranslucent',Color=c);m=g('MixShader');m.inputs[0].default_value=.3 if EVEN[0]==1 else .46;g.put(m.inputs[1],b);g.put(m.inputs[2],t);mesh('washing',np.concatenate(V),np.concatenate(F),g.done(m),col=np.concatenate(C),smooth=True);wires(Lw,0,sag=.10,rad=.004)
 NOCROSS=[False]
 def lived(K,r,A,d,HM,c0,R0,free):
     """traces of the people below: poles and slack cable bundles, dishes, water pipes, tin patches, roof grass, laundry, wood smoke"""
@@ -121,7 +125,7 @@ def lived(K,r,A,d,HM,c0,R0,free):
     mesh('poles',np.concatenate(PV),np.concatenate(PF),[m_plain_('pconc',(.27,.26,.245),.9),m_plain_('psteel',(.10,.095,.09),.6),m_plain_('ppvc',(.34,.33,.31),.6)],fmat=np.concatenate(PM),smooth=True)
     # tin and tarpaulin laid over leaks
     V,F,C=[],[],[];nv=0
-    for (s0,s1,n0,n1,H,rz,sg,org),fr in K.tinf:
+    for (s0,s1,n0,n1,H,rz,sg,org),fr in K.tinf if EVEN[0]==1 else ():
         if r.random()>.11: continue
         mid=(n0+n1)/2;L_=s1-s0;w=min(L_*.9,r.uniform(1.4,4.2));a0=s0+r.uniform(0,L_-w);side=r.random()<.5;ne=n0-.45 if side else n1+.45;ze=H-.45*(rz-H)/max(mid-n0,.1)+.24;zr=rz+.30;t0,t1=r.uniform(0,.35),r.uniform(.7,1.);g_=np.linspace(0,1,int(w/.038));al=np.linspace(t0,t1,7);X_,Y_=np.meshgrid(a0+w*g_,al);Zc=.016*np.sin(X_*2*np.pi/.076*.5)+.02*np.sin(X_*1.9+Y_*7+a0);nq=ne+(mid-ne)*Y_;zq=ze+(zr-ze)*Y_+Zc-K.sags.get(round(s0,3),0)*4*((X_-s0)/L_)*(1-(X_-s0)/L_)*.8;xy=np.stack([X_*fr[0]-nq*fr[1],X_*fr[1]+nq*fr[0]],-1).reshape(-1,2);V.append(np.c_[xy,zq.ravel()+org]);m=len(g_);i=nv+np.arange(7*m).reshape(7,m);f_=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4);F.append(f_);C.append(np.tile(np.array([(.16,.20,.24),(.20,.115,.07),(.27,.27,.26),(.075,.14,.23),(.20,.175,.15)][int(r.integers(0,5))])*r.uniform(.42,.85),(len(f_),1)));nv+=7*m
     if V:
@@ -132,7 +136,7 @@ def smoke(spots,wind=(.55,.18)):
     V,F,U,C=[],[],[],[];nv=0
     for q,(x,y,z,sc,cam) in enumerate(spots):
         dd=np.array([x-cam[0],y-cam[1]]);dd/=np.linalg.norm(dd);sd=np.array([-dd[1],dd[0]]);k=np.linspace(0,1,18);sh=(1.1,.55,1.7,.8,1.35)[q%5];den=(1.,.55,.75,.4,.6)[q%5];hh=(15,21,11,24,17)[q%5]
-        for j,t_ in enumerate(k): h=hh*sc*t_**.9;c=np.array([x,y])+np.array(wind)*h*(.25+sh*2.6*t_)+sd*(.5+.4*(q%3))*math.sin((2.3+q%2*1.4)*t_+x);hw=(.7+7.*t_**1.2)*sc*2.2;V+= [np.r_[c-sd*hw,z+h],np.r_[c+sd*hw,z+h]]
+        for j,t_ in enumerate(k): h=hh*sc*t_**.9;c=np.array([x,y])+np.array(wind)*h*(.25+sh*2.6*t_)+sd*(.5+.4*(q%3))*math.sin((2.3+q%2*1.4)*t_+x);hw=(.7+(7. if EVEN[0]==1 else 13.)*t_**(1.2 if EVEN[0]==1 else 1.45))*sc*2.2;V+= [np.r_[c-sd*hw,z+h],np.r_[c+sd*hw,z+h]]
         for j in range(17): F.append((nv+2*j,nv+2*j+1,nv+2*j+3,nv+2*j+2));U.append([(0,k[j]),(1,k[j]),(1,k[j+1]),(0,k[j+1])]);C.append((den,den,den))
         nv+=36
     o=mesh('smoke',V,F,g.done(m),uv=np.array(U),col=np.array(C),smooth=True);o.visible_shadow=False;W3=np.array([*wind,1.15]);W3=W3/np.linalg.norm(W3[:2])*.9
@@ -180,13 +184,14 @@ def clutter(K,o,U,L,W,HM,free,c0,R0,r):
     m=5000;a=r.random(m)*6.283;q=(R0-6)*np.sqrt(r.random(m));x,y=c0[0]+q*np.cos(a),c0[1]+q*np.sin(a);k=free(x,y,.35)&~free(x,y,1.1);x,y=x[k][:420],y[k][:420];z=ground(x,y)+.34;pots=[ph_model(p)[0] for p in('potted_plant_01','potted_plant_02','potted_plant_04','planter_box_02')];w=r.integers(0,4,len(x))
     for j,p in enumerate(pots): i=w==j;instances(p,np.stack([x[i],y[i],z[i]],1),r.random(i.sum())*6.28,r.uniform(.8,1.5,i.sum()),f'pot{j}',.0,r)
     m=1500;a=r.random(m)*6.283;q=(R0-6)*np.sqrt(r.random(m));x,y=c0[0]+q*np.cos(a),c0[1]+q*np.sin(a);k=free(x,y,1.4);x,y=x[k][:34],y[k][:34];washing([(a_,b_,float(ground(a_,b_))+r.uniform(2.1,2.6),AX+r.choice([0,1.571])+r.normal(0,.1),r.uniform(2.6,4.6)) for a_,b_ in zip(x,y)])
+EVEN=[1.]                                                                                      # streaks everywhere alike (1) or only where water really runs (ward.py)
 def aged(g,c,sz,P):
     """what sixty rainy seasons do to a limewashed wall: runs under the eaves, damp climbing from the ground, grey cement repairs, places where the coat has fallen and the mud brick looks out"""
     M=g.math;uv=g('TexCoord').outputs['UV'];mul=lambda c,k,t:g.mix(k,c,g.mix(1.,c,t,'MULTIPLY'));big=g.noise(P,.23,4,.6)
     # repairs are laid on with a trowel: squarish fields with torn edges, where a hand could reach, not clouds
     pv=g('TexVoronoi',_set={'feature':'F1','distance':'CHEBYCHEV'},Vector=g.scale(uv,(.31,.40,1.)),Scale=1.,Randomness=.9);p3=g('SeparateColor',i0=pv.outputs[1]).outputs;jag=M('ADD',pv.outputs[0],M('MULTIPLY',M('SUBTRACT',g.noise(P,4.2,5,.7),.5),.045));rp=M('MULTIPLY',g.ramp(M('SUBTRACT',jag,M('ADD',.12,M('MULTIPLY',p3[1],.20))),.006,-.006),M('GREATER_THAN',p3[0],.80));c=mul(c,M('MULTIPLY',rp,.8),g.mix(p3[2],(.58,.59,.60),(1.18,1.16,1.12)));
-    top=g.ramp(g.noise(g.scale(uv,(5.5,.09,1)),1.,5,.74),.50,.64);c=mul(c,M('MULTIPLY',top,.55),(.56,.56,.54));c=mul(c,g.ramp(g.noise(g.scale(P,(1.,1.,1.6)),.47,6,.70),.60,.615),(1.30,1.27,1.20))
-    run=g.ramp(g.noise(g.scale(uv,(2.9,.13,1)),1.,7,.70),.47,.70);c=mul(c,M('MULTIPLY',run,g.ramp(big,.42,.66)),(.52,.52,.50));fine=g.ramp(g.noise(g.scale(uv,(23.,.35,1)),1.,3,.6),.52,.72);c=mul(c,M('MULTIPLY',M('MULTIPLY',fine,.5),g.ramp(g.noise(P,.31,4,.6),.40,.66)),(.60,.60,.59))
+    top=g.ramp(g.noise(g.scale(uv,(5.5,.09,1)),1.,5,.74),.50,.64);c=mul(c,M('MULTIPLY',top,.55*EVEN[0]),(.56,.56,.54));c=mul(c,g.ramp(g.noise(g.scale(P,(1.,1.,1.6)),.47,6,.70),.60,.615),(1.30,1.27,1.20))
+    run=g.ramp(g.noise(g.scale(uv,(2.9,.13,1)),1.,7,.70),.47,.70);c=mul(c,M('MULTIPLY',M('MULTIPLY',run,EVEN[0]),g.ramp(big,.42,.66)),(.52,.52,.50));fine=g.ramp(g.noise(g.scale(uv,(23.,.35,1)),1.,3,.6),.52,.72);c=mul(c,M('MULTIPLY',M('MULTIPLY',fine,.5),g.ramp(g.noise(P,.31,4,.6),.40,.66)),(.60,.60,.59))
     damp=g.ramp(M('ADD',sz.outputs[1],M('MULTIPLY',g.noise(P,1.7,5,.66),-2.6)),1.3,-.5);c=mul(c,damp,(.52,.54,.47))
     return g.mix(M('MULTIPLY',g.ramp(g.noise(g.scale(P,(1.,1.,.8)),1.15,7,.74),.645,.655),g.ramp(M('ADD',sz.outputs[1],M('MULTIPLY',g.noise(P,.4,3),3.)),4.2,2.4)),c,g.mix(g.noise(P,9.,3),(.17,.125,.085),(.30,.225,.15)))
 def slump(K,A,dp,dn,seed=51):
@@ -226,7 +231,7 @@ def backs(K,seed=31):
     for (s0,s1,n0,n1,H,rz,sg,org),fr in K.tinf:
         frame(fr);K.fr=fr.copy();K.org=org;L,D=s1-s0,n1-n0;ov=.55 if D>4 else .32;pit=(rz-H)/max(D/2,.1);ez=H-ov*pit+.1;[K.box('brown',x-.035,x+.035,n1-.1,n1+ov-.05,ez-.12,ez-.03) for x in np.arange(s0,s1,.36)]
         def window(at,w,h,z,put):
-            put('pane',at,at+w,0,.036,z,z+h);k='brown' if r.random()<.7 else 'kerb';[put(k,at-.05,at+w+.05,0,.066,q-.03,q+.03) for q in(z,z+h)];[put(k,q-.03,q+.03,0,.066,z,z+h) for q in(at,at+w)];put('kerb',at-.12,at+w+.12,0,.11,z-.11,z-.04);u=r.random()
+            put('pane',at,at+w,0,.036,z,z+h);k='brown' if r.random()<.7 else 'kerb';[put(k,at-.05,at+w+.05,0,.066,q-.03,q+.03) for q in(z,z+h)];[put(k,q-.03,q+.03,0,.066,z,z+h) for q in(at,at+w)];put('kerb',at-.12,at+w+.12,0,.11,z-.11,z-.04);'drip' in K.M and put('drip',at-.14,at+w+.14,.002,.007,z-.11-r.uniform(.4,1.1),z-.11);u=r.random()
             if u<.45: [put('black',q-.008,q+.008,.066,.084,z,z+h) for q in np.arange(at+.1,at+w,.115)]
             elif u<.65: put('brown',at+.02,at+w*r.uniform(.45,.98),.02,.052,z+.02,z+h-.02)
             else: put(k,at+w/2-.025,at+w/2+.025,0,.052,z,z+h)
@@ -265,6 +270,13 @@ def skyline(A,dp,dn,seed=19):
     if V: mesh('huts',np.array(V),F,bai.m_plain_('hutc',(.27,.265,.25),.95));print('huts',len(V)//8,'tanks',len(T))
     if T and 'tank' in bpy.data.objects: tanks(np.array(T),r,'tk3',1.05)
     if Hx: heaters(np.array(Hx)+[0,0,1.05],r,'sol3')
+def dull():
+    """dawn light, and late in the season: the yard ginkgos are straw and ochre, not lamp yellow"""
+    for m in bpy.data.materials:
+        if m.name.startswith('ginkgo_leaf') and m.node_tree and not m.get('dull'):
+            t=m.node_tree;m['dull']=1
+            for l in [l for l in t.links if l.to_node.type in('BSDF_PRINCIPLED','BSDF_TRANSLUCENT','BSDF_DIFFUSE') and l.to_socket.name in('Base Color','Color')]:
+                a,b=l.from_socket,l.to_socket;h=t.nodes.new('ShaderNodeHueSaturation');h.inputs['Saturation'].default_value=.74;h.inputs['Value'].default_value=.74;h.inputs['Hue'].default_value=.508;t.links.new(a,h.inputs['Color']);t.links.new(h.outputs[0],b)
 def roof_shot():
     import film as f
     bai.HUE=float(os.environ.get('HU','.55'))
@@ -283,7 +295,7 @@ def roof_shot():
             e=p-a
             if ((np.abs(e@b)<c/2)&(np.abs(e@np.array([-b[1],b[0]]))<d/2)).any(): ok=False;break
         if ok: o.append(c_);U.append(u_);L.append(l_);W.append(w_)
-    print('measured',n0_,'added',len(o)-n0_);o,U,L,W=[np.array(q) for q in(o,U,L,W)];bai.Kit.more={**bai.Kit.more,'pane':m_pane};bai.MENDED[0]=.34;K=Kit();K.lan=[];K.flats=[];K.tinf=[];K.sags={};K.acw=[];r=np.random.default_rng(4);K.rng=r;K.sagk_age=True;K.endvar=True;K.ends=(.66,.90);K.smooth_ridge=True;K.ragged=True;K.laid=True
+    print('measured',n0_,'added',len(o)-n0_);o,U,L,W=[np.array(q) for q in(o,U,L,W)];import ward;bai.Kit.more={**bai.Kit.more,'pane':m_pane,**ward.MORE};bai.MENDED[0]=.34;EVEN[0]=.30;VARY[0]=True;K=ward.Ward();K.lan=[];K.flats=[];K.tinf=[];K.sags={};K.acw=[];r=np.random.default_rng(4);K.rng=r;K.sagk_age=True;K.endvar=True;K.ends=(.66,.90);K.smooth_ridge=True;K.ragged=True;K.laid=True
     # each family built, limewashed and repaired in its own decade
     K.M.update(plaster=scan('k_plasterR','white_plaster_02',2.6,notile=True,wet=.62,val=1.08,sat=.45,extra=aged),plaster2=scan('k_plaster2R','grey_plaster_02',3.7,notile=True,wet=.50,sat=.38,val=1.02,extra=aged),mort=scan('k_mort','grey_plaster_02',.9,sat=.5,val=.36,bump=1.5),cemf=scan('k_cemf','grey_plaster_02',3.1,notile=True,wet=.85,sat=.4,val=.74,box=True,extra=aged),mud=scan('k_mud','grey_plaster_02',4.1,notile=True,wet=.6,tint=(1.30,1.02,.70),sat=.5,val=.92,extra=aged),cem=scan('k_cem','grey_plaster_02',2.4,notile=True,wet=.5,sat=.35,val=.82,extra=aged),cream=scan('k_cream','plastered_wall_02',2.4,notile=True,wet=.5,tint=(1.04,.98,.86),sat=.6,val=1.0,extra=aged),ash=scan('k_ash','plastered_wall_02',3.3,notile=True,wet=.85,tint=(.93,.95,.96),sat=.35,val=.78,extra=aged),rub=scan('k_rub','castle_wall_slates',3.1,notile=True,sat=.50,val=.74,extra=aged),stone=scan('k_stoneR','castle_wall_slates',2.5,notile=True,sat=.30,val=.60,extra=aged),cobble=scan('k_cob','grey_stone_path',2.3,notile=True,sat=.5,val=1.5,extra=aged));A_=[({},.30),({'plaster':'cream'},.17),({'plaster':'ash','plaster2':'ash','stone':'cobble'},.17),({'plaster':'mud','plaster2':'mud','stone':'rub'},.12),({'plaster':'cem','stone':'cem'},.10),({'plaster':'plaster2','stone':'rub'},.14)];A_p=np.array([q[1] for q in A_]);A_p/=A_p.sum();far=np.hypot(o[:,0]-554,o[:,1]+363)>15;A,B_=np.array([586.,-379.]),np.array([752.,-462.]);sol=[];HM=[];nf=0
     dp=(B_-A)/np.linalg.norm(B_-A);dn=np.array([-dp[1],dp[0]]);TR=[]
@@ -295,9 +307,9 @@ def roof_shot():
         al_=float((o[i]-A)@ab/np.linalg.norm(ab));bare_=dist<17 and al_<62                  # no bare concrete box right under the first wingbeats
         if i in TR: K.alias=({'plaster':'plaster2'},{'plaster':'mud'},{'plaster':'plaster2'},{'plaster':'cem'})[TR.index(i)];flat_house(K,s-l/2,s+l/2,n-w/2,n+w/2,(3.5,3.9,3.4,4.3)[TR.index(i)],org,sol);top=5.;nf+=1
         elif r.random()<.07 and l*w>40 and dist>42: flat_house(K,s-l/2,s+l/2,n-w/2,n+w/2,3.*fl+.2,org,sol);top=3.*fl+1.2;nf+=1
-        else: K.house(s-l/2,s+l/2,n-w/2,w,fl,1,skirt=False,org=org,ov=.55 if w>4 else .32,low=.86,shop=False);top=K.tops[-1][5];K.tinf.append((K.tops[-1],K.fr.copy()));K.sags[round(K.tops[-1][0],3)]=K.sagk;K.acw+=[(*W2(np.array([q[0]]),np.array([q[1]]))[0],q[2]+q[4],math.atan2(K.fr[1],K.fr[0])) for q in K.ac if fl>1];K.ac.clear()
+        else: low_=K.family();K.house(s-l/2,s+l/2,n-w/2,w,fl,1,skirt=False,org=org,ov=.55 if w>4 else .32,low=low_,shop=False);K.plain=False;top=K.tops[-1][5];K.tinf.append((K.tops[-1],K.fr.copy()));K.sags[round(K.tops[-1][0],3)]=K.sagk;K.acw+=[(*W2(np.array([q[0]]),np.array([q[1]]))[0],q[2]+q[4],math.atan2(K.fr[1],K.fr[0])) for q in K.ac if fl>1];K.ac.clear()
         K.age.update({q:age_ for q in range(t0_,len(K.tiles))});HM.append((*o[i],top+org,max(l,w)/2))
-    dp=(B_-A)/np.linalg.norm(B_-A);dn=np.array([-dp[1],dp[0]]);FL=flue(K,A,dp,dn,((92,-14,.75),(176,31,1.05),(232,22,1.5),(128,-33,.8),(262,-46,1.7)));backs(K)
+    dp=(B_-A)/np.linalg.norm(B_-A);dn=np.array([-dp[1],dp[0]]);FL=flue(K,A,dp,dn,((92,-14,.75),(176,31,1.05),(232,22,1.5),(128,-33,.8),(262,-46,1.7)));backs(K);ward.stains(K);SH_=ward.sheds(K,(o,U,L,W),A,dp,dn,frame);frame(EX0)
     K.alias={};K.sagk=0.;print('houses',len(HM),'flat',nf);wuhua(K);frame(EX0);K.lamps=[]
     xs=np.arange(-R0,R0+.1,3.);X,Y=np.meshgrid(xs+c0[0],xs+c0[1]);Z=ground(X.ravel(),Y.ravel())+.34;m=len(xs);i=np.arange(m*m).reshape(m,m);F=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4);V=np.stack([X.ravel(),Y.ravel(),Z],1);F=F[np.hypot(V[F].mean(1)[:,0]-c0[0],V[F].mean(1)[:,1]-c0[1])<R0-2];slump(K,A,dp,dn);mesh('lanes',V,F,scan('lanes','grey_stone_path',3.2,sat=.5,val=.62),uv=V[F][...,:2]);K.flush()
     q=np.array([(s*fr[0]-n*fr[1],s*fr[1]+n*fr[0],z+org,math.atan2(fr[1],fr[0])) for s,n,z,_,org,fr in sol]).reshape(-1,4)
@@ -321,17 +333,14 @@ def roof_shot():
             k=kd==i
             if not k.any(): [bpy.data.objects.remove(G_[f'gn{i}{e}']) for e in('','_lv')];continue
             for e in('','_lv'): instances(G_[f'gn{i}{e}'],np.stack([px[gk][k],py[gk][k],gz[k]],1),yw[k],ht[gk][k].clip(5.2,9.5)/12.4,f'yardg{i}{e}',.02,np.random.default_rng(i))
-    for m in bpy.data.materials:                                                                # dawn light, and late in the season: straw and ochre, not lamp yellow
-        if m.name.startswith('ginkgo_leaf') and m.node_tree and not m.get('dull'):
-            t=m.node_tree;m['dull']=1
-            for l in [l for l in t.links if l.to_node.type in('BSDF_PRINCIPLED','BSDF_TRANSLUCENT','BSDF_DIFFUSE') and l.to_socket.name in('Base Color','Color')]: h=t.nodes.new('ShaderNodeHueSaturation');h.inputs['Saturation'].default_value=.74;h.inputs['Value'].default_value=.74;h.inputs['Hue'].default_value=.508;f,to=l.from_socket,l.to_socket;t.links.new(f,h.inputs['Color']);t.links.new(h.outputs[0],to)
+    dull()
     print('yard trees',len(px),'near scans',len(sc),'ginkgos',len(gk));clutter(K,o,U,L,W,HM,free,c0,R0,r)
-    dp=(B_-A)/np.linalg.norm(B_-A);lived(K,r,A,dp,HM,c0,R0,free);K.B and K.flush2()
+    dp=(B_-A)/np.linalg.norm(B_-A);lived(K,r,A,dp,HM,c0,R0,free);K.B and K.flush2();ward.sheets(K,SH_,A,dp,dn,);Q_=ward.eaveslines(K,A,dp,dn);Q_ and washing(Q_,37)
     if K.acw:
         q=np.array(K.acw);h_=np.array(HM);kk=np.ones(len(q),bool)
         for c_,u_,l_,w_,t_ in zip(o[W>2.4],U[W>2.4],L[W>2.4],W[W>2.4],[h_[np.argmin(np.hypot(*(h_[:,:2]-c).T)),2] for c in o[W>2.4]]): e_=q[:,:2]-c_;kk&=~((np.abs(e_@u_)<l_/2+.2)&(np.abs(e_@np.array([-u_[1],u_[0]]))<w_/2-.3)&(q[:,2]<t_))
         K.acw=q[kk];print('aircon',len(kk),kk.sum())
-    if len(K.acw): q=np.array(K.acw);instances(ph_model('exterior_aircon_unit')[0],q[:,:3],q[:,3],np.ones(len(q)),'acs')
+    if len(K.acw): qa=np.random.default_rng(7);q=np.array(K.acw);q=q[qa.random(len(q))<.42];q[:,2]+=qa.uniform(-.5,.45,len(q));q[:,3]+=0.;instances(ph_model('exterior_aircon_unit')[0],q[:,:3],q[:,3],np.ones(len(q)),'acs')
     dn=np.array([-dp[1],dp[0]]);pass
     ti=np.where(np.abs((P[:,:2]-A)@dn)<34)[0];ti=ti[(np.sin(P[ti,0]*.55+2*np.sin(P[ti,1]*.4))+r.normal(0,.5,len(ti)))>.9];ti=r.choice(ti,min(3400,len(ti)),replace=False);instances(g[0],P[ti]+[0,0,.02],r.random(len(ti))*6.28,r.lognormal(-.25,.45,len(ti)).clip(.3,1.9),'weed2',.3,r)
     m_=900;a_=r.random(m_)*6.283;q_=(R0-20)*np.sqrt(r.random(m_));px,py=c0[0]+q_*np.cos(a_),c0[1]+q_*np.sin(a_);k_=free(px,py,1.2);px,py=px[k_][:44],py[k_][:44];import people;people.WINTER[0]=True;people.COATS[0]=.8;people.ROOM[0]=True;from people import Person,ALL,line,dress;PP=[]
