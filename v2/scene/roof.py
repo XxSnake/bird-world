@@ -113,7 +113,11 @@ def lived(K,r,A,d,HM,c0,R0,free):
     if PT:
         PT=np.array(PT);pots=[ph_model(p)[0] for p in('potted_plant_01','potted_plant_02','potted_plant_04')];w=r.integers(0,3,len(PT))
         for j,p in enumerate(pots): i=w==j;instances(p,PT[i,:3],r.random(i.sum())*6.28,PT[i,3],f'rpot{j}',.0,r)
-    a=np.linspace(0,2*np.pi,21)[:-1];V=np.concatenate([np.stack([.38*q_*np.cos(a),.10*q_*q_+0*a,.38*q_*np.sin(a)],1) for q_ in(.05,.4,.7,1.)]);F=[(j*20+i,j*20+(i+1)%20,(j+1)*20+(i+1)%20,(j+1)*20+i) for j in range(3) for i in range(20)];dish=mesh('dish',V,F,m_plain_('dishw',(.46,.45,.43),.5),smooth=True);Ds=np.array(Ds);instances(dish,Ds[:,:3]+[0,0,.35],np.full(len(Ds),math.pi*.86)+r.normal(0,.08,len(Ds)),r.uniform(.8,1.25,len(Ds)),'dishes',.12,r)
+    a=np.linspace(0,2*np.pi,21)[:-1];V=np.concatenate([np.stack([.38*q_*np.cos(a),.10*q_*q_+0*a,.38*q_*np.sin(a)],1) for q_ in(.05,.4,.7,1.)]);F=[(j*20+i,j*20+(i+1)%20,(j+1)*20+(i+1)%20,(j+1)*20+i) for j in range(3) for i in range(20)];cs,sn=math.cos(.62),math.sin(.62);V=V@np.array([[1,0,0],[0,cs,sn],[0,-sn,cs]])              # it looks up at a satellite over the equator, sits on a bent pipe and carries its receiver on an arm
+    def rod(p0,p1,rad,V,F):
+        p0,p1=np.array(p0,float),np.array(p1,float);d_=(p1-p0)/np.linalg.norm(p1-p0);u_=np.cross(d_,[.31,.9,.2]);u_/=np.linalg.norm(u_);w_=np.cross(d_,u_);b0=len(V);V=np.concatenate([V]+[[q+rad*(u_*math.cos(k*math.pi/3)+w_*math.sin(k*math.pi/3)) for k in range(6)] for q in(p0,p1)]);return V,F+[(b0+k,b0+(k+1)%6,b0+6+(k+1)%6,b0+6+k) for k in range(6)]
+    fc=np.array([0,.46*cs-.02,.46*sn+.02]);V,F=rod((0,-.06,-.02),(0,-.10,-.30),.019,V,F);V,F=rod((0,-.10,-.30),(0,-.02,-.72),.019,V,F);V,F=rod((0,.06,-.33),fc,.009,V,F);V,F=rod(fc+[0,.03,.02],fc-[0,.05,.035],.030,V,F)
+    dish=mesh('dish',V,F,scan('dishw','grey_plaster_02',.8,sat=.3,val=.80,wet=.5),smooth=True);Ds=np.array(Ds);dn_=np.array([-d[1],d[0]]);q_=(Ds[:,:2]-A);Ds=Ds[(np.abs(q_@dn_)>32)|(q_@d<-10)];instances(dish,Ds[:,:3]+[0,0,.52],np.full(len(Ds),math.pi*.86)+r.normal(0,.08,len(Ds)),r.uniform(.8,1.25,len(Ds)),'dishes',.12,r)
     mesh('poles',np.concatenate(PV),np.concatenate(PF),[m_plain_('pconc',(.27,.26,.245),.9),m_plain_('psteel',(.10,.095,.09),.6),m_plain_('ppvc',(.34,.33,.31),.6)],fmat=np.concatenate(PM),smooth=True)
     # tin and tarpaulin laid over leaks
     V,F,C=[],[],[];nv=0
@@ -188,9 +192,9 @@ def aged(g,c,sz,P):
 def slump(K,A,dp,dn,seed=51):
     """timber frames creep: every roof follows its own rafters and purlins up and down, here and there the battens have gone and the tiles lie in a hollow; rows of tiles wander; single tiles have slid and lie across the others"""
     from scipy.ndimage import map_coordinates
-    r=np.random.default_rng(seed);N=r.normal(size=(3,96,96));nz=lambda j,x,y,f:map_coordinates(N[j],np.stack([x*f+7.3*j,y*f+3.1*j])%96,order=3,mode='grid-wrap');P=np.concatenate([q[0] for q in K.tiles if len(q[0])>12]);hx=P[r.choice(len(P),900,replace=False)];hr=r.uniform(.7,1.7,900);hd=r.gamma(2.2,.040,900).clip(.03,.24);T=cKDTree(hx)
+    r=np.random.default_rng(seed);N=r.normal(size=(3,96,96));nz=lambda j,x,y,f:map_coordinates(N[j],np.stack([x*f+7.3*j,y*f+3.1*j])%96,order=3,mode='grid-wrap');P=np.concatenate([q[0] for q in K.tiles if len(q[0])>12]);hx=P[r.choice(len(P),620,replace=False)];hr=r.uniform(.5,1.5,620);hd=r.gamma(2.0,.040,620).clip(.03,.24);T=cKDTree(hx)
     def D(p,low=0.):
-        x,y=p[:,0],p[:,1];g=np.asarray(ground(x,y)).ravel();k=np.clip((p[:,2]-g-2.3)/1.5,0,1);o=np.zeros_like(p);o[:,2]=.050*nz(0,x,y,1/1.9)+.022*nz(1,x,y,1/.75);o[:,0]=.022*nz(2,x,y,1/1.6);o[:,1]=.022*nz(1,x+31.,y,1/1.6);d_,i_=T.query(p,k=3,distance_upper_bound=4.)
+        x,y=p[:,0],p[:,1];g=np.asarray(ground(x,y)).ravel();k=np.clip((p[:,2]-g-2.3)/1.5,0,1);o=np.zeros_like(p);o[:,2]=.024*nz(0,x,y,1/2.3)+.016*nz(1,x,y,1/.62);o[:,0]=.022*nz(2,x,y,1/1.6);o[:,1]=.022*nz(1,x+31.,y,1/1.6);d_,i_=T.query(p,k=3,distance_upper_bound=4.)
         for a in range(3): ok=np.isfinite(d_[:,a]);j=i_[ok,a];o[ok,2]-=hd[j]*np.exp(-(d_[ok,a]/hr[j])**2*1.6)
         o[:,2]-=low;return o*k[:,None]
     # purlins and rafters follow the roof they carry: no timber may stand out through the tiles
@@ -205,7 +209,13 @@ def slump(K,A,dp,dn,seed=51):
         Xu=X/np.linalg.norm(X,axis=1,keepdims=True);Yu=Y/np.linalg.norm(Y,axis=1,keepdims=True);q[1]=Xu+(D(P_+Xu*e)-D(P_-Xu*e))/(2*e)+r.normal(0,.007,X.shape);q[2]=Yu+(D(P_+Yu*e)-D(P_-Yu*e))/(2*e)+r.normal(0,.007,X.shape);q[0]=P_+D(P_)
     for m,(q,uv,_) in K.B.items(): v=np.concatenate(q);q[:]=[v+D(v,.035 if m=='dark' else 0.).astype(v.dtype)]
     # tiles that came loose
-    S=[q for q in K.tiles if len(q[0])>12];P_,X,Y=[np.concatenate([np.asarray(q[j]) for q in S]) for j in range(3)];near=np.where((np.abs((P_[:,:2]-A)@dn)<36)&((P_[:,:2]-A)@dp>-6))[0];c=r.choice(near,260);i=np.repeat(c,r.integers(1,7,260));n=len(i);Z=np.cross(X[i],Y[i]);Z/=np.linalg.norm(Z,axis=1,keepdims=True);Z*=np.sign(Z[:,2:]);a=r.normal(0,.55,n);u=r.normal(0,.30,(n,2));p=P_[i]+X[i]*u[:,:1]+Y[i]*(u[:,1:]-.15)+Z*r.uniform(.055,.085,n)[:,None];x=X[i]*np.cos(a)[:,None]+Y[i]*np.sin(a)[:,None];y=Y[i]*np.cos(a)[:,None]-X[i]*np.sin(a)[:,None];K.tiles.append([p,x+Z*r.normal(0,.05,(n,1)),y+Z*r.normal(.03,.06,(n,1))]);K.age[len(K.tiles)-1]=(.7,.2);print('roofs slumped',len(hx),'loose tiles',n)
+    S=[q for q in K.tiles if len(q[0])>12];P_,X,Y=[np.concatenate([np.asarray(q[j]) for q in S]) for j in range(3)];near=np.where((np.abs((P_[:,:2]-A)@dn)<36)&((P_[:,:2]-A)@dp>-6))[0];c=r.choice(near,720);i=np.repeat(c,r.integers(1,6,720));n=len(i);Z=np.cross(X[i],Y[i]);Z/=np.linalg.norm(Z,axis=1,keepdims=True);Z*=np.sign(Z[:,2:]);a=r.normal(0,.55,n);u=r.normal(0,.30,(n,2));p=P_[i]+X[i]*u[:,:1]+Y[i]*(u[:,1:]-.15)+Z*r.uniform(.055,.085,n)[:,None];x=X[i]*np.cos(a)[:,None]+Y[i]*np.sin(a)[:,None];y=Y[i]*np.cos(a)[:,None]-X[i]*np.sin(a)[:,None];K.tiles.append([p,x+Z*r.normal(0,.05,(n,1)),y+Z*r.normal(.03,.06,(n,1))]);K.age[len(K.tiles)-1]=(.7,.2);
+    ho=cKDTree(P_[r.choice(near,420)]);gone=0                                                    # where a tile is missing the boards lie open
+    for k,q in enumerate(K.tiles[:-1]):
+        if len(q[0])<13: continue
+        d_=ho.query(q[0])[0];kp=~((d_<.24)&(r.random(len(d_))<.8));gone+=int((~kp).sum())
+        for j in range(3): q[j]=q[j][kp]
+    print('roofs slumped',len(hx),'loose tiles',n,'missing',gone)
 def m_pane():
     """old window glass: dark room behind, the sky in front, never quite flat; here and there a curtain, newspaper, a pane that is missing"""
     g=NT('k_pane');M=g.math;P=g('NewGeometry').outputs['Position'];c=g('TexWhiteNoise',Vector=g('VectorMath',_set={'operation':'FLOOR'},i0=g.scale(P,(.45,.45,.45))).outputs[0]);q=g('SeparateColor',i0=c.outputs[1]).outputs;cur=M('MULTIPLY',M('GREATER_THAN',q[0],.52),g.ramp(M('SINE',M('MULTIPLY',g('SeparateXYZ',Vector=P).outputs[0],44.)),-1.,1.,.72,1.));col=g.mix(cur,(.012,.013,.014),g.mix(q[1],(.20,.17,.125),(.33,.33,.31)));col=g.mix(g.ramp(g.noise(P,6.,4,.7),.52,.72),col,(.085,.078,.066))
@@ -273,7 +283,7 @@ def roof_shot():
             e=p-a
             if ((np.abs(e@b)<c/2)&(np.abs(e@np.array([-b[1],b[0]]))<d/2)).any(): ok=False;break
         if ok: o.append(c_);U.append(u_);L.append(l_);W.append(w_)
-    print('measured',n0_,'added',len(o)-n0_);o,U,L,W=[np.array(q) for q in(o,U,L,W)];bai.Kit.more={**bai.Kit.more,'pane':m_pane};bai.MENDED[0]=.34;K=Kit();K.lan=[];K.flats=[];K.tinf=[];K.sags={};K.acw=[];r=np.random.default_rng(4);K.rng=r;K.sagk_age=True;K.endvar=True;K.ends=(.66,.90);K.smooth_ridge=True;K.ragged=True
+    print('measured',n0_,'added',len(o)-n0_);o,U,L,W=[np.array(q) for q in(o,U,L,W)];bai.Kit.more={**bai.Kit.more,'pane':m_pane};bai.MENDED[0]=.34;K=Kit();K.lan=[];K.flats=[];K.tinf=[];K.sags={};K.acw=[];r=np.random.default_rng(4);K.rng=r;K.sagk_age=True;K.endvar=True;K.ends=(.66,.90);K.smooth_ridge=True;K.ragged=True;K.laid=True
     # each family built, limewashed and repaired in its own decade
     K.M.update(plaster=scan('k_plasterR','white_plaster_02',2.6,notile=True,wet=.62,val=1.08,sat=.45,extra=aged),plaster2=scan('k_plaster2R','grey_plaster_02',3.7,notile=True,wet=.50,sat=.38,val=1.02,extra=aged),mort=scan('k_mort','grey_plaster_02',.9,sat=.5,val=.36,bump=1.5),cemf=scan('k_cemf','grey_plaster_02',3.1,notile=True,wet=.85,sat=.4,val=.74,box=True,extra=aged),mud=scan('k_mud','grey_plaster_02',4.1,notile=True,wet=.6,tint=(1.30,1.02,.70),sat=.5,val=.92,extra=aged),cem=scan('k_cem','grey_plaster_02',2.4,notile=True,wet=.5,sat=.35,val=.82,extra=aged),cream=scan('k_cream','plastered_wall_02',2.4,notile=True,wet=.5,tint=(1.04,.98,.86),sat=.6,val=1.0,extra=aged),ash=scan('k_ash','plastered_wall_02',3.3,notile=True,wet=.85,tint=(.93,.95,.96),sat=.35,val=.78,extra=aged),rub=scan('k_rub','castle_wall_slates',3.1,notile=True,sat=.50,val=.74,extra=aged),stone=scan('k_stoneR','castle_wall_slates',2.5,notile=True,sat=.30,val=.60,extra=aged),cobble=scan('k_cob','grey_stone_path',2.3,notile=True,sat=.5,val=1.5,extra=aged));A_=[({},.30),({'plaster':'cream'},.17),({'plaster':'ash','plaster2':'ash','stone':'cobble'},.17),({'plaster':'mud','plaster2':'mud','stone':'rub'},.12),({'plaster':'cem','stone':'cem'},.10),({'plaster':'plaster2','stone':'rub'},.14)];A_p=np.array([q[1] for q in A_]);A_p/=A_p.sum();far=np.hypot(o[:,0]-554,o[:,1]+363)>15;A,B_=np.array([586.,-379.]),np.array([752.,-462.]);sol=[];HM=[];nf=0
     dp=(B_-A)/np.linalg.norm(B_-A);dn=np.array([-dp[1],dp[0]]);TR=[]
@@ -340,7 +350,7 @@ def roof_shot():
     # seconds, metres along the course, to the left, over the roofs: up from the ridge, across the sun, round behind the left shoulder
     FK=np.array([(4.9,120,-8.,-3.),(5.4,119.5,-8.4,-.6),(6.0,119.,-9.2,2.6),(6.8,122.,-5.,5.4),(7.8,131.,3.5,8.0),(8.8,143.,13.,10.4),(9.8,150.,16.,11.6),(10.8,151.,6.,11.),(11.8,158.,-9.,10.2),(13.6,172.,-26.,11.)],float);FK[:,3]+=np.interp(FK[:,0],[5.0,6.2,9.,11.8],[0.,3.2,2.6,1.5]);FP=PchipInterpolator(FK[:,0],FK[:,1:])
     def pig(i,t):
-        a,b,c,dl,ph=PF[i];u=min(max(t-dl,4.9),13.6);s_,m_,h_=FP(u);k_=f.smooth(u,5.,6.6);sw=1.+.35*math.sin(.8*t+ph);q=A+d*(s_+a*(.55+.75*k_)*sw+k_*.8*n1(t,60+i,.6))+nn*(m_+b*(.8+.9*k_)*sw+k_*.8*n1(t,90+i,.6));return (q[0],q[1],float(np.interp(min(s_,188.),S,env))+h_+c*k_*sw-(40. if t<4.7 else 0.))
+        a,b,c,dl,ph=PF[i];u=min(max(t-dl,4.9),13.6);s_,m_,h_=FP(u);k_=f.smooth(u,5.,6.6);sw=1.+.35*math.sin(.8*t+ph);q=A+d*(s_+a*(.55+.75*k_)*sw+k_*.8*n1(t,60+i,.6))+nn*(m_+b*(.8+.9*k_)*sw+k_*.8*n1(t,90+i,.6));q=np.array([q[0],q[1],float(np.interp(min(s_,188.),S,env))+h_+c*k_*sw]);o_=np.array(cam(t));v=q-o_;dd=max(float(np.linalg.norm(v)),.5);q=o_+v*((dd**4+8.5**4)**.25/dd);return (q[0],q[1],q[2]-(40. if t<4.7 else 0.))    # none comes nearer than a few wing beats
     cam=lambda t:(*(A+d*run(t)+nn*(1.6*n1(t,2,.45)+1.2*math.sin(.9*t))),float(np.interp(run(t),S,env))+E_('H1',1.9)+E_('H0',7.5)*(1-f.smooth(t,-.6,5.2))+.4*n1(t,3,.6))
     def look(t):
         c=cam(t);k=np.clip(t/6,0,1);y_,p_=turn(t);e=d*math.cos(math.radians(y_))+nn*math.sin(math.radians(y_));e_=np.array([-e[1],e[0]]);return (*(np.array(c[:2])+e*60+e_*(5*n1(t,5,.45)-2)),c[2]-E_('P0',9.)+E_('P1',8.)*k**.8+.9*n1(t,6,.5)+60*math.tan(math.radians(p_)))

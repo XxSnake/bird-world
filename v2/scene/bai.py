@@ -28,6 +28,7 @@ def m_wood(name,col,tex='weathered_brown_planks',v=1.6): return scan(name,tex,1.
 r_=lambda q,a,b:float(q.uniform(a,b))
 class Kit:
     smooth_ridge=False
+    laid=False
     ragged=False                                                                            # stonework that ends in single stones, not along a ruler
     ends=(.42,.60)                                                                          # how many ridges have lost their upturned ends, how many keep a stump
     def __init__(s):
@@ -96,7 +97,12 @@ class Kit:
             s.tiles[-1][0][:,2]-=.12;k_=24;hz=np.convolve(q.normal(0,.020,k_+4),np.ones(5)/5,'valid');wd=np.convolve(q.normal(0,.03,k_+4),np.ones(5)/5,'valid');fz=lambda i:z-s.sagk*4*(i+.5)/k_*(1-(i+.5)/k_)
             if s.smooth_ridge:
                 hh=np.r_[hz[:k_],hz[k_-1]];ze=lambda i:z-s.sagk*4*(i/k_)*(1-i/k_)
-                for i in range(k_): s.beam('mort',s0+(s1-s0)*i/k_,s0+(s1-s0)*(i+1)/k_,n-.105-wd[i],n+.105+wd[i],(ze(i)+.08,ze(i)+.215+hh[i]),(ze(i+1)+.08,ze(i+1)+.215+hh[i+1]))
+                if s.laid:                                                                   # the ridge is laid of single tiles on a bed of mortar: no two sit alike, a few have gone
+                    L_=s1-s0;zz=lambda x:np.interp((x-s0)/L_*k_,np.arange(k_+1),[ze(i)+.215+hh[i] for i in range(k_+1)]);zb=lambda x:z-s.sagk*4*((x-s0)/L_)*(1-(x-s0)/L_);x=s0
+                    while x<s1-.05:
+                        w=min(float(q.uniform(.15,.27)),s1-x);e=float(q.normal(0,.011))-(.055 if q.random()<.05 else 0.);t=float(q.normal(0,.010));c=float(q.normal(0,.012));v=float(q.uniform(-.018,.022));g_=float(q.uniform(.002,.012));s.beam('mort',x+g_,x+w-g_*.3,n-.10-v+c,n+.10+v+c,(zb(x)+.07,zz(x)+e-t),(zb(x+w)+.07,zz(x+w)+e+t));x+=w
+                else:
+                    for i in range(k_): s.beam('mort',s0+(s1-s0)*i/k_,s0+(s1-s0)*(i+1)/k_,n-.105-wd[i],n+.105+wd[i],(ze(i)+.08,ze(i)+.215+hh[i]),(ze(i+1)+.08,ze(i+1)+.215+hh[i+1]))
             else:
               for i in range(k_): s.box('mort',s0+(s1-s0)*i/k_-.01,s0+(s1-s0)*(i+1)/k_+.01,n-.105-wd[i],n+.105+wd[i],fz(i)+.08,fz(i)+.215+hz[i])
         for e,d in((s0,-1),(s1,1)):                                                         # upturned ridge ends; on some roofs broken off, or never there
