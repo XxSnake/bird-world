@@ -206,7 +206,7 @@ def slump(K,A,dp,dn,seed=51):
     for q in K.tiles:
         P_,X,Y=q
         if len(P_)<3: continue
-        Xu=X/np.linalg.norm(X,axis=1,keepdims=True);Yu=Y/np.linalg.norm(Y,axis=1,keepdims=True);q[1]=Xu+(D(P_+Xu*e)-D(P_-Xu*e))/(2*e)+r.normal(0,.007,X.shape);q[2]=Yu+(D(P_+Yu*e)-D(P_-Yu*e))/(2*e)+r.normal(0,.007,X.shape);q[0]=P_+D(P_)
+        Xu=X/np.linalg.norm(X,axis=1,keepdims=True);Yu=Y/np.linalg.norm(Y,axis=1,keepdims=True);jt=r.gamma(1.3,.020,(len(P_),1)).clip(.006,.10);q[1]=Xu+(D(P_+Xu*e)-D(P_-Xu*e))/(2*e)+r.normal(0,1,X.shape)*jt;q[2]=Yu+(D(P_+Yu*e)-D(P_-Yu*e))/(2*e)+r.normal(0,1,X.shape)*jt;q[0]=P_+D(P_)+Xu*r.normal(0,.008,(len(P_),1))+Yu*r.normal(0,.016,(len(P_),1))+[0,0,1]*np.abs(r.normal(0,.007,(len(P_),1)))    # laid by hand, moved by cats and frost
     for m,(q,uv,_) in K.B.items(): v=np.concatenate(q);q[:]=[v+D(v,.035 if m=='dark' else 0.).astype(v.dtype)]
     # tiles that came loose
     S=[q for q in K.tiles if len(q[0])>12];P_,X,Y=[np.concatenate([np.asarray(q[j]) for q in S]) for j in range(3)];near=np.where((np.abs((P_[:,:2]-A)@dn)<36)&((P_[:,:2]-A)@dp>-6))[0];c=r.choice(near,720);i=np.repeat(c,r.integers(1,6,720));n=len(i);Z=np.cross(X[i],Y[i]);Z/=np.linalg.norm(Z,axis=1,keepdims=True);Z*=np.sign(Z[:,2:]);a=r.normal(0,.55,n);u=r.normal(0,.30,(n,2));p=P_[i]+X[i]*u[:,:1]+Y[i]*(u[:,1:]-.15)+Z*r.uniform(.055,.085,n)[:,None];x=X[i]*np.cos(a)[:,None]+Y[i]*np.sin(a)[:,None];y=Y[i]*np.cos(a)[:,None]-X[i]*np.sin(a)[:,None];K.tiles.append([p,x+Z*r.normal(0,.05,(n,1)),y+Z*r.normal(.03,.06,(n,1))]);K.age[len(K.tiles)-1]=(.7,.2);
@@ -219,7 +219,7 @@ def slump(K,A,dp,dn,seed=51):
 def m_pane():
     """old window glass: dark room behind, the sky in front, never quite flat; here and there a curtain, newspaper, a pane that is missing"""
     g=NT('k_pane');M=g.math;P=g('NewGeometry').outputs['Position'];c=g('TexWhiteNoise',Vector=g('VectorMath',_set={'operation':'FLOOR'},i0=g.scale(P,(.45,.45,.45))).outputs[0]);q=g('SeparateColor',i0=c.outputs[1]).outputs;cur=M('MULTIPLY',M('GREATER_THAN',q[0],.52),g.ramp(M('SINE',M('MULTIPLY',g('SeparateXYZ',Vector=P).outputs[0],44.)),-1.,1.,.72,1.));col=g.mix(cur,(.012,.013,.014),g.mix(q[1],(.20,.17,.125),(.33,.33,.31)));col=g.mix(g.ramp(g.noise(P,6.,4,.7),.52,.72),col,(.085,.078,.066))
-    b=g('BsdfPrincipled',Base_Color=col,Roughness=g.mix(g.ramp(g.noise(P,3.,4,.7),.40,.66),(.05,)*3,(.34,)*3),Normal=g.bump(g.noise(P,1.9,2,.5),.035));b.inputs['Specular IOR Level'].default_value=.62;on=M('GREATER_THAN',q[2],.845);b.inputs['Emission Strength'].default_value=1.;bri=M('ADD',.28,M('MULTIPLY',M('POWER',q[1],2.),1.05));kind=M('GREATER_THAN',M('FRACT',M('MULTIPLY',q[0],7.3)),.72);warm=g.mix(q[0],(.60,.27,.080),(.52,.38,.20));lit=g.mix(1.,g.mix(1.,g.mix(kind,warm,(.34,.42,.44)),g('CombineXYZ',X=bri,Y=bri,Z=bri),'MULTIPLY'),g.mix(g.ramp(g.noise(P,2.3,3,.6),.30,.70),(.25,.22,.18),(1.25,1.2,1.1)),'MULTIPLY');g.put(b.inputs['Emission Color'],g.mix(M('MULTIPLY',on,M('ADD',.45,M('MULTIPLY',cur,.55))),(0.,0.,0.),lit));return g.done(b)
+    b=g('BsdfPrincipled',Base_Color=col,Roughness=g.mix(g.ramp(g.noise(P,3.,4,.7),.40,.66),(.05,)*3,(.34,)*3),Normal=g.bump(g.noise(P,1.9,2,.5),.035));b.inputs['Specular IOR Level'].default_value=.62;on=M('GREATER_THAN',q[2],.935);b.inputs['Emission Strength'].default_value=1.;bri=M('ADD',.28,M('MULTIPLY',M('POWER',q[1],2.),1.05));kind=M('GREATER_THAN',M('FRACT',M('MULTIPLY',q[0],7.3)),.72);warm=g.mix(q[0],(.60,.27,.080),(.52,.38,.20));lit=g.mix(1.,g.mix(1.,g.mix(kind,warm,(.34,.42,.44)),g('CombineXYZ',X=bri,Y=bri,Z=bri),'MULTIPLY'),g.mix(g.ramp(g.noise(P,2.3,3,.6),.30,.70),(.25,.22,.18),(1.25,1.2,1.1)),'MULTIPLY');g.put(b.inputs['Emission Color'],g.mix(M('MULTIPLY',on,M('ADD',.45,M('MULTIPLY',cur,.55))),(0.,0.,0.),lit));return g.done(b)
 def backs(K,seed=31):
     """the sides a house does not show the street: rafter ends, a mean little window with bars, the meter and its cable, a downpipe, maize drying under the eaves"""
     r=np.random.default_rng(seed);K.sg=1;K.alias={}
@@ -311,7 +311,21 @@ def roof_shot():
         q=np.ones(len(px),bool)
         for c_,u_,l_,w_ in zip(ce,Ux,Lx,Wx): d_=np.stack([px-c_[0],py-c_[1]],1);q&=(np.abs(d_@u_)>l_/2+m)|(np.abs(d_@np.array([-u_[1],u_[0]]))>w_/2+m)
         return q
-    n_=2600;a_=r.random(n_)*6.283;q_=(R0+4)*np.sqrt(r.random(n_));px,py=c0[0]+q_*np.cos(a_),c0[1]+q_*np.sin(a_);k_=free(px,py,.9)&(np.hypot(px-554,py+363)>17);px,py=px[k_][:330],py[k_][:330];plant(px,py,r.lognormal(1.55,.42,len(px)).clip(1.4,9.5),dict(ever0=.26,ever1=.13,ever2=.28,ever3=.16,gold0=.08,rust0=.03,pine1=.06),14,'yard',full=True);print('yard trees',len(px));clutter(K,o,U,L,W,HM,free,c0,R0,r)
+    n_=2600;a_=r.random(n_)*6.283;q_=(R0+4)*np.sqrt(r.random(n_));px,py=c0[0]+q_*np.cos(a_),c0[1]+q_*np.sin(a_);k_=free(px,py,.9)&(np.hypot(px-554,py+363)>17);px,py=px[k_][:330],py[k_][:330];ht=r.lognormal(1.55,.42,len(px)).clip(1.4,9.5);ab_=(B_-A)/np.linalg.norm(B_-A);al=(np.stack([px,py],1)-A)@ab_;of=(np.stack([px,py],1)-A)@np.array([-ab_[1],ab_[0]]);cl=(np.abs(of)<42)&(al>-8)&(al<235)
+    # what the bird passes close by: scanned trees with every twig, and ginkgos from the street, not foliage cards
+    from air import plants as lib_;rn=np.random.default_rng(140);cn=np.where(cl)[0];big=cn[np.argsort(-ht[cn])];gk=np.array([i for i in big if ht[i]>3.6][1::7][:4]+[i for i in cn if 96<al[i]<150 and abs(of[i])<13 and ht[i]>3.][:2],int);gk=np.unique(gk);sc=np.setdiff1d(cn,gk)
+    plant(px[~cl],py[~cl],ht[~cl],dict(ever0=.26,ever1=.13,ever2=.28,ever3=.16,gold0=.030,rust0=.045,pine1=.095),14,'yard',full=True);plant(px[sc],py[sc],ht[sc]*1.05,dict(near0=.52,near1=.48),15,'yardn',tilt=.06)
+    if len(gk):
+        kd=rn.choice([1,2,3],len(gk));G_=lib_([f'gn{i}{e}' for i in(1,2,3) for e in('','_lv')]);yw=rn.random(len(gk))*6.283;gz=ground(px[gk],py[gk])+.25
+        for i in(1,2,3):
+            k=kd==i
+            if not k.any(): [bpy.data.objects.remove(G_[f'gn{i}{e}']) for e in('','_lv')];continue
+            for e in('','_lv'): instances(G_[f'gn{i}{e}'],np.stack([px[gk][k],py[gk][k],gz[k]],1),yw[k],ht[gk][k].clip(5.2,9.5)/12.4,f'yardg{i}{e}',.02,np.random.default_rng(i))
+    for m in bpy.data.materials:                                                                # dawn light, and late in the season: straw and ochre, not lamp yellow
+        if m.name.startswith('ginkgo_leaf') and m.node_tree and not m.get('dull'):
+            t=m.node_tree;m['dull']=1
+            for l in [l for l in t.links if l.to_node.type in('BSDF_PRINCIPLED','BSDF_TRANSLUCENT','BSDF_DIFFUSE') and l.to_socket.name in('Base Color','Color')]: h=t.nodes.new('ShaderNodeHueSaturation');h.inputs['Saturation'].default_value=.74;h.inputs['Value'].default_value=.74;h.inputs['Hue'].default_value=.508;f,to=l.from_socket,l.to_socket;t.links.new(f,h.inputs['Color']);t.links.new(h.outputs[0],to)
+    print('yard trees',len(px),'near scans',len(sc),'ginkgos',len(gk));clutter(K,o,U,L,W,HM,free,c0,R0,r)
     dp=(B_-A)/np.linalg.norm(B_-A);lived(K,r,A,dp,HM,c0,R0,free);K.B and K.flush2()
     if K.acw:
         q=np.array(K.acw);h_=np.array(HM);kk=np.ones(len(q),bool)

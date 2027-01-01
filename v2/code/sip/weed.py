@@ -103,8 +103,7 @@ def weed_shot():
     else: f.CLR=clear;S0=f.pagoda_shot()
     if not Q:                                                                                # the pines of the temple garden come close on the way up
         import npine,trees2;pm=next(o.data for o in bpy.data.objects if o.type=='MESH' and o.data.name.split('.')[0]=='pine0');mt_=list(pm.materials);np_=__import__('scanpine').get(mt_,15.);npine.swap('pine0',np_.data);bpy.data.objects.remove(np_);np_=__import__('scanpine').get(mt_,12.5,name='spine2',other=True);npine.swap('pine1',np_.data);bpy.data.objects.remove(np_)
-        for me in {o.data for o in bpy.data.objects if o.type=='MESH' and o.data.name[:3]=='cyp'}:       # old cypresses: split tops, gaps where the snow broke them, boughs that lean out
-            q_=np.empty(len(me.vertices)*3,'f4');me.vertices.foreach_get('co',q_);q_=q_.reshape(-1,3);H_=q_[:,2].max();a_=np.arctan2(q_[:,1],q_[:,0]);z_=q_[:,2]/H_;k_=1+.30*np.sin(a_*2+z_*9)*np.sin(z_*23+a_)+.26*np.sin(a_*5-z_*31)+.22*np.sin(z_*47+a_*3);k_=np.where(z_<.12,1,np.clip(k_,.45,1.75));q_[:,:2]*=k_[:,None];q_[:,0]+=.035*H_*np.sin(z_*3.1)*z_;me.vertices.foreach_set('co',q_.ravel());me.update()
+        __import__('cypress').renew()                                                        # old cypresses in plumes, no two of one outline
     z=gz(*EYE)+3.2;r=np.random.default_rng(5);C0=np.r_[EYE,z];O=C0+np.r_[FW*.55+RT*E_('WX',-.03),-E_('WY',.052)];A=coping(O,r);D=lambda deg:math.radians(90)-VH+math.radians(deg)     # azimuth in the plane: 0 = away from the bird, -90 = to its right
     rows=[]
     def st(a,b,h,az,lean,nod,hl,kind='fox'): rows.append((A(a,b,-.012-.03*abs(b)/.05*.5),h,D(az),lean,nod,hl,kind))

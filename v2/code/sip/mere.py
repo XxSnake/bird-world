@@ -4,6 +4,7 @@ from film import *
 from glint import Sparks
 from scipy.interpolate import PchipInterpolator,CubicSpline
 def mere_shot():
+    import sea as sea_;sea_.CRISP[0]=6.
     E_=lambda k,d:float(os.environ.get(k,d));sky('syferfontein_18d_clear_puresky',234);GULLY[0]=True;WALLD[0]=E_('WD',1.);RAG[0]=1.;SPOTS[0]=1.;basin();buildings(2300,1500,4300,skip=lambda x,y:bil(lakesd,x,y,10.)<60);trees(1500,1500,3900);shore(3900,2300,1700);forest((-4200,-2500,-300,4500),1/170.)
     S=np.array([5200.,3400.]);az=math.radians(247);d=np.array([math.sin(az),math.cos(az)]);n=np.array([-d[1],d[0]])
     # seconds, metres along, metres to the left, height over the water
@@ -20,7 +21,7 @@ def mere_shot():
     r=np.random.default_rng(14)
     # the flock: from behind the trees across the sun's road; two that keep the bird company; a few far ones
     N=30;import birds;G,v0=birds.flock(N,4,'gull');nf=21
-    fl=np.stack([r.normal(0,8.5,nf),r.normal(0,11.,nf),np.abs(r.normal(0,1.6,nf)),r.normal(0,.5,nf),r.normal(0,.6,nf)],1);far=np.stack([r.uniform(190,420,N-nf-2),r.uniform(-120,90,N-nf-2),r.gamma(1.6,2.2,N-nf-2)+1.,r.normal(0,2.,N-nf-2),r.normal(0,2.4,N-nf-2)],1)
+    cl=np.r_[np.zeros(9,int),np.ones(6,int),np.full(4,2),[3,4]];cs=np.array([(0,0),(-10.5,9.5),(9.,-15.),(17.,3.),(-19.,-9.)]);fl=np.stack([cs[cl,0]+r.normal(0,3.6,nf),cs[cl,1]+r.normal(0,4.6,nf),np.abs(r.normal(0,1.6,nf)),r.normal(0,.5,nf),r.normal(0,.6,nf)],1);far=np.stack([r.uniform(190,420,N-nf-2),r.uniform(-120,90,N-nf-2),r.gamma(1.6,2.2,N-nf-2)+1.,r.normal(0,2.,N-nf-2),r.normal(0,2.4,N-nf-2)],1)
     def path(i,t):
         w=lambda k,a,f_: a*noise1(t,k+7*i,f_)
         if i<nf: a,b,c,ra,rb=fl[i];u=t-8.6;s=C_(9.)[0]+40+a+(5.6+ra)*u+w(20,1.2,.35);m_=-1+b+(9.4+rb)*u+w(21,1.3,.35);h=2.6+c+.42*max(u+2,0)+w(22,.45,.5)
@@ -29,5 +30,4 @@ def mere_shot():
         q=S+d*s+n*m_;return (q[0],q[1],LAKE+max(.6,h))
     def upd(t): sea.update(cam(t),t);birds.flap(G,v0,t,path)
     apply(vis=E_('LV',28000),H=E_('LH',460),gain=E_('LG',.8),glow=E_('LW',.5))
-    town=dict(org=[-7600.,-6000.,16000.],thick=5.,soft=12.,billow=10.,sigma=.0012,sunk=.35,skyk=.7,even=1.35,foot=1.3,plumes=0,base=.00002,near=None,far=15500.,steps=150,belt=[470.,58.,.0026,330.],wind=[2.6,1.])
-    sh=Shot(cam,look,32,lambda t:.05*noise1(t,7,.45)+.10*math.sin(math.pi*smooth(t,2.6,6.2))-.09*math.sin(math.pi*smooth(t,6.4,9.8)),upd,dur=14,shut=.11,fog=dict(vis=28000.,town=town));sh.glint=Sparks(sea,(S,d,n));return sh
+    sh=Shot(cam,look,32,lambda t:.05*noise1(t,7,.45)+.10*math.sin(math.pi*smooth(t,2.6,6.2))-.09*math.sin(math.pi*smooth(t,6.4,9.8)),upd,dur=14,shut=.07);sh.glint=Sparks(sea,(S,d,n),fade=(9.,24.));return sh

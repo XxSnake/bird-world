@@ -1,6 +1,7 @@
 """sea.py - lake surface as one polar mesh around the camera: dense near the bird, coarse at the horizon; a measured-like wind-sea slope budget split between geometry and shader ripple"""
 from basin import *
 from numba import njit,prange
+CRISP=[0.]                                                  # near the eye the mesh carries every ripple: no scatter of the normals there (metres where it sets in)
 RAG=[0.]                                                    # how ragged the rims of the calm lanes are
 @njit(parallel=True,fastmath=True)
 def heights(x,y,sp,lam,ax,ay,w,ph,amp,t,gu):
@@ -38,8 +39,9 @@ def m_water():
     a=n4((2.6,2.0,1),3,.55);b=n4((13,9,1),4,.62);e=n4((38,27,1),4,.68);gust=M('MULTIPLY',g('Attribute',_set={'attribute_name':'gu'}).outputs['Fac'],g.ramp(g.noise(p,1/6.,5,.6),.25,.75,.6,1.35))
     near=M('EXPONENT',M('MULTIPLY',L,-1/48.));h=M('MULTIPLY',M('ADD',M('MULTIPLY',a,.020),M('ADD',M('MULTIPLY',b,.0135),M('MULTIPLY',e,.0062))),M('MULTIPLY',gust,near))
     # slope that the mesh cannot carry at this distance: half of it as a wider lobe, half as glints that live for a frame or two
-    un=g('Attribute',_set={'attribute_name':'un'}).outputs['Fac'];un=M('MULTIPLY',M('ADD',un,M('MULTIPLY',M('MULTIPLY',M('SUBTRACT',1.,near),.006),M('MULTIPLY',gust,gust))),1.);ro=M('ADD',.012,M('POWER',M('MULTIPLY',un,.09),.25))
+    un=g('Attribute',_set={'attribute_name':'un'}).outputs['Fac'];un=M('MULTIPLY',M('ADD',un,M('MULTIPLY',M('MULTIPLY',M('SUBTRACT',1.,near),.006),M('MULTIPLY',gust,gust))),1.)
+    ro=M('ADD',.012,M('POWER',M('MULTIPLY',un,.09),.25))
     w=g('TexCoord').outputs['Window'];q=g('TexNoise',_set={'noise_dimensions':'4D'},Vector=g.scale(w,(600.,560.,0)),Scale=1.,Detail=1.,Roughness=.6);q.name='GL';v=g('VectorMath',_set={'operation':'SUBTRACT'});g.put(v.inputs[0],q.outputs[1]);v.inputs[1].default_value=(.5,.5,.5)
-    k=g('VectorMath',_set={'operation':'SCALE'});g.put(k.inputs[0],v.outputs[0]);g.put(k.inputs['Scale'],M('MULTIPLY',M('SQRT',M('MULTIPLY',un,.45)),7.2));f=g('VectorMath',_set={'operation':'MULTIPLY'});g.put(f.inputs[0],k.outputs[0]);f.inputs[1].default_value=(1,1,0)
+    k=g('VectorMath',_set={'operation':'SCALE'});g.put(k.inputs[0],v.outputs[0]);cr=g.ramp(L,CRISP[0],CRISP[0]*4.,.25,1.) if CRISP[0] else 1.;g.put(k.inputs['Scale'],M('MULTIPLY',M('SQRT',M('MULTIPLY',un,.45)),M('MULTIPLY',7.2,cr)));f=g('VectorMath',_set={'operation':'MULTIPLY'});g.put(f.inputs[0],k.outputs[0]);f.inputs[1].default_value=(1,1,0)
     ad=g('VectorMath',_set={'operation':'ADD'});g.put(ad.inputs[0],g.bump(h,1.,1.));g.put(ad.inputs[1],f.outputs[0]);nn=g('VectorMath',_set={'operation':'NORMALIZE'});g.put(nn.inputs[0],ad.outputs[0])
     s=g('BsdfPrincipled',Base_Color=(.010,.036,.034),Roughness=ro,IOR=1.333,Normal=nn.outputs[0]);return g.done(s)
