@@ -3,7 +3,7 @@ import sys,os,json,random,subprocess,hashlib,glob,cv2;sys.path.insert(0,'/home/u
 from camera import *
 R='/home/user/bird-world/v2/';W='/tmp/claude-0/s/765087100334/scratchpad/';rn,film,nr=sys.argv[1],sys.argv[2],int(sys.argv[3]);c=cv2.VideoCapture(film);spec=[]
 for q in sys.argv[4:]:
-    s,fr=q.split('=');keys=s.endswith('@keys');s=s.split('@')[0];fr=[int(x) for x in fr.split(',')];assert len(fr)==6;d=f'{R}round/final/{rn}/{s}_exam';os.makedirs(d,exist_ok=True);spec.append(dict(src=d,real=False,group='A'))
+    s,fr=q.split('=');keys=s.endswith('@keys');assert keys or '@' not in s,'write <shot>@keys=f1,..,f6 - anything else would silently take frames of the old film: '+q;s=s.split('@')[0];fr=[int(x) for x in fr.split(',')];assert len(fr)==6;d=f'{R}round/final/{rn}/{s}_exam';os.makedirs(d,exist_ok=True);spec.append(dict(src=d,real=False,group='A'))
     for f in fr:
         if keys: k=look(s);x=codec([shoot(lin(p:=f'{R}film/{s}/{f:04d}.exr',k.pop('raw',.22),k.pop('speck',False)),seed=f,sun=sun_of(p),fr=f,**k)],crf=24)[0]      # not in the film yet: rendered key frames, developed the same way
         else: c.set(1,f);ok,x=c.read();assert ok

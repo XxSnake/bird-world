@@ -52,7 +52,7 @@ def flat_house(K,s0,s1,n0,n1,H,org,sol):
     if n1-n0>4 and s1-s0>5:
         if VARY[0]:                                                                          # no two stair heads alike: some have a tin lean-to, some only a hatch
             q=np.random.default_rng(int(abs(s0*131+n0*57+org*11))%99991);w,d,h=q.uniform(1.9,3.3),q.uniform(2.,3.4),q.uniform(1.95,2.6);k=q.random()
-            if k<.55: K.box(m,s0+.2,s0+.2+w,n1-.2-d,n1-.2,H,H+h);K.box('cemf',s0-.05,s0+.45+w,n1-.45-d,n1,H+h,H+h+q.uniform(.08,.16));EVEN[0]<1 and ontop(K,q,s0-.05,s0+.45+w,n1-.45-d,n1,H+h+.10);K.box('brown',s0+.2+w-1.1,s0+.2+w-.3,n1-.24-d,n1-.2-d,H,H+1.85)
+            if k<.55: K.__dict__.setdefault('huts',[]).append((s0+.2,s0+.2+w,n1-.2-d,n1-.2,H,org,K.fr.copy()));K.box(m,s0+.2,s0+.2+w,n1-.2-d,n1-.2,H,H+h);K.box('cemf',s0-.05,s0+.45+w,n1-.45-d,n1,H+h,H+h+q.uniform(.08,.16));EVEN[0]<1 and ontop(K,q,s0-.05,s0+.45+w,n1-.45-d,n1,H+h+.10);K.box('brown',s0+.2+w-1.1,s0+.2+w-.3,n1-.24-d,n1-.2-d,H,H+1.85)
             elif k<.8: K.box('black',s0+.6,s0+1.7,n1-1.8,n1-.7,H,H+.35)
             if q.random()<.6: a_=s0+(s1-s0)*q.uniform(.3,.5);b_=q.uniform(2.2,4.2);[K.box('brown',x_,x_+.07,y_,y_+.07,H,H+2.2) for x_ in(a_,min(a_+b_,s1-.4)) for y_ in(n0+.4,n0+2.6)];K.box(('goods2','brown','cemf')[int(q.integers(0,3))],a_-.2,min(a_+b_,s1-.4)+.25,n0+.2,n0+2.85,H+2.2,H+2.25)
         else: K.box(m,s0+.2,s0+2.6,n1-2.8,n1-.2,H,H+2.3);K.box('kerb',s0+.0,s0+2.8,n1-3.,n1,H+2.3,H+2.45)
@@ -199,9 +199,9 @@ def slump(K,A,dp,dn,seed=51):
     from scipy.ndimage import map_coordinates
     r=np.random.default_rng(seed);N=r.normal(size=(3,96,96));nz=lambda j,x,y,f:map_coordinates(N[j],np.stack([x*f+7.3*j,y*f+3.1*j])%96,order=3,mode='grid-wrap');P=np.concatenate([q[0] for q in K.tiles if len(q[0])>12]);hx=P[r.choice(len(P),620,replace=False)];hr=r.uniform(.5,1.5,620);hd=r.gamma(2.0,.040,620).clip(.03,.24);T=cKDTree(hx)
     def D(p,low=0.):
-        x,y=p[:,0],p[:,1];g=np.asarray(ground(x,y)).ravel();k=np.clip((p[:,2]-g-2.3)/1.5,0,1);o=np.zeros_like(p);o[:,2]=.024*nz(0,x,y,1/2.3)+.016*nz(1,x,y,1/.62);o[:,0]=.022*nz(2,x,y,1/1.6);o[:,1]=.022*nz(1,x+31.,y,1/1.6);d_,i_=T.query(p,k=3,distance_upper_bound=4.)
+        x,y=p[:,0],p[:,1];g=np.asarray(ground(x,y)).ravel();k=np.clip((p[:,2]-g-2.3)/1.5,0,1);o=np.zeros_like(p);ag=np.clip(nz(2,x+11.,y,1/17.)*.62+.42,.10,1.25) if EVEN[0]<1 else 1.;o[:,2]=.024*nz(0,x,y,1/2.3)+(.008 if EVEN[0]<1 else .016)*nz(1,x,y,1/.62);o[:,0]=.022*nz(2,x,y,1/1.6);o[:,1]=.022*nz(1,x+31.,y,1/1.6);d_,i_=T.query(p,k=3,distance_upper_bound=4.)
         for a in range(3): ok=np.isfinite(d_[:,a]);j=i_[ok,a];o[ok,2]-=hd[j]*np.exp(-(d_[ok,a]/hr[j])**2*1.6)
-        o[:,2]-=low;return o*k[:,None]
+        o[:,2]-=low/np.maximum(ag,.1);return o*(k*ag)[:,None]
     # purlins and rafters follow the roof they carry: no timber may stand out through the tiles
     S=[q for q in K.tiles if len(q[0])>12];P_,X,Y=[np.concatenate([np.asarray(q[j]) for q in S]) for j in range(3)];Nn=np.cross(X,Y);Nn/=np.linalg.norm(Nn,axis=1,keepdims=True);Nn*=np.sign(Nn[:,2:]);fl_=Nn[:,2]<.985;T2=cKDTree(P_[fl_]);Pf,Nf=P_[fl_],Nn[fl_];ct=0
     for m in('brown','red','redp','raft','wood','green','dkw'):
@@ -225,6 +225,17 @@ def m_pane():
     """old window glass: dark room behind, the sky in front, never quite flat; here and there a curtain, newspaper, a pane that is missing"""
     g=NT('k_pane');M=g.math;P=g('NewGeometry').outputs['Position'];c=g('TexWhiteNoise',Vector=g('VectorMath',_set={'operation':'FLOOR'},i0=g.scale(P,(.45,.45,.45))).outputs[0]);q=g('SeparateColor',i0=c.outputs[1]).outputs;cur=M('MULTIPLY',M('GREATER_THAN',q[0],.52),g.ramp(M('SINE',M('MULTIPLY',g('SeparateXYZ',Vector=P).outputs[0],44.)),-1.,1.,.72,1.));col=g.mix(cur,(.012,.013,.014),g.mix(q[1],(.20,.17,.125),(.33,.33,.31)));col=g.mix(g.ramp(g.noise(P,6.,4,.7),.52,.72),col,(.085,.078,.066))
     b=g('BsdfPrincipled',Base_Color=col,Roughness=g.mix(g.ramp(g.noise(P,3.,4,.7),.40,.66),(.05,)*3,(.34,)*3),Normal=g.bump(g.noise(P,1.9,2,.5),.035));b.inputs['Specular IOR Level'].default_value=.62;on=M('GREATER_THAN',q[2],.935);b.inputs['Emission Strength'].default_value=1.;bri=M('ADD',.28,M('MULTIPLY',M('POWER',q[1],2.),1.05));kind=M('GREATER_THAN',M('FRACT',M('MULTIPLY',q[0],7.3)),.72);warm=g.mix(q[0],(.60,.27,.080),(.52,.38,.20));lit=g.mix(1.,g.mix(1.,g.mix(kind,warm,(.34,.42,.44)),g('CombineXYZ',X=bri,Y=bri,Z=bri),'MULTIPLY'),g.mix(g.ramp(g.noise(P,2.3,3,.6),.30,.70),(.25,.22,.18),(1.25,1.2,1.1)),'MULTIPLY');g.put(b.inputs['Emission Color'],g.mix(M('MULTIPLY',on,M('ADD',.45,M('MULTIPLY',cur,.55))),(0.,0.,0.),lit));return g.done(b)
+def maize(K,m,xs,n1,ez):
+    """cobs plaited by their husks, every string its own length and some gaps between: a ragged curtain on a pole, not a yellow board"""
+    q=np.random.default_rng(int(abs(xs[0][0]*977+ez*131))%99991);K.box('brown',xs[0][0]-.25,xs[-1][0]+.25,n1+.14,n1+.17,ez-.19,ez-.16)
+    for x in np.arange(xs[0][0],xs[-1][0],.19):
+        if q.random()<.16: continue
+        x=x+q.normal(0,.025);L=q.choice([.35,.6,.85,1.05])*q.uniform(.85,1.1);K.box('brown',x-.008,x+.008,n1+.15,n1+.165,ez-.2-L,ez-.17)
+        for z in np.arange(.06,L,.075):
+            w=.060*(1-.45*(z/L)**3)
+            for sd in(-1,1):
+                if q.random()<.08: continue
+                c=x+sd*w*q.uniform(.5,1.);l=q.uniform(.10,.16);t=q.uniform(.019,.026);y=n1+.155+q.uniform(-.03,.045);zt=ez-.2-z+q.uniform(-.02,.02);K.box(m if q.random()<.86 else 'brown',c-t,c+t,y-t,y+t,zt-l,zt)
 def backs(K,seed=31):
     """the sides a house does not show the street: rafter ends, a mean little window with bars, the meter and its cable, a downpipe, maize drying under the eaves"""
     r=np.random.default_rng(seed);K.sg=1;K.alias={}
@@ -243,7 +254,7 @@ def backs(K,seed=31):
             if r.random()<.6: q=a+(b-a)*r.uniform(.05,.3);put('kerb',q,q+.30,0,.14,z-.75,z-.32);put('black',q+.13,q+.155,0,.03,z-.34,z)
         if r.random()<.55: cable(back,s0+.1,s1-.1,H-r.uniform(.30,.75))
         if r.random()<.45: x=s0+.35 if r.random()<.5 else s1-.4;back('kerb',x,x+.075,.02,.10,.1,H-.05)
-        if r.random()<.13: m='goods1' if r.random()<.7 else 'goods0';a=r.uniform(s0+.3,s1-1.5);[K.box(m,x-.04,x+.04,n1+.12,n1+.20,ez-.22-r.uniform(.16,.42),ez-.16) for x in np.arange(a,min(a+r.uniform(1.,2.6),s1-.2),.105)]
+        if r.random()<.13: m='goods1' if r.random()<.7 else 'goods0';a=r.uniform(s0+.3,s1-1.5);xs_=[(x,r.uniform(.16,.42)) for x in np.arange(a,min(a+r.uniform(1.,2.6),s1-.2),.105)];maize(K,m,xs_,n1,ez) if EVEN[0]<1 else [K.box(m,x-.04,x+.04,n1+.12,n1+.20,ez-.22-h_,ez-.16) for x,h_ in xs_]
         for e,d in((s0,-1),(s1,1)):
             side=lambda m,a,b,p,q,z0,z1:K.box(m,e+d*p,e+d*q,a,b,z0,z1)
             if D>3.2 and r.random()<.34: window(r.uniform(n0+.5,n1-1.3),r.uniform(.4,.75),r.uniform(.45,.85),H-r.uniform(1.2,2.0),side)
@@ -259,7 +270,7 @@ def flue(K,A,dp,dn,spots,seed=8):
     frame(EX0);return O
 def skyline(A,dp,dn,seed=19):
     """the edge of the old town is not a row of bare blocks: big trees between them, and on every flat roof a stair hut, a tank, a heater"""
-    r=np.random.default_rng(seed);n=900;a=r.uniform(170,470,n);b=a*np.tan(np.radians(r.uniform(-19,19,n)));p=A+a[:,None]*dp+b[:,None]*dn;k=(np.sin(b/17+2*np.sin(a/41))+np.sin(b/7+a/29)+r.normal(0,.35,n))>.30;p=p[k];g=shapely.from_wkb(np.load(G+'b_wkb.npy',allow_pickle=True));tr=shapely.STRtree(g);hit=np.unique(tr.query(shapely.points(p[:,0],p[:,1]),predicate='dwithin',distance=1.2)[0]);k=np.ones(len(p),bool);k[hit]=False;p=p[k][:170];plant(p[:,0],p[:,1],r.lognormal(2.0,.34,len(p)).clip(4,14.5),dict(ever0=.30,ever1=.16,ever2=.24,ever3=.18,euc0=.04,gold0=.06,rust0=.02),seed,'edge',full=True);print('edge trees',len(p))
+    r=np.random.default_rng(seed);n=900;a=r.uniform(170,470,n);b=a*np.tan(np.radians(r.uniform(-19,19,n)));p=A+a[:,None]*dp+b[:,None]*dn;k=(np.sin(b/17+2*np.sin(a/41))+np.sin(b/7+a/29)+r.normal(0,.35,n))>.30;p=p[k];g=shapely.from_wkb(np.load(G+'b_wkb.npy',allow_pickle=True));tr=shapely.STRtree(g);hit=np.unique(tr.query(shapely.points(p[:,0],p[:,1]),predicate='dwithin',distance=1.2)[0]);k=np.ones(len(p),bool);k[hit]=False;p=p[k][:170];plant(p[:,0],p[:,1],r.lognormal(2.0,.34,len(p)).clip(4,14.5),dict(ever0=.30,ever1=.16,ever2=.24,ever3=.18,euc0=.04,gold0=.06,rust0=.02),seed,'edge',full=True);plant(p[:,0]+1.1,p[:,1]-.9,r.lognormal(1.9,.30,len(p)).clip(4,12.),dict(ever0=.40,ever1=.20,ever2=.24,ever3=.16),seed+5,'edgeb',full=True);print('edge trees',len(p))
     q=np.load(G+'tex/slabs.npy');u=q[:,:2]-A;k=(u@dp>120)&(u@dp<620)&(np.abs(u@dn)<.42*(u@dp))&(q[:,4]>2.4)&(q[:,5]>2.);q=q[k];V,F=[],[];T=[];Hx=[];nv=0
     for x,y,z,th,l,w in q[:,:6]:
         c,s=math.cos(th),math.sin(th);W=lambda i,j:(x+i*c-j*s,y+i*s+j*c)
@@ -326,7 +337,7 @@ def roof_shot():
     n_=2600;a_=r.random(n_)*6.283;q_=(R0+4)*np.sqrt(r.random(n_));px,py=c0[0]+q_*np.cos(a_),c0[1]+q_*np.sin(a_);k_=free(px,py,.9)&(np.hypot(px-554,py+363)>17);px,py=px[k_][:330],py[k_][:330];ht=r.lognormal(1.55,.42,len(px)).clip(1.4,9.5);ab_=(B_-A)/np.linalg.norm(B_-A);al=(np.stack([px,py],1)-A)@ab_;of=(np.stack([px,py],1)-A)@np.array([-ab_[1],ab_[0]]);cl=(np.abs(of)<42)&(al>-8)&(al<235)
     # what the bird passes close by: scanned trees with every twig, and ginkgos from the street, not foliage cards
     from air import plants as lib_;rn=np.random.default_rng(140);cn=np.where(cl)[0];big=cn[np.argsort(-ht[cn])];gk=np.array([i for i in big if ht[i]>3.6][1::7][:4]+[i for i in cn if 96<al[i]<150 and abs(of[i])<13 and ht[i]>3.][:2],int);gk=np.unique(gk);sc=np.setdiff1d(cn,gk)
-    plant(px[~cl],py[~cl],ht[~cl],dict(ever0=.26,ever1=.13,ever2=.28,ever3=.16,gold0=.030,rust0=.045,pine1=.095),14,'yard',full=True);plant(px[sc],py[sc],ht[sc]*1.05,dict(near0=.52,near1=.48),15,'yardn',tilt=.06)
+    plant(px[~cl],py[~cl],ht[~cl],dict(ever0=.26,ever1=.13,ever2=.28,ever3=.16,gold0=.030,rust0=.045,pine1=.095),14,'yard',full=True);[plant(px[k_]+j_*.5,py[k_]-j_*.4,ht[k_]*(1.05-.10*j_),dict(near0=.52,near1=.48),15+40*j_,'yardn'+'ab'[j_],tilt=.06) for j_ in(0,1) for k_ in [sc if j_==0 else sc[((np.c_[px,py][sc]-A)@((B_-A)/np.linalg.norm(B_-A)))>50]]]
     if len(gk):
         kd=rn.choice([1,2,3],len(gk));G_=lib_([f'gn{i}{e}' for i in(1,2,3) for e in('','_lv')]);yw=rn.random(len(gk))*6.283;gz=ground(px[gk],py[gk])+.25
         for i in(1,2,3):
@@ -347,7 +358,7 @@ def roof_shot():
     for i_,(a_,b_) in enumerate(zip(px,py)): nm=ALL[(i_*7)%len(ALL)];sx='f' if 'Female' in nm else 'm';w_=i_%3>0;yw=AX+r.choice([0,1.571,3.142,4.712]);PP.append(dress(Person(nm,f"{sx}_{'walk_stroll_01' if w_ else 'gestic_talk_neutral_02'}",300+i_,path=line((a_,b_),(a_+math.cos(yw)*4,b_+math.sin(yw)*4),.05,i_) if w_ else None,at=(a_,b_),yaw=yw,h=1.25 if 'Child' in nm else None),900+i_))
     top_=[];ok_=0
     for s0,s1,n0,n1,H_,org_,fr_ in sorted(K.flats,key=lambda q:abs((np.array([(q[0]+q[1])/2*q[6][0]-(q[2]+q[3])/2*q[6][1],(q[0]+q[1])/2*q[6][1]+(q[2]+q[3])/2*q[6][0]])-A)@dn)):
-        if (s1-s0)*(n1-n0)<18 or ok_>=9: continue
+        if (s1-s0)*(n1-n0)<18 or ok_>=3: continue
         c_=lambda u_,v_:np.array([u_*fr_[0]-v_*fr_[1],u_*fr_[1]+v_*fr_[0]])
         if not 12<(c_((s0+s1)/2,(n0+n1)/2)-A)@dp<150: continue
         ok_+=1
@@ -401,6 +412,29 @@ def roof_shot():
                 for q_ in [q_ for q_ in PP[-1].acc if q_[0]=='hat'] if rq.random()<.8 else []: PP[-1].acc.remove(q_);bpy.data.objects.remove(q_[1])
             if g_>=3: break
     print('about in the lanes',len(seen),'groups',len(PP))
+    # and up on the terraces, where the sun already is: standing where the bird has a clear view of them, hanging out the washing, looking over the roofs
+    def terraces():                                                                          # its own names: n1, d, c mean other things outside
+        Hu=K.__dict__.get('huts',[]);rt=np.random.default_rng(5);up_=[];F_=sorted(K.flats,key=lambda q:-(q[1]-q[0])*(q[3]-q[2]))
+        def clear(c,p):
+            u=np.linspace(.03,.97,90)[:,None];q=np.array(c)*(1-u)+np.array(p)*u
+            for a0,a1,b0,b1,H_,g_,r_ in Hu:
+                x_=q[:,0]*r_[0]+q[:,1]*r_[1];y_=-q[:,0]*r_[1]+q[:,1]*r_[0]
+                if ((x_>a0-.1)&(x_<a1+.1)&(y_>b0-.1)&(y_<b1+.1)&(q[:,2]<g_+H_+2.6)).any(): return False
+            return True
+        for t_ in(.4,1.6,2.8,3.6,4.6,6.3,7.4,9.,9.8,10.7,11.6,12.3):
+            c=np.array(cam(t_));v=np.array(look(t_))-c;v/=np.linalg.norm(v);a0_=math.atan2(v[1],v[0]);e0_=math.asin(v[2]);got=0
+            for fi,(s0,s1,n0,n1,H_,org_,fr_) in enumerate(F_):
+                if (s1-s0)<3.5 or (n1-n0)<3.5 or got>=2 or sum(q[0]==fi for q in up_)>=3: continue
+                for _ in range(40):
+                    hang=rt.random()<.6;line_=rt.choice([.35,.62]);a_=s0+(s1-s0)*(.55+rt.uniform(-.16,.16)) if hang else rt.uniform(s0+.6,s1-.6);sd_=rt.choice([-1,1]);b_=n0+(n1-n0)*line_+sd_*.42 if hang else rt.uniform(n0+.5,n1-.5)
+                    p=np.array([a_*fr_[0]-b_*fr_[1],a_*fr_[1]+b_*fr_[0],org_+H_+1.35]);w=p-c;dd=np.linalg.norm(w);da=(math.atan2(w[1],w[0])-a0_+math.pi)%(2*math.pi)-math.pi;de=math.asin(w[2]/dd)-e0_
+                    if not 11<dd<62 or abs(da)>.27 or abs(de)>.15 or any(np.hypot(*(p[:2]-q[1][:2]))<.9 for q in up_) or any(q[0]-.3<a_<q[1]+.3 and q[2]-.3<b_<q[3]+.3 and abs(q[4]+q[5]-H_-org_)<.1 and abs(q[6]-fr_).max()<1e-6 for q in Hu): continue
+                    if hang and sd_*((c[1]*fr_[0]-c[0]*fr_[1])-b_)<0: continue                     # on the near side of the sheets, or they hide her
+                    if not clear(c,p) or not open_(c,p): continue
+                    i_=len(up_);nm=['Female_Adult_14','Male_Adult_12','Female_Adult_09','Female_Adult_05','Male_Adult_07','Female_Adult_11','Female_Adult_08'][i_%7];x_='f' if 'Female' in nm else 'm';base=math.atan2(fr_[1],fr_[0]);q_=dress(Person(nm,f"{x_}_{'take_picture' if hang else ('idle_waiting_01','idle_look_around_01')[i_%2]}",2300+i_,at=tuple(p[:2]),yaw=base-sd_*1.571+rt.normal(0,.25) if hang else base+rt.uniform(0,6.28),h=rt.uniform(1.52,1.62) if x_=='f' else rt.uniform(1.63,1.74)),2600+i_);q_.zf=org_+H_+.03
+                    [bpy.data.objects.remove(x[1]) for x in getattr(q_,'acc',None) or [] if x[0]=='parasol'];q_.acc=[x for x in getattr(q_,'acc',None) or [] if x[0]!='parasol'];PP.append(q_);up_.append((fi,p));got+=1;print('terrace',t_,'dist %.0f'%dd,nm,'hanging' if hang else 'standing','frame x %.2f y %.2f'%(.5-da/.667,.5-de/.38));break
+        print('up on the terraces',len(up_))
+    terraces()
     had={m.name for m in bpy.data.materials if m.use_nodes and m.name.startswith(('smoke','k_drip'))};apply(lay=LAY,vis=E_('LV',2300),H=E_('LH',56),gain=E_('LG',.85),patch=.62,glow=E_('LW',.85),skip=had)               # pigeons and people stand in the same air as the houses
     def upd(t):
         folk(t);birds.flap(PG,pv,t,pig,PS)
