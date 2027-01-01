@@ -79,7 +79,7 @@ def despeck(a,k=2.2):
 def lin(p,raw=.22,speck=False):
     """scene light of a frame; a share of the untouched samples stays in, so sparkle and fine texture survive the denoiser"""
     d=load(p);a=pick(d,'Combined','RGB').astype('f4')
-    if raw:
+    if raw and any('Noisy Image' in k for k in d):                                          # frames kept without their samples (the near half of sip) have nothing to mix in
         n=pick(d,'Noisy Image','RGB').astype('f4');m=cv2.dilate(a,np.ones((3,3)))*3.+.03;a=a*(1-raw)+np.minimum(np.nan_to_num(n),m)*raw
     a=despeck(a) if speck else a
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(p)),'fog.json')): import fog;a=fog.over(a,d,p)
