@@ -1,0 +1,4 @@
+import sys;sys.path.insert(0,'/home/user/bird-world/v2/code/mere');from basin import *
+s=reset();sky();o=oglb('f3fa16',l=1.05);v=np.empty(len(o.data.vertices)*3,'f4');o.data.vertices.foreach_get('co',v);v=v.reshape(-1,3);print('gull',v.min(0),v.max(0),[m.name for m in o.data.materials]);o2=oglb('9922d5',l=4.2);o2.location=(2.2,0,0)
+bpy.ops.mesh.primitive_plane_add(size=4,location=(-3,0,0));p=bpy.context.object;m=p.modifiers.new('o','OCEAN');m.geometry_mode='GENERATE';m.repeat_x=1;m.spatial_size=20;m.resolution=8;m.wave_scale=.2;m.wind_velocity=4;d=bpy.context.evaluated_depsgraph_get();e=p.evaluated_get(d).to_mesh();z=np.empty(len(e.vertices)*3,'f4');e.vertices.foreach_get('co',z);z=z.reshape(-1,3);print('ocean',len(z),z.std(0));bpy.data.objects.remove(p)
+camera((.8,-3.4,1.5),(.9,0,.25),30);output(R+'test/gull.exr',800,400,24);bpy.ops.render.render(write_still=True)

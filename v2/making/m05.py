@@ -30,10 +30,33 @@ def stages(m):
     m['st']=1;src=o.inputs[0].links[0].from_socket;M_=g.math;p=g('SeparateXYZ',Vector=g('NewGeometry').outputs['Position']);x=M_('ADD',p.outputs[0],M_('MULTIPLY',p.outputs[2],.16));a=M_('SUBTRACT',vnode(FR1)(g),x);b=M_('SUBTRACT',vnode(FR2)(g),x);ka=g.ramp(a,0.,.10);kb=g.ramp(b,0.,.16)
     e=M_('MULTIPLY',g.ramp(a,0.,.02),g.ramp(a,.40,.0));e2=M_('MULTIPLY',M_('MULTIPLY',kb,M_('SUBTRACT',1.,kb)),4.);cy=g('BsdfPrincipled',Base_Color=(.46,.43,.39),Roughness=.8);u=g('MixShader',i0=kb,i1=cy,i2=src);u=g('MixShader',i0=ka,i1=g('BsdfTransparent'),i2=u);g.t.links.new(g('AddShader',i0=u,i1=g('Emission',Color=(1.,.62,.26),Strength=M_('ADD',M_('MULTIPLY',e,.7),M_('MULTIPLY',e2,1.5)))).outputs[0],o.inputs[0])
 for q in P: q.update(0.)
+HANDS=os.environ.get('HANDS')                                                             # a light extra pass: true colour of hands and bare limbs over the brightness of the colour they were wrongly dyed with; everything else only hides
+if HANDS:
+    from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
+    def bare(n):
+        """which faces of a figure are skin: whole pieces of the cut-out texture, by size, height and colour"""
+        d=pp.data(n).d;F_,U,Mi=d['F'],d['U'],d['M'];c_=next(q for q in d.files if 'walk' in q and q.startswith('v_'));v=d[c_][0];z=(v[:,2]-v[:,2].min())/np.ptp(v[:,2]);body=np.array(['body' in str(m).lower() for m in d['mats']])[Mi];k=np.round(U*4096).astype(np.int64);key=F_.astype(np.int64)*(1<<28)+(k[...,0]&16383)*(1<<14)+(k[...,1]&16383);u,inv=np.unique(key.ravel(),return_inverse=True);inv=inv.reshape(-1,3)
+        e=np.concatenate([inv[:,[0,1]],inv[:,[1,2]]]);_,lab=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(len(u),len(u))),directed=False);fl=lab[inv[:,0]];st=next(pp.texname(n,str(m))[0] for m in d['mats'] if 'body' in str(m).lower());im=cv2.cvtColor(cv2.imread(pp.PD+f'tex/{st}_color.png'),cv2.COLOR_BGR2HSV).astype('f4');cu=U.mean(1)%1.;px=im[((1-cu[:,1])*(im.shape[0]-1)).astype(int),(cu[:,0]*(im.shape[1]-1)).astype(int)];o=np.zeros(len(F_),'f4')
+        for i in np.unique(fl[body]):
+            q=(fl==i)&body;h,sa,_=np.median(px[q],0)/(180,255,255);hi=z[F_[q]].max()
+            if h<.08 and ((q.sum()>500 and hi<.72) or (n=='Male_Child_02' and hi<.34 and sa>.45)): o[q]=1
+        return o
+    import cv2
+    for q in P:
+        h=bare(q.n);me=q.o.data;assert len(me.polygons)==len(h),(len(me.polygons),len(h));me.attributes.new('bare','FLOAT','FACE').data.foreach_set('value',h)
+    def stages(m):
+        g=NT.__new__(NT);g.m=m;g.t=m.node_tree;o=next((n for n in g.t.nodes if n.type=='OUTPUT_MATERIAL'),None)
+        if o is None or not o.inputs[0].is_linked or m.get('st'): return
+        m['st']=1;M_=g.math;p=g('SeparateXYZ',Vector=g('NewGeometry').outputs['Position']);x=M_('ADD',p.outputs[0],M_('MULTIPLY',p.outputs[2],.16));a=M_('SUBTRACT',vnode(FR1)(g),x);b=M_('SUBTRACT',vnode(FR2)(g),x);ka=g.ramp(a,0.,.10);kb=g.ramp(b,0.,.16);hole=g('Holdout');src=hole
+        im=next((n for n in g.t.nodes if n.type=='TEX_IMAGE' and n.image and n.image.name.endswith('body_color.png')),None);bs=next((n for n in g.t.nodes if n.type=='BSDF_PRINCIPLED'),None)
+        if im and bs and m.name.startswith('p_'):
+            at=g('Attribute',_set={'attribute_name':'bare'}).outputs['Fac'];true=g.mix(1.,im.outputs[0],(.843,.784,.725),'MULTIPLY');y=g('RGBToBW',Color=bs.inputs['Base Color'].links[0].from_socket).outputs[0];k=M_('DIVIDE',1.,M_('MAXIMUM',y,.01));em=g('Emission',Color=true,Strength=k);src=g('MixShader',i0=at,i1=hole,i2=em)
+        u=g('MixShader',i0=kb,i1=g('Holdout'),i2=src);u=g('MixShader',i0=ka,i1=g('BsdfTransparent'),i2=u);g.t.links.new(u.outputs[0],o.inputs[0])
 for m in list(bpy.data.materials):
     if not m.name.startswith('floor'): stages(m)
+    elif HANDS: g=NT.__new__(NT);g.m=m;g.t=m.node_tree;g.t.links.new(g('Holdout').outputs[0],next(n for n in g.t.nodes if n.type=='OUTPUT_MATERIAL').inputs[0])
 # bones: long eight-sided darts from joint to joint, a bead at every joint
-g=NT('bone');p=g('SeparateXYZ',Vector=g('NewGeometry').outputs['Position']);x=g.math('ADD',p.outputs[0],g.math('MULTIPLY',p.outputs[2],.16));k=g.ramp(g.math('SUBTRACT',vnode(FR1)(g),x),-.15,.25);bm=g.done(g('MixShader',i0=k,i1=g('Emission',Color=(1.,.72,.38),Strength=2.4),i2=g('BsdfTransparent')))
+g=NT('bone');p=g('SeparateXYZ',Vector=g('NewGeometry').outputs['Position']);x=g.math('ADD',p.outputs[0],g.math('MULTIPLY',p.outputs[2],.16));k=g.ramp(g.math('SUBTRACT',vnode(FR1)(g),x),-.15,.25);bm=g.done(g('MixShader',i0=k,i1=g('Emission',Color=(1.,.72,.38),Strength=2.4) if not HANDS else g('Holdout'),i2=g('BsdfTransparent')))
 SPH=np.array([[1,0,0],[0,1,0],[-1,0,0],[0,-1,0],[0,0,1],[0,0,-1]],float);SF=np.array([[0,1,4,4],[1,2,4,4],[2,3,4,4],[3,0,4,4],[1,0,5,5],[2,1,5,5],[3,2,5,5],[0,3,5,5]])
 def bones(t):
     V=[]
